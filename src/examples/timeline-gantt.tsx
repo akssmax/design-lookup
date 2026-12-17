@@ -385,7 +385,7 @@ function GroupToggle({ row, onToggle }: { row: Row; onToggle: () => void }) {
       aria-expanded={row.open}
       aria-label={`${row.open ? 'Collapse' : 'Expand'} ${row.title}`}
       onClick={onToggle}
-      className="size-6 min-h-0 min-w-0 px-0"
+      className="size-6! min-h-0 min-w-0 px-0"
     >
       <I name={row.open ? 'chevronDown' : 'chevronRight'} size={14} />
     </Btn>

@@ -779,7 +779,7 @@ const EVENTS = ['Issue created', 'Issue updated', 'Comment added', 'Project arch
 export function FluentOverlayDrawer() {
   const [open, setOpen] = useState(true)
   return (
-    <div className="relative flex h-full min-h-0 flex-col">
+    <div className="relative flex h-full min-h-0 flex-col overflow-hidden">
       <Dialog open={open} onOpenChange={setOpen} modal="trap-focus">
         <PageBar title="Webhooks" count="3 endpoints">
           <DialogTrigger className={btn('primary', 'sm')}>

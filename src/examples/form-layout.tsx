@@ -759,6 +759,7 @@ export function SalesforceRecordEdit() {
   const [v, setV] = useState(empty)
   const [tried, setTried] = useState(false)
   const [note, setNote] = useState('')
+  const [byUser, setByUser] = useState(false)
   const set = (k: keyof typeof v) => (x: string | null) => setV((s) => ({ ...s, [k]: x ?? '' }))
   const errs = {
     name: !v.name.trim() && 'Complete this field.',
@@ -822,7 +823,7 @@ export function SalesforceRecordEdit() {
   )
   return (
     <div className="relative h-full overflow-hidden bg-paper">
-      <Dialog defaultOpen modal="trap-focus">
+      <Dialog defaultOpen modal="trap-focus" onOpenChange={(o) => o && setByUser(true)}>
         <div className="flex h-full flex-col">
           <div className="flex items-center gap-3 border-b border-line bg-surface px-4 py-3">
             <Glyphish />
@@ -845,7 +846,7 @@ export function SalesforceRecordEdit() {
         </div>
         <DialogBackdrop className={INLINE.backdrop} />
         {/* design-lint-ignore wider than the default dialog: a two-column record form */}
-        <DialogContent inline className={cx(INLINE.center, 'flex w-[min(40rem,calc(100%-2rem))] flex-col gap-0 overflow-hidden p-0')}>
+        <DialogContent inline initialFocus={byUser ? '[data-part="Input field"]' : 'none'} className={cx(INLINE.center, 'flex w-[min(40rem,calc(100%-2rem))] flex-col gap-0 overflow-hidden p-0')}>
           <div className="relative border-b border-line px-5 py-3 text-center">
             <DialogTitle className="text-base font-semibold">New account</DialogTitle>
             <DialogClose render={<IconBtn label="Close" icon="x" size="sm" />} className="absolute end-3 top-2.5" />
@@ -857,7 +858,7 @@ export function SalesforceRecordEdit() {
             {section(
               'Account information',
               <>
-                {tx('Account name', 'name', true, { autoFocus: true })}
+                {tx('Account name', 'name', true)}
                 {lookup('Account owner', 'owner', PEOPLE.map((p) => p.name), true)}
                 {lookup('Parent account', 'parent', ['Acme Holdings AG', 'Blue Harbor Group', 'Kestrel Partners'])}
                 <PickField label="Type" labelClass="text-xs text-ink-2" items={['Prospect', 'Customer', 'Partner']} value={v.type} onValueChange={set('type')} />

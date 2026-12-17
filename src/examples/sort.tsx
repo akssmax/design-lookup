@@ -155,15 +155,17 @@ export function SortMenu() {
       <ul aria-label={`Files, sorted by ${field.label.toLowerCase()}, ${words.toLowerCase()}`} className="grid min-h-0 flex-1 auto-rows-min grid-cols-1 gap-2 overflow-auto p-4 @sm:grid-cols-2 @lg:grid-cols-3 @xl:grid-cols-4">
         {rows.map((f) => (
           <li key={f.name}>
-            <a href="#" onClick={prevent} className="flex items-center gap-3 rounded-(--radius) border border-line bg-surface p-3 text-ink no-underline hover:bg-muted">
-              <span aria-hidden="true" className={cx('grid size-9 shrink-0 place-items-center rounded-(--radius-sm)', f.folder ? 'bg-ink text-paper' : 'bg-muted text-ink-2')}>
-                <I name={f.icon} size={16} />
+            <a href="#" onClick={prevent} className="flex flex-col overflow-hidden rounded-(--radius) border border-line bg-surface text-ink no-underline hover:bg-muted">
+              <span aria-hidden="true" className={cx('grid h-14 place-items-center border-b border-line', f.folder ? 'bg-paper text-ink' : 'bg-muted text-ink-3')}>
+                <I name={f.icon} size={20} />
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{f.name}</span>
-                <span className="block truncate text-xs text-ink-3">{fileMeta(f, key)}</span>
+              <span className="flex items-center gap-3 p-3">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium">{f.name}</span>
+                  <span className="block truncate text-xs text-ink-3">{fileMeta(f, key)}</span>
+                </span>
+                <Ava name={f.owner} size="xs" />
               </span>
-              <Ava name={f.owner} size="xs" />
             </a>
           </li>
         ))}

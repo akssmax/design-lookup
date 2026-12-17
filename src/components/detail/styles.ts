@@ -230,7 +230,7 @@ a.dl-name:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .dl-cmp-diff{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px;color:var(--ink-2)}
 @media (max-width:767px){.dl-cmp{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-right:-16px;padding-right:16px}.dl-cmp-col{flex:0 0 85%;scroll-snap-align:start}}
 .dl-ex-tools{display:flex;flex-wrap:nowrap;align-items:center;gap:8px 12px;min-width:0}
-.dl-ex-tools>.dl-ex-sources{flex:1 1 0;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.dl-ex-tools>.dl-ex-sources{flex:1 1 0;min-width:0;flex-wrap:wrap;row-gap:6px}
 .dl-ex-tools-end{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto}
 .dl-ex-tools .dl-ex-fs{margin-left:0}
 .dl-ex-tools .dl-ex-source{flex:none;min-height:36px}
@@ -286,5 +286,5 @@ a.dl-name:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .dl-toolbar>[data-slot=segmented-control],.dl-ex-tools-end>[data-slot=segmented-control]{max-width:100%;min-width:0;overflow-x:auto;scrollbar-width:none}
 .dl-toolbar>[data-slot=segmented-control]>*,.dl-ex-tools-end>[data-slot=segmented-control]>*{flex:none}
 /* phone: the source chips bleed to both edges, not only the left */
-@media (max-width:767px){.dl-ex-tools>.dl-ex-sources{flex:1 1 calc(100% + 32px);max-width:calc(100% + 32px);margin-inline:-16px;padding-inline:16px}}
+@media (max-width:767px){.dl-ex-tools>.dl-ex-sources{flex:1 1 calc(100% + 32px);max-width:calc(100% + 32px);margin-inline:-16px;padding-inline:16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}}
 `

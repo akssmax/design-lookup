@@ -79,14 +79,7 @@ export function ClickupViewPicker() {
             }}
             className="flex min-h-0 flex-1 flex-col"
           >
-            {/* the shared views bar has no add handler, so catch its + View press here */}
-            <div
-              onClickCapture={(e) => (e.target as Element).closest('[data-part="Add view button"]') && setPicking(true)}
-              // design-lint-ignore marks the shared + View button as the open one
-              className={cx(picking && `[&_[data-part='Add_view_button']]:bg-(--cu-fill) [&_[data-part='Add_view_button']]:text-ink`)}
-            >
-              <CuViewsBar views={tabs} shown={5} />
-            </div>
+            <CuViewsBar views={tabs} shown={5} onAdd={() => setPicking((p) => !p)} addOpen={picking} />
             {!picking &&
               tabs.map((t) => (
                 <TabsPanel key={t.value} value={t.value} className="min-h-0 flex-1 p-0">

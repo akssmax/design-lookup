@@ -80,20 +80,15 @@ export function CuRoot({ shell, className, children, ...rest }: ComponentProps<'
   )
 }
 
-/** A hiring-pipeline status as the chrome's CuPill, with an optional count beside the name. */
+/** A hiring-pipeline status as CuPill; its count and caret sit after the name, never wrapped under it. */
 export function StatusPill({ name, count, trailing, ...rest }: Omit<ComponentProps<'span'>, 'color'> & { name: StatusName; count?: number; trailing?: ReactNode }) {
   const s = status(name)
   return (
     <CuPill
+      label={name}
       color={s.c}
       icon={s.icon}
-      label={
-        <>
-          {name}
-          {count !== undefined && <span className="ms-1">{count}</span>}
-          {trailing}
-        </>
-      }
+      trailing={(count !== undefined || trailing) && <>{count !== undefined && <span>{count}</span>}{trailing}</>}
       {...rest}
     />
   )

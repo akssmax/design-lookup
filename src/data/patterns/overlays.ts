@@ -634,7 +634,7 @@ export const overlaysPatterns: Pattern[] = [
     rules: ['progressive-disclosure', 'tools-open-mid-use', 'common-region', 'focus-visible', 'keyboard-first', 'figure-ground', 'flow'],
     variants: [
       {
-        id: 'jira-work-item-sidebar',
+        id: 'jira-work-item-sidebar', example: 'drawer/jira-issue-side-panel',
         source: 'jira',
         variation: 'Detail side panel',
         name: 'Work item in sidebar',
@@ -643,26 +643,30 @@ export const overlaysPatterns: Pattern[] = [
         layout: {
           t: 'row', gap: 0, children: [
             { t: 'stack', gap: 2, pad: 2, grow: true, children: [
-              { t: 'row', gap: 2, align: 'center', children: [{ t: 'text', w: 30, size: 'lg', label: 'PAY Sprint 42' }, { t: 'spacer', grow: true }, { t: 'input', placeholder: 'Search board', icon: 'search', w: '180px' }, { t: 'button', label: 'View settings', variant: 'ghost' }] },
-              { t: 'grid', cols: 3, gap: 2, children: [
-                { t: 'stack', gap: 1, pad: 1, frame: 'panel', children: [{ t: 'text', w: 40, size: 'xs', label: 'TO DO 6', tone: 'muted' }, { t: 'list', rows: 4, lines: 2 }] },
-                { t: 'stack', gap: 1, pad: 1, frame: 'panel', children: [{ t: 'text', w: 50, size: 'xs', label: 'IN PROGRESS 3', tone: 'muted' }, { t: 'list', rows: 3, lines: 2 }] },
-                { t: 'stack', gap: 1, pad: 1, frame: 'panel', children: [{ t: 'text', w: 40, size: 'xs', label: 'DONE 11', tone: 'muted' }, { t: 'list', rows: 4, lines: 2 }] },
+              { t: 'row', gap: 2, align: 'center', children: [{ t: 'text', w: 20, size: 'md', label: 'NW board' }, { t: 'text', w: 15, size: 'xs', label: 'Sprint 25', tone: 'muted' }, { t: 'spacer', grow: true }, { t: 'button', variant: 'icon', label: 'Filter' }] },
+              { t: 'grid', cols: 4, gap: 2, children: [
+                { t: 'stack', gap: 1, pad: 1, frame: 'panel', children: [{ t: 'text', w: 40, size: 'xs', label: 'Todo 3', tone: 'muted' }, { t: 'list', rows: 3, lines: 2 }] },
+                { t: 'stack', gap: 1, pad: 1, frame: 'panel', children: [{ t: 'text', w: 50, size: 'xs', label: 'In progress 2', tone: 'muted' }, { t: 'stack', gap: 1, pad: 1, frame: 'card', note: 'active card: NW-482', children: [{ t: 'text', size: 'sm', label: 'Checkout fails when coupon and gift card are combined' }, { t: 'text', w: 30, size: 'xs', label: 'NW-482', tone: 'muted' }] }, { t: 'list', rows: 1, lines: 2 }] },
+                { t: 'stack', gap: 1, pad: 1, frame: 'panel', children: [{ t: 'text', w: 50, size: 'xs', label: 'In review 2', tone: 'muted' }, { t: 'list', rows: 2, lines: 2 }] },
+                { t: 'stack', gap: 1, pad: 1, frame: 'panel', children: [{ t: 'text', w: 40, size: 'xs', label: 'Done 1', tone: 'muted' }, { t: 'list', rows: 1, lines: 2 }] },
               ] },
             ] },
             { t: 'overlay', place: 'right', scrim: false, note: 'non-modal: the board stays usable behind', children: [{ t: 'stack', gap: 2, pad: 2, w: '40%', frame: 'card', note: 'Panel', subject: true, children: [
-              { t: 'row', gap: 1, align: 'center', note: 'Panel header', children: [{ t: 'text', w: 20, size: 'xs', label: 'PAY-482', tone: 'muted' }, { t: 'spacer', grow: true }, { t: 'button', variant: 'icon', label: 'Open in new tab' }, { t: 'button', variant: 'icon', label: '×' }] },
+              { t: 'row', gap: 1, align: 'center', note: 'Panel header', children: [{ t: 'text', w: 20, size: 'xs', label: 'Northwind', tone: 'muted' }, { t: 'text', w: 15, size: 'xs', label: '› NW-482' }, { t: 'spacer', grow: true }, { t: 'button', variant: 'icon', label: 'Watch' }, { t: 'button', variant: 'icon', label: 'Open full page' }, { t: 'button', variant: 'icon', label: 'Close issue' }] },
               { t: 'stack', gap: 2, note: 'Panel body', children: [
-                { t: 'text', w: 80, size: 'lg', label: 'Refunds over €10k need a second approver' },
-                { t: 'row', gap: 1, children: [{ t: 'button', label: 'In Progress', variant: 'secondary' }, { t: 'button', label: 'Actions', variant: 'ghost' }] },
-                { t: 'text', lines: 3, size: 'sm' },
+                { t: 'text', w: 90, size: 'lg', label: 'Checkout fails when coupon and gift card are combined' },
+                { t: 'row', gap: 1, children: [{ t: 'button', label: 'In progress ▾', variant: 'secondary' }, { t: 'button', label: 'Create branch', variant: 'secondary' }] },
+                { t: 'text', w: 30, size: 'xs', label: 'Description', tone: 'muted' },
+                { t: 'text', lines: 2, size: 'sm' },
                 { t: 'grid', cols: '1fr 2fr', gap: 1, children: [
-                  { t: 'text', w: 60, size: 'xs', label: 'Assignee', tone: 'muted' }, { t: 'row', gap: 1, children: [{ t: 'avatar', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'Dana Kim' }] },
-                  { t: 'text', w: 60, size: 'xs', label: 'Priority', tone: 'muted' }, { t: 'text', w: 30, size: 'sm', label: 'High' },
-                  { t: 'text', w: 60, size: 'xs', label: 'Story points', tone: 'muted' }, { t: 'text', w: 10, size: 'sm', label: '5' },
+                  { t: 'text', w: 60, size: 'xs', label: 'Assignee', tone: 'muted' }, { t: 'row', gap: 1, children: [{ t: 'avatar', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'Priya Raman' }] },
+                  { t: 'text', w: 60, size: 'xs', label: 'Reporter', tone: 'muted' }, { t: 'row', gap: 1, children: [{ t: 'avatar', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'Sam Okafor' }] },
+                  { t: 'text', w: 60, size: 'xs', label: 'Priority', tone: 'muted' }, { t: 'text', w: 30, size: 'sm', label: 'Urgent' },
+                  { t: 'text', w: 60, size: 'xs', label: 'Labels', tone: 'muted' }, { t: 'row', gap: 1, children: [{ t: 'badge' }, { t: 'badge' }] },
+                  { t: 'text', w: 60, size: 'xs', label: 'Due', tone: 'muted' }, { t: 'text', w: 30, size: 'sm', label: 'Dec 19' },
                 ] },
-                { t: 'tabs', items: ['Comments', 'History', 'Work log'], active: 0 },
-                { t: 'list', rows: 2, leading: 'avatar', lines: 2 },
+                { t: 'text', w: 30, size: 'xs', label: 'Activity', tone: 'muted' },
+                { t: 'row', gap: 1, children: [{ t: 'avatar', size: 'sm' }, { t: 'text', w: 30, size: 'sm', label: 'Jonas Weber' }, { t: 'text', size: 'sm', label: 'Reproduced on staging with code HOLIDAY20.' }] },
               ] },
             ] }] },
           ],
@@ -748,7 +752,7 @@ export const overlaysPatterns: Pattern[] = [
         sourceUrl: 'https://fluent2.microsoft.design/components/web/react/core/drawer/usage',
       },
       {
-        id: 'material-modal-navigation-drawer',
+        id: 'material-modal-navigation-drawer', example: 'drawer/material-navigation-drawer',
         source: 'material',
         variation: 'Navigation drawer',
         name: 'Modal navigation drawer',
@@ -756,20 +760,28 @@ export const overlaysPatterns: Pattern[] = [
         frame: 'mobile',
         layout: {
           t: 'stack', gap: 0, children: [
-            { t: 'row', gap: 2, pad: 2, frame: 'bar', align: 'center', children: [{ t: 'icon' }, { t: 'text', w: 40, size: 'md', label: 'Inbox' }] },
-            { t: 'list', rows: 7, leading: 'avatar', lines: 2 },
+            { t: 'row', gap: 2, pad: 2, frame: 'bar', align: 'center', children: [{ t: 'button', variant: 'icon', label: 'Open navigation' }, { t: 'text', w: 40, size: 'md', label: 'My files' }, { t: 'spacer', grow: true }, { t: 'avatar', size: 'sm' }] },
+            { t: 'stack', gap: 1, pad: 2, children: [
+              { t: 'text', w: 60, size: 'sm', label: 'Q4 board deck.pdf' },
+              { t: 'text', w: 60, size: 'sm', label: 'Holiday lookbook' },
+              { t: 'text', w: 60, size: 'sm', label: 'Supplier contracts' },
+              { t: 'text', w: 60, size: 'sm', label: 'Inventory December.xlsx' },
+              { t: 'list', rows: 3, leading: 'icon', lines: 2 },
+            ] },
             { t: 'overlay', place: 'left', note: 'Scrim', children: [
               { t: 'stack', gap: 1, pad: 2, w: '80%', h: '100%', note: 'Panel', subject: true, children: [
-                part('Panel header', { t: 'text', w: 100, size: 'sm', label: 'Mail' }),
+                part('Panel header', { t: 'text', w: 60, size: 'sm', label: 'Files', tone: 'muted' }, { t: 'spacer', grow: true }, { t: 'button', variant: 'icon', label: 'Close navigation' }),
                 { t: 'stack', gap: 1, note: 'Panel body', children: [
-                  { t: 'row', gap: 2, pad: 1, frame: 'panel', align: 'center', note: 'active destination', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'Inbox' }, { t: 'spacer', grow: true }, { t: 'text', w: 15, size: 'xs', label: '24' }] },
+                  { t: 'row', gap: 2, pad: 1, frame: 'panel', align: 'center', note: 'active destination', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'My files' }] },
+                  { t: 'row', gap: 2, pad: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'Shared with me' }, { t: 'spacer', grow: true }, { t: 'text', w: 15, size: 'xs', label: '6' }] },
+                  { t: 'row', gap: 2, pad: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'Recent' }] },
                   { t: 'row', gap: 2, pad: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'Starred' }] },
-                  { t: 'row', gap: 2, pad: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'Sent' }] },
-                  { t: 'row', gap: 2, pad: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'Drafts' }, { t: 'spacer', grow: true }, { t: 'text', w: 15, size: 'xs', label: '3' }] },
+                  { t: 'row', gap: 2, pad: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'Trash' }] },
                   { t: 'divider' },
-                  { t: 'text', w: 30, size: 'xs', label: 'Labels', tone: 'muted' },
-                  { t: 'row', gap: 2, pad: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'Receipts' }] },
-                  { t: 'row', gap: 2, pad: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'Travel' }] },
+                  { t: 'text', w: 30, size: 'xs', label: 'Folders', tone: 'muted' },
+                  { t: 'row', gap: 2, pad: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'Finance' }] },
+                  { t: 'row', gap: 2, pad: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'Product photos' }] },
+                  { t: 'row', gap: 2, pad: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'Contracts' }] },
                 ] },
               ] },
             ] },
@@ -781,26 +793,33 @@ export const overlaysPatterns: Pattern[] = [
         sourceUrl: 'https://m3.material.io/components/navigation-drawer/guidelines',
       },
       {
-        id: 'apple-nonmodal-sheet',
+        id: 'apple-nonmodal-sheet', example: 'drawer/apple-sheet-detents',
         source: 'apple',
         variation: 'Bottom sheet',
         name: 'Nonmodal sheet with detents',
-        summary: 'Apple HIG: resizable sheets rest at medium or large detents with a grabber; Notes uses a nonmodal format sheet while you keep editing.',
+        summary: 'Apple HIG: resizable sheets rest at medium or large detents with a grabber; a nonmodal sheet leaves the map behind it usable.',
         frame: 'mobile',
         layout: {
           t: 'stack', gap: 0, children: [
-            { t: 'row', gap: 2, pad: 2, frame: 'bar', align: 'center', children: [{ t: 'text', w: 20, size: 'sm', label: '‹ Notes' }, { t: 'spacer', grow: true }, { t: 'icon' }, { t: 'button', label: 'Done', variant: 'link' }] },
-            { t: 'stack', gap: 2, pad: 2, grow: true, note: 'note stays editable behind the sheet', children: [
-              { t: 'text', w: 70, size: 'lg', label: 'Trip to Porto' },
-              { t: 'text', lines: 5, size: 'sm' },
+            { t: 'stack', gap: 2, pad: 2, grow: true, note: 'map stays usable behind the sheet', children: [
+              { t: 'row', justify: 'end', children: [{ t: 'button', variant: 'icon', label: 'Search places' }] },
+              { t: 'image', ratio: '4/3' },
             ] },
             { t: 'overlay', place: 'bottom', scrim: false, note: 'nonmodal sheet at the medium detent', children: [{ t: 'stack', gap: 2, pad: 2, frame: 'card', note: 'Panel', subject: true, children: [
               { t: 'row', justify: 'center', note: 'Drag handle', children: [{ t: 'text', w: 10, size: 'xs', tone: 'muted' }] },
-              { t: 'row', align: 'center', note: 'Panel header', children: [{ t: 'text', w: 40, size: 'md', label: 'Format' }, { t: 'spacer', grow: true }, { t: 'button', variant: 'icon', label: '×' }] },
+              { t: 'row', gap: 1, align: 'center', note: 'Panel header', children: [{ t: 'input', placeholder: 'Search places', icon: 'search', grow: true }, { t: 'button', variant: 'icon', label: 'Close sheet' }] },
               { t: 'stack', gap: 2, note: 'Panel body', children: [
-                { t: 'row', gap: 1, children: [{ t: 'chip', label: 'Title' }, { t: 'chip', label: 'Heading', active: true }, { t: 'chip', label: 'Subheading' }, { t: 'chip', label: 'Body' }] },
-                { t: 'grid', cols: 4, gap: 1, children: [{ t: 'button', label: 'B', variant: 'secondary' }, { t: 'button', label: 'I', variant: 'secondary' }, { t: 'button', label: 'U', variant: 'secondary' }, { t: 'button', label: 'S', variant: 'secondary' }] },
-                { t: 'grid', cols: 4, gap: 1, children: [{ t: 'button', label: '•', variant: 'secondary' }, { t: 'button', label: '1.', variant: 'secondary' }, { t: 'button', label: '←', variant: 'secondary' }, { t: 'button', label: '→', variant: 'secondary' }] },
+                { t: 'text', w: 30, size: 'xs', label: 'Favourites', tone: 'muted' },
+                { t: 'row', gap: 3, children: [
+                  { t: 'stack', gap: 0, align: 'center', children: [{ t: 'avatar', size: 'md' }, { t: 'text', size: 'xs', label: 'Home' }, { t: 'text', size: 'xs', label: '12 min', tone: 'muted' }] },
+                  { t: 'stack', gap: 0, align: 'center', children: [{ t: 'avatar', size: 'md' }, { t: 'text', size: 'xs', label: 'Work' }, { t: 'text', size: 'xs', label: '24 min', tone: 'muted' }] },
+                  { t: 'stack', gap: 0, align: 'center', children: [{ t: 'avatar', size: 'md' }, { t: 'text', size: 'xs', label: 'Add' }] },
+                ] },
+                { t: 'text', w: 30, size: 'xs', label: 'Nearby', tone: 'muted' },
+                { t: 'row', gap: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'Tartine Bakery' }, { t: 'spacer', grow: true }, { t: 'text', w: 30, size: 'xs', label: 'Bakery · 0.4 mi', tone: 'muted' }] },
+                { t: 'row', gap: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'Dolores Park' }, { t: 'spacer', grow: true }, { t: 'text', w: 30, size: 'xs', label: 'Park · 0.5 mi', tone: 'muted' }] },
+                { t: 'row', gap: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'Ritual Coffee' }, { t: 'spacer', grow: true }, { t: 'text', w: 30, size: 'xs', label: 'Coffee · 0.7 mi', tone: 'muted' }] },
+                { t: 'row', gap: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 50, size: 'sm', label: 'Bi-Rite Market' }, { t: 'spacer', grow: true }, { t: 'text', w: 30, size: 'xs', label: 'Grocery · 0.8 mi', tone: 'muted' }] },
               ] },
             ] }] },
           ],
@@ -993,36 +1012,43 @@ export const overlaysPatterns: Pattern[] = [
         sourceUrl: 'https://linear.app/changelog/2020-08-26-better-menus-and-view-options',
       },
       {
-        id: 'notion-slash-menu',
+        id: 'notion-block-menu',
+        idAliases: ['notion-slash-menu'],
         source: 'notion',
         variation: 'Searchable menu',
-        name: 'Slash command menu',
-        summary: 'Notion: typing / opens the block menu with recent picks on top; more letters, like /list, narrow it to matching blocks by group.',
+        name: 'Block handle menu',
+        summary: 'Notion: the ⋮⋮ handle beside a block opens its actions with search on top; Turn into, Duplicate, Copy link and Delete act on that block.',
         frame: 'desktop',
         layout: {
-          t: 'row', gap: 2, pad: 3, children: [
-            { t: 'stack', gap: 2, grow: true, children: [
-              { t: 'text', w: 50, size: 'xl', label: 'Q1 hiring plan' },
-              { t: 'text', lines: 3, size: 'md' },
-              part('Trigger', { t: 'text', w: 100, size: 'md', label: '/list' }),
-              { t: 'text', lines: 2, size: 'md' },
+          t: 'row', gap: 2, pad: 3, subject: true, children: [
+            { t: 'stack', gap: 1, grow: true, children: [
+              { t: 'row', gap: 1, align: 'center', children: [
+                part('Trigger', { t: 'button', variant: 'icon', label: '⋮⋮' }),
+                { t: 'text', w: 70, size: 'xl', label: 'Holiday launch checklist' },
+              ] },
+              { t: 'text', size: 'sm', label: 'Everything that has to ship before the storefront banner goes live on December 20.' },
+              { t: 'checkbox', on: true, label: 'Final copy for the gift guide approved by Maya' },
+              { t: 'checkbox', label: 'Discount codes tested with gift cards (see NW-482)' },
+              { t: 'stack', pad: 1, frame: 'panel', children: [{ t: 'text', size: 'sm', label: 'Freeze deploys from Dec 23 to Jan 2, except hotfixes.' }] },
             ] },
-            { t: 'overlay', place: 'left', scrim: false, size: 'floating', note: 'anchored just below the /list text', children: [
-              { t: 'stack', gap: 0, pad: 1, w: '300px', frame: 'card', note: 'Menu surface', subject: true, children: [
-                part('Menu search', { t: 'text', w: 100, size: 'xs', label: 'Matching "list"', tone: 'muted' }),
-                { t: 'text', w: 40, size: 'xs', label: 'Basic blocks', tone: 'muted' },
-                { t: 'stack', gap: 0, frame: 'panel', note: 'Menu item', children: [item('Bulleted list', '-')] },
-                item('Numbered list', '1.'), item('Toggle list', '>'), item('To-do list', '[]'),
+            { t: 'overlay', place: 'left', scrim: false, size: 'floating', note: 'opens to the left of the handle beside the heading', children: [
+              { t: 'stack', gap: 0, pad: 1, w: '260px', frame: 'card', note: 'Menu surface', children: [
+                part('Menu search', { t: 'input', placeholder: 'Search actions…', icon: 'search', grow: true }),
+                { t: 'text', w: 40, size: 'xs', label: 'Heading', tone: 'muted' },
+                { t: 'stack', gap: 0, note: 'Menu item', children: [item('Delete', 'Del')] },
+                item('Duplicate', '⌘D'),
+                { t: 'stack', gap: 0, note: 'Submenu', children: [item('Turn into', '›')] },
+                item('Copy link to block'),
                 { t: 'stack', gap: 0, note: 'Group divider', children: [{ t: 'divider' }] },
-                { t: 'text', w: 40, size: 'xs', label: 'Database', tone: 'muted' },
-                item('List view'),
+                { t: 'text', w: 40, size: 'xs', label: 'Colour', tone: 'muted' },
+                item('Default'), item('Highlight'),
               ] },
             ] },
           ],
         },
-        anatomy: ['Trigger', 'Menu surface', 'Menu search', 'Menu item', 'Group divider'],
-        do: ['Filter as soon as people type after the slash', 'Keep matches under their group headings', 'Put recent and most-used blocks first'],
-        dont: ['Leave the menu open with no matches and no message', 'Grow the menu past the viewport', 'Require the mouse to pick a result'],
+        anatomy: ['Trigger', 'Menu surface', 'Menu search', 'Menu item', 'Submenu', 'Group divider'],
+        do: ['Start the menu with a search field', 'Title the first group with the block\'s current type', 'Open Turn into as its own searchable list'],
+        dont: ['Show handles on every block when nothing is hovered', 'Lose the search text when Turn into opens', 'Split dragging and the menu across two handles'],
         sourceUrl: 'https://www.notion.com/help/writing-and-editing-basics',
       },
       {
@@ -1263,6 +1289,38 @@ export const overlaysPatterns: Pattern[] = [
         do: ['Use tooltips mainly to label IconButtons', 'Write shortcuts with Mod so platforms show the right key', 'Keep the tooltip text minimal'],
         dont: ['Add tooltips to non-interactive elements', 'Put long content inside a tooltip', 'Duplicate a visible label in the tooltip'],
         sourceUrl: 'https://primer.style/product/components/tooltip/guidelines',
+      },
+      {
+        id: 'linear-shortcut-tooltip',
+        source: 'linear',
+        variation: 'Shortcut tooltip',
+        name: 'Shortcut keycaps',
+        summary: 'Linear: hovering a toolbar icon names the action and draws its keys as small keycaps, such as C for Create issue.',
+        frame: 'component',
+        layout: {
+          t: 'stack', gap: 0, w: '440px', frame: 'card', subject: true, children: [
+            { t: 'row', gap: 1, pad: 1, align: 'center', note: 'Toolbar', children: [
+              { t: 'text', w: 30, size: 'sm', label: 'Active issues' }, { t: 'spacer', grow: true },
+              { t: 'button', variant: 'icon', label: 'Create issue' }, { t: 'button', variant: 'icon', label: 'Search' },
+              { t: 'button', variant: 'icon', label: 'List view' }, part('Anchor', { t: 'button', variant: 'icon', label: 'Board view' }),
+              { t: 'button', variant: 'icon', label: 'Filter' }, { t: 'button', variant: 'icon', label: 'Display options' },
+            ] },
+            { t: 'divider' },
+            { t: 'row', gap: 1, pad: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'icon', size: 'sm' }, { t: 'text', size: 'sm', label: 'Checkout fails when coupon and gift card are combined' }] },
+            { t: 'row', gap: 1, pad: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'icon', size: 'sm' }, { t: 'text', size: 'sm', label: 'Add bulk export to CSV for invoices' }] },
+            { t: 'row', gap: 1, pad: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'icon', size: 'sm' }, { t: 'text', size: 'sm', label: 'Onboarding checklist skips the invite step on mobile' }] },
+            { t: 'overlay', place: 'top-right', scrim: false, size: 'floating', note: 'shown below the Board view icon on hover or focus', children: [
+              { t: 'row', gap: 1, pad: 1, frame: 'panel', tone: 'inverse', align: 'center', note: 'Tooltip bubble', children: [
+                { t: 'text', w: 50, size: 'xs', label: 'Board view', tone: 'inverse' },
+                part('Shortcut hint', { t: 'chip', label: '⌘' }, { t: 'chip', label: '2' }),
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Toolbar', 'Anchor', 'Tooltip bubble', 'Shortcut hint'],
+        do: ['Draw each key as its own keycap', 'Show the platform key, ⌘ or Ctrl', 'Use the same shortcut text as the help list'],
+        dont: ['Show shortcuts the current view cannot run', 'Open the tip without a short hover delay', 'Hide the action name behind the keys alone'],
+        sourceUrl: 'https://linear.app/docs/joining-your-team-on-linear',
       },
       {
         id: 'carbon-toggletip',

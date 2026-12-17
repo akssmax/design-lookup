@@ -176,7 +176,7 @@ export function ClickupCreateDialog({ state }: { state?: string }) {
               Create {kind}
             </Btn>
             <Menu>
-              <MenuTrigger aria-label="More create options" disabled={!name.trim()} className={btn('primary', 'sm', cx('rounded-s-none border-s-(--accent-ink)/30 px-1.5'))}>
+              <MenuTrigger aria-label="More create options" disabled={!name.trim()} className={btn('primary', 'sm', cx('w-7 min-w-0 rounded-s-none border-s-(--accent-ink)/30 px-0'))}>
                 <I name="chevronDown" size={14} />
               </MenuTrigger>
               <MenuContent align="end" className="min-w-52">

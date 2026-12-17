@@ -43,7 +43,7 @@ function FeatureList({ items, part = 'Feature list' }: { items: (string | [strin
             <span className="min-w-0 flex-1">{text}</span>
             {tip && (
               <Tip label={tip}>
-                <Button aria-label={`About ${text}`} className="grid size-5 place-items-center rounded-full border-0 bg-transparent p-0 text-ink-3 hover:bg-muted hover:text-ink">
+                <Button aria-label={`About ${text}`} className="grid size-5 min-h-0 min-w-0 place-items-center rounded-full border-0 bg-transparent p-0 text-ink-3 hover:bg-muted hover:text-ink">
                   <I name="info" size={14} />
                 </Button>
               </Tip>

@@ -1860,9 +1860,10 @@ export const dataDisplayReportPatterns: Pattern[] = [
                   { t: 'row', children: [{ t: 'badge', label: 'To do', tone: 'muted' }] },
                   { t: 'text', size: 'xs', tone: 'muted', label: 'Active' },
                   { t: 'row', align: 'center', children: [{ t: 'badge', label: 'In progress', tone: 'accent' }, { t: 'spacer', grow: true }, { t: 'icon', size: 'sm' }] },
-                  { t: 'row', children: [{ t: 'badge', label: 'Review', tone: 'inverse' }] },
+                  { t: 'row', children: [{ t: 'badge', label: 'In review', tone: 'inverse' }] },
+                  { t: 'row', children: [{ t: 'badge', label: 'Blocked', tone: 'inverse' }] },
                   { t: 'text', size: 'xs', tone: 'muted', label: 'Done' },
-                  { t: 'row', children: [{ t: 'badge', label: 'Ready to ship', tone: 'inverse' }] },
+                  { t: 'row', children: [{ t: 'badge', label: 'Ready', tone: 'inverse' }] },
                   { t: 'text', size: 'xs', tone: 'muted', label: 'Closed' },
                   { t: 'row', children: [{ t: 'badge', label: 'Complete', tone: 'inverse' }] },
                 ] },
@@ -1963,10 +1964,9 @@ export const dataDisplayReportPatterns: Pattern[] = [
       what: 'A compact row of small round profile pictures showing who is involved. When there are too many, the rest show as "+5".',
       analogy: 'Like faces peeking over each other in a group photo.',
       parts: [
-        { name: 'Avatar', what: 'A small circle with a person\'s photo or initials.' },
+        { name: 'Avatar', what: 'A circle with a photo or initials; hover shows the name.' },
         { name: 'Overlap', what: 'Each avatar slightly covers the previous one to save space.' },
         { name: 'Overflow count', what: 'A "+N" circle standing in for people not shown.' },
-        { name: 'Name tooltip', what: 'The person\'s name, shown on hover or focus.' },
         { name: 'People list', what: 'A popover listing everyone, opened from the overflow count.' },
         { name: 'Presence dot', what: 'An optional dot or cursor showing someone is here now.' },
       ],
@@ -2009,21 +2009,17 @@ export const dataDisplayReportPatterns: Pattern[] = [
               { t: 'avatar', size: 'md' }, { t: 'avatar', size: 'md' }, { t: 'avatar', size: 'md' }, { t: 'avatar', size: 'md' },
               { t: 'stack', note: 'Overflow count', children: [ { t: 'badge', label: '+5' } ] },
             ] },
+            { t: 'stack', gap: 1, pad: 1, frame: 'card', w: '45%', note: 'People list', children: [
+              { t: 'text', size: 'xs', tone: 'muted', w: 60, label: '+5 opened: the hidden people' },
+              { t: 'row', gap: 1, children: [ { t: 'avatar', size: 'sm' }, { t: 'avatar', size: 'sm' }, { t: 'avatar', size: 'sm' }, { t: 'avatar', size: 'sm' }, { t: 'avatar', size: 'sm' } ] },
+            ] },
             { t: 'row', gap: 1, align: 'center', note: 'Avatar', children: [
               { t: 'text', w: 30, size: 'xs', label: 'Small · square', tone: 'muted' },
               { t: 'avatar', size: 'sm' }, { t: 'avatar', size: 'sm' }, { t: 'badge', label: '+2' },
             ] },
-            { t: 'overlay', place: 'bottom-left', scrim: false, size: 'floating', note: 'People list', children: [
-              { t: 'stack', gap: 1, pad: 2, note: 'Popover anchored to +5; opens on hover by default', children: [
-                { t: 'row', gap: 1, children: [ { t: 'avatar', size: 'sm' }, { t: 'avatar', size: 'sm' }, { t: 'avatar', size: 'sm' }, { t: 'avatar', size: 'sm' }, { t: 'avatar', size: 'sm' } ] },
-              ] },
-            ] },
-            { t: 'overlay', place: 'top-left', scrim: false, size: 'floating', note: 'Name tooltip', children: [
-              { t: 'stack', pad: 1, note: 'Tooltip anchored to the hovered avatar', children: [ { t: 'text', w: 60, size: 'xs', label: 'Maya Chen' } ] },
-            ] },
           ],
         },
-        anatomy: ['Overlap', 'Overflow count', 'People list', 'Name tooltip', 'Avatar'],
+        anatomy: ['Overlap', 'Overflow count', 'People list', 'Avatar'],
         do: [
           'Cap visible avatars and put the rest behind +N',
           'Open the hidden people in a popover from +N',

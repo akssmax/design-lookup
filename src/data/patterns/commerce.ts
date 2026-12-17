@@ -72,7 +72,7 @@ export const commercePatterns: Pattern[] = [
     rules: ['visual-hierarchy', 'von-restorff', 'hicks-law', 'microcopy-clarity', 'confirmshaming', 'forced-continuity', 'aesthetic-usability', 'choice-overload'],
     variants: [
       {
-        id: 'linear-pricing-matrix',
+        id: 'linear-pricing-matrix', example: 'pricing-table/linear-pricing-tiers',
         source: 'linear',
         variation: 'Comparison matrix',
         name: 'Four tiers and feature grid',
@@ -147,7 +147,7 @@ export const commercePatterns: Pattern[] = [
         sourceUrl: 'https://docs.stripe.com/payments/checkout/pricing-table',
       },
       {
-        id: 'notion-pricing-tiers',
+        id: 'notion-pricing-tiers', example: 'pricing-table/notion-pricing-matrix',
         source: 'notion',
         variation: 'Tier columns',
         name: 'Seat-based tiers',
@@ -189,41 +189,56 @@ export const commercePatterns: Pattern[] = [
         sourceUrl: 'https://www.notion.com/pricing',
       },
       {
-        id: 'vercel-pricing-matrix',
+        id: 'vercel-pricing-matrix', example: 'pricing-table/vercel-pricing-tiers',
         source: 'vercel',
         variation: 'Comparison matrix',
-        name: 'Tiers plus usage grid',
-        summary: 'Vercel: Hobby, Pro ("Popular", $20/mo with usage credit) and Enterprise cards sit above product-grouped tables listing included amounts and overage rates.',
+        name: 'Base price plus included usage',
+        summary: 'Vercel: Hobby, Pro (marked Popular) and Enterprise cards each list the usage included monthly and the pay-as-you-go rate beyond it.',
         frame: 'desktop',
         layout: {
-          t: 'stack', gap: 3, pad: 3, subject: true, children: [
-            { t: 'text', size: 'xl', label: 'Scale your app, control your costs' },
-            { t: 'grid', cols: 3, gap: 2, note: 'Plan card', children: [
-              plan('Hobby', '$0/mo.', 'The perfect starting place for your web app.', 'Start deploying', ['Automatic CI/CD', 'Web Application Firewall']),
-              { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
-                { t: 'row', gap: 1, children: [{ t: 'text', size: 'md', label: 'Pro' }, { t: 'row', note: 'Recommended badge', children: [{ t: 'badge', label: 'Popular' }] }] },
-                { t: 'text', size: 'xl', label: '$20/mo.' },
-                { t: 'text', size: 'xs', label: 'All Hobby features, plus:' },
-                { t: 'text', size: 'xs', label: '✓ $20 of included usage credit' },
-                { t: 'text', size: 'xs', label: '✓ Advanced spend management' },
-                { t: 'button', label: 'Start a free trial', variant: 'primary', w: '100%' },
+          t: 'grid', cols: 3, gap: 2, pad: 3, subject: true, children: [
+            { t: 'stack', gap: 1, pad: 2, frame: 'card', note: 'Plan card', children: [
+              { t: 'text', size: 'md', label: 'Hobby' },
+              { t: 'row', gap: 1, align: 'center', note: 'Price', children: [{ t: 'text', size: 'xl', label: 'Free' }, { t: 'text', size: 'xs', tone: 'muted', label: 'for personal projects' }] },
+              { t: 'button', label: 'Start deploying', variant: 'secondary', w: '100%' },
+              { t: 'stack', gap: 1, note: 'Feature list', children: [
+                { t: 'text', size: 'xs', tone: 'muted', label: 'Included each month' },
+                { t: 'text', size: 'xs', label: '100 GB data transfer' },
+                { t: 'text', size: 'xs', label: '1M function calls' },
+                { t: 'text', size: 'xs', label: '6,000 build minutes' },
               ] },
-              plan('Enterprise', 'Custom', 'Security, SLAs, support', 'Get a demo', ['All Pro features, plus:', 'SCIM & Directory Sync', '99.99% SLA']),
+              { t: 'divider' },
+              { t: 'text', size: 'xs', tone: 'muted', label: 'Paused, not billed, when you reach a limit.' },
             ] },
-            { t: 'stack', gap: 1, note: 'Comparison table', children: [
-              { t: 'text', size: 'md', label: 'Vercel Delivery Network' },
-              { t: 'table', cols: 4, rows: 3, header: ['Feature', 'Hobby', 'Pro', 'Enterprise'] },
-              { t: 'text', size: 'md', label: 'Vercel Firewall' },
-              { t: 'table', cols: 4, rows: 3, header: ['Feature', 'Hobby', 'Pro', 'Enterprise'] },
+            { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+              { t: 'row', justify: 'between', align: 'center', children: [{ t: 'text', size: 'md', label: 'Pro' }, { t: 'row', note: 'Recommended badge', children: [{ t: 'badge', label: 'Popular' }] }] },
+              { t: 'row', gap: 1, align: 'center', children: [{ t: 'text', size: 'xl', label: '$20' }, { t: 'text', size: 'xs', tone: 'muted', label: 'per member / month' }] },
+              { t: 'row', note: 'Plan CTA', children: [{ t: 'button', label: 'Start a free trial', variant: 'primary', w: '100%' }] },
+              { t: 'text', size: 'xs', tone: 'muted', label: 'Included each month' },
+              { t: 'text', size: 'xs', label: '1 TB data transfer' },
+              { t: 'text', size: 'xs', label: '10M function calls' },
+              { t: 'text', size: 'xs', label: '24,000 build minutes' },
+              { t: 'divider' },
+              { t: 'text', size: 'xs', tone: 'muted', label: 'Then $0.15 per extra GB and $0.60 per extra 1M calls. Alerts at 50%, 75% and 100% of your budget.' },
             ] },
-            { t: 'text', size: 'xs', tone: 'muted', label: 'Prices in USD, excluding VAT, GST and other taxes.' },
+            { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+              { t: 'text', size: 'md', label: 'Enterprise' },
+              { t: 'row', gap: 1, align: 'center', children: [{ t: 'text', size: 'xl', label: 'Custom' }, { t: 'text', size: 'xs', tone: 'muted', label: 'yearly contract' }] },
+              { t: 'button', label: 'Talk to sales', variant: 'secondary', w: '100%' },
+              { t: 'text', size: 'xs', tone: 'muted', label: 'Included each month' },
+              { t: 'text', size: 'xs', label: 'Custom data transfer' },
+              { t: 'text', size: 'xs', label: 'Dedicated build machines' },
+              { t: 'text', size: 'xs', label: '99.99% uptime commitment' },
+              { t: 'divider' },
+              { t: 'text', size: 'xs', tone: 'muted', label: 'Committed spend with volume discounts and a hard spend cap.' },
+            ] },
           ],
         },
-        anatomy: ['Plan card', 'Recommended badge', 'Comparison table'],
+        anatomy: ['Plan card', 'Price', 'Plan CTA', 'Recommended badge', 'Feature list'],
         do: [
-          'Show included amounts and overage rates in one row',
-          'Group the grid by product area',
-          'State currency and tax treatment plainly',
+          'Show included amounts and overage rates on each card',
+          'Say what happens when a plan hits its limit',
+          'Offer spend alerts before the bill grows',
         ],
         dont: [
           'Hide usage overage prices behind sales',
@@ -233,7 +248,7 @@ export const commercePatterns: Pattern[] = [
         sourceUrl: 'https://vercel.com/pricing',
       },
       {
-        id: 'mixpanel-usage-calculator',
+        id: 'mixpanel-usage-calculator', example: 'pricing-table/mixpanel-usage-slider',
         source: 'mixpanel',
         variation: 'Usage-based calculator',
         name: 'Events pricing calculator',
@@ -442,7 +457,7 @@ export const commercePatterns: Pattern[] = [
         sourceUrl: 'https://linear.app/docs/billing-and-plans',
       },
       {
-        id: 'vercel-usage-dashboard',
+        id: 'vercel-usage-dashboard', example: null,
         source: 'vercel',
         variation: 'Usage dashboard',
         name: 'Usage page',
@@ -464,8 +479,8 @@ export const commercePatterns: Pattern[] = [
                 { t: 'button', label: 'Group By: Product ▾', variant: 'secondary' },
               ] },
               { t: 'grid', cols: 2, gap: 2, children: [
-                { t: 'stack', gap: 0, pad: 2, frame: 'card', note: 'Usage meter', children: [{ t: 'text', size: 'xs', tone: 'muted', label: 'Included Credit' }, { t: 'text', size: 'sm', label: 'Share of the $20 monthly credit used' }, { t: 'progress', value: 70 }] },
-                { t: 'stack', gap: 0, pad: 2, frame: 'card', children: [{ t: 'text', size: 'xs', tone: 'muted', label: 'On-Demand Spend' }, { t: 'text', size: 'sm', label: 'Spend beyond the credit this cycle' }] },
+                { t: 'stack', gap: 0, pad: 2, frame: 'card', note: 'Usage meter', children: [{ t: 'text', size: 'xs', tone: 'muted', label: 'Included Credit' }, { t: 'text', size: 'lg', label: '$14.02 of $20' }, { t: 'progress', value: 70 }] },
+                { t: 'stack', gap: 0, pad: 2, frame: 'card', children: [{ t: 'text', size: 'xs', tone: 'muted', label: 'On-Demand Spend' }, { t: 'text', size: 'lg', label: '$0.00' }] },
               ] },
               { t: 'stack', gap: 1, frame: 'card', pad: 2, note: 'Usage chart', children: [
                 { t: 'row', children: [{ t: 'spacer', grow: true }, { t: 'tabs', items: ['Daily', 'Weekly', 'Monthly'], active: 0, style: 'pill' }, { t: 'button', label: '···', variant: 'icon' }] },
@@ -491,52 +506,64 @@ export const commercePatterns: Pattern[] = [
         sourceUrl: 'https://vercel.com/docs/pricing/manage-and-optimize-usage',
       },
       {
-        id: 'github-billing-licensing',
+        id: 'github-billing-licensing', example: 'billing-plan/github-billing-overview',
         source: 'github',
         variation: 'Usage dashboard',
         name: 'Billing & Licensing overview',
-        summary: 'GitHub: Billing & Licensing shows next payment due, current metered usage, product tabs, top five repositories by usage and the current plan.',
+        summary: 'GitHub: organisation billing settings show seats used against seats paid, then Actions, Packages and Codespaces usage, each with its own budget.',
         frame: 'desktop',
         layout: {
           t: 'row', gap: 3, pad: 2, children: [
             { t: 'stack', gap: 1, w: '22%', note: 'Section navigation', children: [
-              { t: 'text', size: 'sm', label: 'Public profile' },
-              { t: 'text', size: 'sm', label: 'Account' },
-              { t: 'text', size: 'sm', label: 'Notifications' },
-              { t: 'text', size: 'xs', tone: 'muted', label: 'Access' },
-              { t: 'chip', label: 'Billing and licensing', active: true },
-              { t: 'text', size: 'sm', label: 'Emails' },
-              { t: 'text', size: 'sm', label: 'Password and authentication' },
+              { t: 'text', size: 'xs', tone: 'muted', label: 'Northwind settings' },
+              { t: 'text', size: 'sm', label: 'General' },
+              { t: 'text', size: 'sm', label: 'People' },
+              { t: 'chip', label: 'Billing and plans', active: true },
+              { t: 'text', size: 'sm', label: 'Usage' },
+              { t: 'text', size: 'sm', label: 'Security' },
+              { t: 'text', size: 'sm', label: 'Developer settings' },
             ] },
             { t: 'stack', gap: 2, grow: true, subject: true, children: [
-              { t: 'row', justify: 'between', align: 'center', children: [
-                { t: 'text', size: 'xl', label: 'Billing & Licensing' },
-                { t: 'row', note: 'Next payment due', children: [{ t: 'text', size: 'sm', tone: 'muted', label: 'Next payment due: Jan 15, 2027' }] },
+              { t: 'text', size: 'lg', label: 'Billing and plans' },
+              { t: 'stack', gap: 1, pad: 2, frame: 'card', note: 'Current plan', children: [
+                { t: 'row', justify: 'between', align: 'center', children: [
+                  { t: 'stack', gap: 0, children: [
+                    { t: 'text', size: 'md', label: 'Team plan' },
+                    { t: 'row', note: 'Next payment due', children: [{ t: 'text', size: 'sm', tone: 'muted', label: 'Next payment of $84.00 on Jan 1, 2027' }] },
+                  ] },
+                  { t: 'button', label: 'Compare plans', variant: 'secondary' },
+                ] },
+                { t: 'divider' },
+                line('Seats', '18 used of 20 paid'),
+                { t: 'progress', value: 90 },
+                { t: 'row', gap: 1, children: [{ t: 'button', label: 'Add seats', variant: 'secondary' }, { t: 'button', label: 'Remove 2 unused', variant: 'ghost' }] },
               ] },
-              { t: 'grid', cols: 2, gap: 2, children: [
-                { t: 'stack', gap: 0, pad: 2, frame: 'card', note: 'Current metered usage', children: [{ t: 'text', size: 'xs', tone: 'muted', label: 'Current metered usage' }, { t: 'text', size: 'sm', label: 'Gross amount this billing cycle' }] },
-                { t: 'stack', gap: 1, pad: 2, frame: 'card', note: 'Current plan', children: [
-                  { t: 'text', size: 'xs', tone: 'muted', label: 'Current plan' },
-                  { t: 'text', size: 'sm', label: 'GitHub Free' },
-                  { t: 'button', label: 'Upgrade to Pro', variant: 'primary' },
+              { t: 'stack', gap: 1, pad: 2, frame: 'card', note: 'Current metered usage', children: [
+                { t: 'text', size: 'md', label: 'Metered usage' },
+                { t: 'text', size: 'xs', tone: 'muted', label: 'Included amounts reset on Jan 1.' },
+                { t: 'grid', cols: '1fr 2fr 1fr 1fr', gap: 1, children: [
+                  { t: 'text', size: 'sm', label: 'Actions' }, { t: 'progress', value: 71 }, { t: 'text', size: 'xs', label: '2,140 / 3,000' }, { t: 'button', label: '$50 budget', variant: 'link' },
+                  { t: 'text', size: 'sm', label: 'Packages' }, { t: 'progress', value: 80 }, { t: 'text', size: 'xs', label: '1.6 / 2' }, { t: 'button', label: '$10 budget', variant: 'link' },
+                  { t: 'text', size: 'sm', label: 'Codespaces' }, { t: 'progress', value: 46 }, { t: 'text', size: 'xs', label: '41 / 90' }, { t: 'button', label: 'No budget set', variant: 'link' },
                 ] },
               ] },
-              { t: 'row', note: 'Product tabs', children: [{ t: 'tabs', items: ['Actions', 'Codespaces', 'Copilot', 'Packages'], active: 0 }] },
-              { t: 'stack', gap: 1, pad: 2, frame: 'card', note: 'Top repositories', children: [
-                { t: 'row', justify: 'between', children: [{ t: 'text', size: 'sm', label: 'Top repositories' }, { t: 'button', label: 'View details', variant: 'link' }] },
-                { t: 'text', size: 'sm', label: 'acme/payments-api' }, { t: 'progress', value: 90 },
-                { t: 'text', size: 'sm', label: 'acme/ledger' }, { t: 'progress', value: 48 },
-                { t: 'text', size: 'sm', label: 'acme/web' }, { t: 'progress', value: 27 },
-                { t: 'text', size: 'sm', label: 'acme/retry' }, { t: 'progress', value: 11 },
-                { t: 'text', size: 'sm', label: 'acme/docs' }, { t: 'progress', value: 7 },
+              { t: 'row', justify: 'between', align: 'center', pad: 2, frame: 'card', note: 'Payment method', children: [
+                { t: 'stack', gap: 0, children: [{ t: 'text', size: 'md', label: 'Payment information' }, { t: 'text', size: 'sm', tone: 'muted', label: 'Mastercard ending 5100 · billing@northwind.io' }] },
+                { t: 'button', label: 'Edit', variant: 'secondary' },
+              ] },
+              { t: 'stack', gap: 1, pad: 2, frame: 'card', note: 'Invoice history', children: [
+                { t: 'text', size: 'md', label: 'Invoice history' },
+                { t: 'text', size: 'xs', tone: 'muted', label: 'Invoices are emailed to billing@northwind.io.' },
+                { t: 'list', rows: 3, trailing: 'button' },
+                { t: 'row', justify: 'end', gap: 1, children: [{ t: 'button', label: 'Previous', variant: 'ghost' }, { t: 'button', label: 'Next', variant: 'ghost' }] },
               ] },
             ] },
           ],
         },
-        anatomy: ['Section navigation', 'Next payment due', 'Current metered usage', 'Current plan', 'Product tabs', 'Top repositories'],
+        anatomy: ['Section navigation', 'Current plan', 'Next payment due', 'Current metered usage', 'Payment method', 'Invoice history'],
         do: [
-          'Show gross and billable usage separately',
-          'Name the repositories driving spend',
+          'Show seats used against seats paid',
+          'Give each metered product its own budget',
           'Link budgets and alerts from this page',
         ],
         dont: [
@@ -599,6 +626,52 @@ export const commercePatterns: Pattern[] = [
           'Skip naming who may change the plan',
         ],
         sourceUrl: 'https://slack.com/help/articles/48764458651795-Change-or-cancel-your-paid-Slack-plan',
+      },
+      {
+        id: 'atlassian-cancel-flow',
+        source: 'atlassian',
+        variation: 'Change plan flow',
+        name: 'Cancel subscription dialog',
+        summary: 'Atlassian: a cancelled cloud subscription runs to the end of its billing period and keeps product data for a while, so the dialog says both.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 0, children: [
+            { t: 'row', pad: 1, frame: 'bar', align: 'center', children: [{ t: 'text', w: 40, size: 'sm', label: 'Manage subscriptions' }] },
+            { t: 'stack', gap: 2, pad: 2, children: [
+              { t: 'row', justify: 'between', align: 'center', pad: 2, frame: 'card', note: 'Current plan summary', children: [
+                { t: 'stack', gap: 0, children: [
+                  { t: 'text', size: 'md', label: 'Work tracking · Standard' },
+                  { t: 'text', size: 'sm', tone: 'muted', label: '48 users · $388.80 per month · Renews Jan 14, 2027' },
+                ] },
+                { t: 'row', note: 'Cancel subscription', children: [{ t: 'button', label: 'Cancel subscription', variant: 'secondary' }] },
+              ] },
+              { t: 'stack', gap: 0, frame: 'card', children: [
+                { t: 'row', pad: 1, children: [{ t: 'text', size: 'sm', tone: 'muted', label: 'Docs · Free · 10 users' }] },
+                { t: 'divider' },
+                { t: 'row', pad: 1, children: [{ t: 'text', size: 'sm', tone: 'muted', label: 'Service desk · Standard · 6 agents' }] },
+              ] },
+            ] },
+            { t: 'overlay', place: 'center', children: [
+              { t: 'stack', gap: 2, pad: 3, w: '420px', frame: 'card', subject: true, children: [
+                { t: 'text', size: 'md', label: 'Cancel your Standard subscription?' },
+                { t: 'stack', note: 'Access end date', children: [{ t: 'text', size: 'sm', tone: 'muted', label: 'Your team keeps access until Jan 14, 2027. Then the site moves to Free, which allows 10 users.' }] },
+                { t: 'text', size: 'sm', tone: 'muted', label: 'Your issues and projects are kept. Nothing is deleted.' },
+                { t: 'stack', gap: 1, note: 'Reason select', children: [
+                  { t: 'text', size: 'sm', label: 'Why are you cancelling? (optional)' },
+                  { t: 'input', placeholder: 'Choose a reason', icon: 'chevron' },
+                ] },
+                { t: 'row', gap: 1, justify: 'end', children: [
+                  { t: 'button', label: 'Keep plan', variant: 'secondary' },
+                  { t: 'row', note: 'Confirm button', children: [{ t: 'button', label: 'Cancel subscription', variant: 'secondary' }] },
+                ] },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Current plan summary', 'Cancel subscription', 'Access end date', 'Reason select', 'Confirm button'],
+        do: ['State the date access ends', 'Say what data is kept and for how long', 'Name both buttons by their outcome'],
+        dont: ['Require a reason before cancelling', 'Style Keep plan as the only obvious button', 'Hide how to undo a scheduled cancellation'],
+        sourceUrl: 'https://support.atlassian.com/subscriptions-and-billing/docs/cancel-a-subscription/',
       },
     ],
   },

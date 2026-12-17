@@ -178,7 +178,7 @@ export const WIREFRAME_CSS = `
 .wf-frame[data-ui] .wf-box[data-nav=active] .wf-label{color:var(--ink);font-weight:600}
 .wf-frame[data-ui] .wf-box[data-nav=active] .wf-ui-icon{color:var(--ink)}
 /* a dark bar is a selection toolbar: in the UI view it floats as a raised card */
-.wf-frame[data-ui] .wf-box[data-tone=inverse][data-frame=bar]{position:relative;z-index:1;align-self:center;flex:none;width:auto;max-width:100%;margin-top:4px;padding:4px 6px;gap:2px;background:color-mix(in oklab,var(--ink) 4%,var(--surface));color:var(--ink);border:1px solid var(--line-strong);border-radius:calc(var(--radius) + 2px);box-shadow:var(--shadow-pop),0 0 0 1px color-mix(in oklab,var(--ink) 6%,transparent)}
+.wf-frame[data-ui] .wf-box[data-tone=inverse][data-frame=bar]{position:relative;z-index:1;align-self:center;flex:none;flex-wrap:wrap;justify-content:center;width:auto;max-width:100%;margin-top:4px;padding:4px 6px;gap:2px;background:color-mix(in oklab,var(--ink) 4%,var(--surface));color:var(--ink);border:1px solid var(--line-strong);border-radius:calc(var(--radius) + 2px);box-shadow:var(--shadow-pop),0 0 0 1px color-mix(in oklab,var(--ink) 6%,transparent)}
 .wf-frame[data-ui] .wf-box[data-tone=inverse][data-frame=bar] .wf-label{color:var(--ink);font-weight:600;padding-inline:6px}
 .wf-frame[data-ui] .wf-box[data-tone=inverse][data-frame=bar] .wf-ui-btn{height:28px;padding-inline:8px;font-size:13px}
 .wf-frame[data-ui] .wf-box[data-tone=inverse][data-frame=bar] .wf-ui-leaf{flex-shrink:0}
@@ -195,6 +195,10 @@ export const WIREFRAME_CSS = `
 .wf-ui-chart-area{fill:color-mix(in oklab,var(--ink) 7%,transparent)}
 .wf-ui-chart-bar{fill:color-mix(in oklab,var(--ink) 22%,var(--surface))}
 .wf-ui-chart-strong{fill:var(--ink-2)}
+.wf-ui-doc{display:grid;place-items:center;max-height:360px;padding:12px;border-radius:var(--radius-sm);background:var(--muted);overflow:hidden}
+.wf-ui-doc-page{--s-side:var(--line);--s-line:color-mix(in oklab,var(--ink) 14%,var(--surface));display:flex;flex-direction:column;gap:8px;width:min(100%,260px);height:100%;padding:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-pop)}
+.wf-ui-doc-page>.wf-ui-shot-head{height:12px}
+.wf-ui-doc-page>.wf-ui-shot-line{height:6px}
 .wf-ui-fill{display:block;min-height:24px;border-radius:var(--radius-sm);background:color-mix(in oklab,var(--ink) 18%,var(--surface))}
 .wf-ui-tick{position:absolute;bottom:8px;right:8px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ui-primary);color:var(--ui-primary-foreground)}
 .wf-frame[data-ui] .wf-label{font-size:13px;line-height:1.4;color:var(--ink)}
@@ -218,7 +222,7 @@ export const WIREFRAME_CSS = `
 .wf-ui-btn[data-kind=primary]:hover{background:color-mix(in oklab,var(--ui-primary) 85%,var(--ui-background))}
 .wf-ui-leaf[data-t=button][style]>.wf-ui-btn{width:100%}
 .wf-ui-btn[data-kind=ghost],.wf-ui-btn[data-kind=link]{border-color:transparent;background:transparent}
-.wf-ui-btn[data-kind=link]{padding-inline:2px;text-decoration:underline;text-underline-offset:2px}
+.wf-frame[data-ui] .wf-ui-btn[data-kind=link]{height:auto;min-height:0;padding-block:2px;padding-inline:2px;text-decoration:underline;text-underline-offset:2px}
 .wf-ui-btn[data-kind=icon]{width:32px;padding:0;border-color:transparent;background:transparent}
 .wf-ui-chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding-inline:9px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-2);font-size:12px;font-weight:500;white-space:nowrap}
 .wf-ui-chip[data-nav]{width:calc(100% + 16px);margin-inline:-8px;height:28px;padding-inline:8px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--ink);font-size:13px;font-weight:400}
@@ -227,7 +231,24 @@ export const WIREFRAME_CSS = `
 .wf-ui-badge{display:inline-flex;align-items:center;height:20px;padding-inline:7px;border-radius:999px;background:var(--muted);color:var(--ink-2);font-size:11px;font-weight:600;white-space:nowrap}
 .wf-ui-badge:is([data-tone=accent],[data-tone=inverse]){background:var(--ui-primary);color:var(--ui-primary-foreground)}
 .wf-ui-badge[data-tone=muted]{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
-.wf-ui-ava{width:28px;height:28px;font-size:11px;font-weight:600;flex:none;background:color-mix(in oklab,var(--ink) 14%,var(--surface));color:var(--ink)}
+.wf-ui-ava{border-radius:50%;width:28px;height:28px;font-size:11px;font-weight:600;flex:none;background:color-mix(in oklab,var(--ink) 14%,var(--surface));color:var(--ink)}
+.wf-ui-ava[data-shape=square]{border-radius:var(--radius-sm)}
+/* design-lint-ignore --tl-cols is set inline by the renderer from the timeline's Time scale grid */
+.wf-frame[data-ui] .wf-box[data-dir=stack]:has(>.wf-box[data-dir=row]>.wf-box[data-dir=row]:empty:first-child){background-image:linear-gradient(var(--accent),var(--accent)),repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px calc(100% / var(--tl-cols,4)));background-size:1.5px 100%,100% 100%;background-position:38% 0,0 0;background-repeat:no-repeat}
+.wf-frame[data-ui] .wf-box[data-dir=row]:has(>.wf-box[data-dir=row]:empty:first-child){gap:0;align-items:center}
+.wf-frame[data-ui] .wf-box[data-dir=row]:has(>.wf-box[data-dir=row]:empty:first-child)>.wf-box[data-frame=panel]{min-width:0;height:26px;padding:0 10px;border:0;border-radius:var(--radius-sm);background:color-mix(in oklab,var(--accent) 24%,var(--surface));box-shadow:inset 3px 0 var(--accent);overflow:hidden}
+.wf-frame[data-ui] .wf-box[data-dir=row]:has(>.wf-box[data-dir=row]:empty:first-child)>.wf-box[data-frame=panel]:not([data-tone=accent]){background:var(--muted);box-shadow:inset 3px 0 var(--line-strong)}
+.wf-frame[data-ui] .wf-box[data-dir=row]:has(>.wf-box[data-dir=row]:empty:first-child)>.wf-box[data-frame=panel] .wf-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-weight:500}
+.wf-frame[data-ui] .wf-box[data-note="Dependency line"]{gap:0;height:0;margin-block:-2px;position:relative;z-index:1;align-items:flex-start;overflow:visible}
+.wf-frame[data-ui] .wf-box[data-note="Dependency line"]>.wf-bars{color:transparent;flex:none;height:17px;width:calc(2% + 10px);min-width:0;margin-left:-10px;border-left:1.5px solid var(--ink-3);border-bottom:1.5px solid var(--ink-3);border-bottom-left-radius:4px;position:relative}
+.wf-frame[data-ui] .wf-box[data-note="Dependency line"] .wf-label{visibility:hidden}
+.wf-frame[data-ui] .wf-box[data-note="Dependency line"]>.wf-bars::after{content:"";position:absolute;right:-1px;bottom:-4.5px;border:4px solid transparent;border-left:5px solid var(--ink-3);border-right:0}
+.wf-frame[data-ui] .wf-overlay[data-dock]{background:transparent;padding:0;pointer-events:none}
+.wf-frame[data-ui] .wf-overlay[data-dock]>.wf-sheet{pointer-events:auto}
+.wf-frame[data-ui] .wf-overlay[data-dock] .wf-box[data-dir=stack]>.wf-bars:has(>.wf-label[data-size=xs]:not([data-tone=muted])){display:flex;align-items:center;gap:8px;flex-direction:row;justify-content:flex-start;align-self:stretch;min-height:32px;padding:0 8px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface)}
+.wf-frame[data-ui] .wf-overlay[data-dock] .wf-box[data-dir=stack]>.wf-bars:has(>.wf-label[data-size=xs]:not([data-tone=muted]))::before{content:"";flex:none;width:6px;height:12px;background:radial-gradient(circle,var(--ink-3) 1px,transparent 1.3px) 0 0/3px 4px}
+.wf-frame[data-ui] .wf-box[data-dir=stack]>.wf-bars:not(:first-child):not(:last-child):has(>.wf-label[data-size=xs][data-tone=muted]){margin-top:12px}
+.wf-frame[data-ui] .wf-box[data-dir=stack][data-frame=card]:not(:has(>:not(.wf-box[data-dir=row])))>.wf-box[data-dir=row]+.wf-box[data-dir=row]{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
 .wf-ui-ava[data-size=sm]{width:24px;height:24px;font-size:10px}
 .wf-ui-ava[data-size=lg]{width:40px;height:40px;font-size:14px}
 .wf-ui-icon{display:inline-grid;place-items:center;color:var(--ink-2)}

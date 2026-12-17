@@ -564,6 +564,45 @@ export const formsInputPatterns: Pattern[] = [
         ],
         sourceUrl: 'https://atlassian.design/components/form/examples',
       },
+      {
+        id: 'github-repo-name-async',
+        source: 'github',
+        variation: 'Server-side async check',
+        name: 'Repository name availability',
+        summary: 'GitHub: the new repository name is checked against the chosen owner after typing pauses, and disallowed characters become hyphens.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 0, children: [
+            { t: 'row', gap: 1, pad: 1, frame: 'bar', align: 'center', children: [{ t: 'avatar', size: 'sm' }, { t: 'text', w: 30, size: 'sm', label: 'New repository' }] },
+            { t: 'stack', gap: 2, pad: 3, children: [
+              { t: 'stack', gap: 0, children: [
+                { t: 'text', size: 'lg', label: 'Create a new repository' },
+                { t: 'text', size: 'sm', tone: 'muted', label: 'A repository holds all your project’s files and their history.' },
+              ] },
+              { t: 'row', gap: 1, align: 'start', subject: true, children: [
+                { t: 'input', label: 'Owner', placeholder: 'northwind', icon: 'chevron', w: '30%' },
+                { t: 'text', w: 5, size: 'lg', label: '/', tone: 'muted' },
+                { t: 'stack', gap: 1, grow: true, children: [
+                  { t: 'row', gap: 1, align: 'center', note: 'Input field', children: [{ t: 'input', label: 'Repository name *', placeholder: 'design-system', grow: true }, { t: 'stack', note: 'Pending indicator', children: [{ t: 'icon', size: 'sm' }] }] },
+                  { t: 'stack', note: 'Error message', children: [{ t: 'text', size: 'xs', tone: 'accent', label: 'The repository design-system already exists on this account.' }] },
+                  { t: 'stack', note: 'Requirement hints', children: [{ t: 'text', size: 'xs', tone: 'muted', label: 'Only letters, numbers, ., - and _ are kept.' }] },
+                ] },
+              ] },
+              { t: 'input', label: 'Description (optional)', placeholder: 'Tokens, components and docs for every Northwind app' },
+              { t: 'stack', gap: 1, children: [
+                { t: 'text', size: 'sm', label: 'Visibility' },
+                { t: 'row', gap: 3, children: [{ t: 'radio', label: 'Public' }, { t: 'radio', on: true, label: 'Private' }] },
+              ] },
+              { t: 'divider' },
+              { t: 'row', note: 'Action bar', children: [{ t: 'button', label: 'Create repository', variant: 'primary' }] },
+            ] },
+          ],
+        },
+        anatomy: ['Input field', 'Pending indicator', 'Error message', 'Requirement hints', 'Action bar'],
+        do: ['Check the name against the selected owner', 'Wait for typing to pause before asking the server', 'Show the cleaned-up name before creating'],
+        dont: ['Enable Create while the check is pending', 'Reject spaces when they can become hyphens', 'Keep an old result after the owner changes'],
+        sourceUrl: 'https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository',
+      },
     ],
   },
 

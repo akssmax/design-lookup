@@ -590,7 +590,7 @@ export const formsEnterprisePatterns: Pattern[] = [
         sourceUrl: 'https://help.clickup.com/hc/en-us/articles/6309195687959-Manage-Custom-Role-permissions',
       },
       {
-        id: 'jira-permission-scheme',
+        id: 'jira-permission-scheme', example: null,
         source: 'jira',
         variation: 'Permission table',
         name: 'Permission scheme',

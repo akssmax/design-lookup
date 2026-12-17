@@ -106,13 +106,25 @@ export function ActivityBarRail() {
 export function MaterialExpandedModalRail() {
   const [active, setActive] = useActive('Inbox')
   const [open, setOpen] = useState(true)
+  // Opens on load to show the pattern; only take focus once the user opens it.
+  const [byUser, setByUser] = useState(false)
   return (
     <div className="relative flex h-full min-h-0">
-      <Rail items={MAIL} active={active} onActive={setActive} onToggle={() => setOpen(true)} fab={{ icon: 'edit', label: 'Compose' }} bottom={bottom} />
+      <Rail
+        items={MAIL}
+        active={active}
+        onActive={setActive}
+        onToggle={() => {
+          setByUser(true)
+          setOpen(true)
+        }}
+        fab={{ icon: 'edit', label: 'Compose' }}
+        bottom={bottom}
+      />
       <ContentPane title={active} />
       <Dialog open={open} onOpenChange={setOpen} modal="trap-focus">
         <DialogBackdrop className={INLINE.backdrop} />
-        <DialogContent inline className={cx(INLINE.left, 'w-64 rounded-e-2xl bg-paper')}>
+        <DialogContent inline initialFocus={byUser ? 'auto' : 'none'} className={cx(INLINE.left, 'w-64 rounded-e-2xl bg-paper')}>
           <DialogTitle className="sr-only">Navigation</DialogTitle>
           <Rail
             items={MAIL}

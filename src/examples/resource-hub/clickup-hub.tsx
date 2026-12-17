@@ -222,7 +222,7 @@ export function ClickupResourceHub({ state = 'Docs' }: { state?: string }) {
                 </Button>
                 <span aria-hidden="true" className="w-px self-stretch bg-(--accent-ink) opacity-30" />
                 <Menu>
-                  <MenuTrigger aria-label={`More ways to create a ${hub.one}`} className={btn('primary', 'sm', 'rounded-s-none px-1.5')}>
+                  <MenuTrigger aria-label={`More ways to create a ${hub.one}`} className={btn('primary', 'sm', 'rounded-s-none w-7 min-w-0 px-0')}>
                     <I name="chevronDown" size={14} />
                   </MenuTrigger>
                   <MenuContent align="end" className="min-w-48">

@@ -13,7 +13,7 @@ import { Dialog, DialogBackdrop, DialogContent, DialogTitle } from '@ui-sdk/reac
 import { Menu, MenuContent, MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator, MenuTrigger } from '@ui-sdk/react/menu'
 import { Tree, TreeGroup, TreeItem, TreeItemIndicator, TreeItemLabel } from '@ui-sdk/react/tree'
 import { Button } from '@ui-sdk/react/button'
-import { I, INLINE, IconBtn, Tip, cx, prevent } from '../_kit'
+import { Ava, I, INLINE, IconBtn, Tip, cx, prevent } from '../_kit'
 import type { IconName } from '../_kit'
 import '../skins/_base.css'
 
@@ -218,8 +218,8 @@ function Lead({ item, size = 16 }: { item: NavItem; size?: number }) {
   if (item.icon) return <I name={item.icon} size={size} className="text-current opacity-90" />
   if (item.avatar)
     return (
-      <span aria-hidden="true" className="relative grid size-5 shrink-0 place-items-center rounded-(--radius-sm) bg-(--nav-hover) text-xs font-semibold text-(--nav-ink-strong)">
-        {item.avatar}
+      <span aria-hidden="true" className="relative inline-flex shrink-0">
+        <Ava name={item.avatar} size="xs" title="" className="rounded-(--radius-sm)" />
         {item.online !== undefined && (
           <span className={cx('absolute -end-0.5 -bottom-0.5 size-2 rounded-full ring-2 ring-(--nav-bg)', item.online ? 'bg-(--nav-ink-strong)' : 'border border-(--nav-ink-muted) bg-(--nav-bg)')} />
         )}
@@ -532,8 +532,8 @@ export function SideNavFooterVoice({ footer }: SideNavFooterProps) {
   if (footer.kind !== 'voice') return null
   return (
     <div data-part="User panel" className="flex h-14 items-center gap-1 rounded-(--radius-sm) bg-(--nav-rail-bg) px-2">
-      <span className="relative grid size-8 shrink-0 place-items-center rounded-full bg-(--nav-hover) text-xs font-semibold text-(--nav-ink-strong)">
-        {footer.name.slice(0, 1).toUpperCase()}
+      <span className="relative inline-flex shrink-0">
+        <Ava name={footer.name} size="md" title="" />
         <span className="absolute -end-0.5 -bottom-0.5 size-3 rounded-full bg-(--nav-ink-strong) ring-2 ring-(--nav-rail-bg)" />
       </span>
       <span className="ms-1 flex min-w-0 flex-1 flex-col leading-tight">
@@ -550,11 +550,6 @@ export function SideNavFooterVoice({ footer }: SideNavFooterProps) {
 /** Footer part for `kind: 'user'`: the account button with its menu. */
 export function SideNavFooterUser({ footer, iconOnly }: SideNavFooterProps) {
   if (footer.kind !== 'user') return null
-  const initials = footer.name
-    .split(' ')
-    .map((p) => p[0])
-    .join('')
-    .slice(0, 2)
   return (
     <Menu>
       <MenuTrigger
@@ -566,7 +561,7 @@ export function SideNavFooterUser({ footer, iconOnly }: SideNavFooterProps) {
           iconOnly && 'w-auto justify-center p-1',
         )}
       >
-        <span className="grid size-8 shrink-0 place-items-center rounded-(--radius-sm) bg-(--nav-hover) text-xs font-semibold text-(--nav-ink-strong)">{initials}</span>
+        <Ava name={footer.name} size="md" title="" className="rounded-(--radius-sm)" />
         {!iconOnly && (
           <>
             <span className="flex min-w-0 flex-1 flex-col leading-tight">
@@ -1110,6 +1105,8 @@ function NavDrawer({ nav, content }: { nav: Nav; content: SideNavContent }) {
       <DialogBackdrop className={INLINE.backdrop} />
       <DialogContent
         inline
+        // open on load (the example's Open state): leave focus on the page; opened by the user: move it in
+        initialFocus={nav.opener.current ? 'auto' : 'none'}
         finalFocus={() => (nav.opener.current?.isConnected ? nav.opener.current : nav.ref.current?.querySelector<HTMLElement>('[data-nav-opener]'))}
         className={cx(INLINE.left, 'flex flex-col overflow-hidden rounded-e-(--radius) bg-(--nav-bg) p-0')}
       >

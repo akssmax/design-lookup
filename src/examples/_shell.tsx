@@ -34,9 +34,9 @@ export function NavLink({ icon, label, count, active, collapsed, onSelect, depth
         onSelect?.(label)
       }}
       className={cx(
-        'group flex h-7 min-w-0 items-center gap-2 rounded-(--radius-sm) px-2 text-sm text-ink-2 no-underline outline-offset-0 hover:bg-muted hover:text-ink',
+        'group flex min-w-0 items-center gap-2 rounded-(--radius-sm) text-sm text-ink-2 no-underline outline-offset-0 hover:bg-muted hover:text-ink',
         'data-active:bg-muted data-active:font-semibold data-active:text-ink',
-        collapsed && 'size-8 justify-center px-0',
+        collapsed ? 'size-8 shrink-0 justify-center' : 'h-7 px-2',
         strong && 'font-semibold text-ink',
         className,
       )}

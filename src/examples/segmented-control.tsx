@@ -322,7 +322,7 @@ export function AntSegmented() {
               <Tooltip key={a.value} delay={300}>
                 <TooltipTrigger
                   render={
-                    <SegmentedControlItem value={a.value} aria-label={a.label} data-part="Segment" className={cx(ITEM, SQUARE_ITEM, 'px-2.5')}>
+                    <SegmentedControlItem value={a.value} aria-label={a.label} data-part="Segment" className={cx(ITEM, SQUARE_ITEM, 'aspect-square justify-center px-0')}>
                       <span data-part="Segment icon" className="inline-flex">
                         <HugeiconsIcon icon={a.icon} size={15} strokeWidth={1.5} aria-hidden="true" />
                       </span>

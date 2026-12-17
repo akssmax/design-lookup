@@ -166,6 +166,27 @@ pre,
 
 }
 
+/* web.css gives every trigger slot button chrome. A trigger we style ourselves (any class), or one that wraps
+   text or an avatar, takes only our look; class-less button triggers keep ui-sdk's. Utilities still win. */
+@layer components {
+  :is([data-slot="tooltip-trigger"], [data-slot="popover-trigger"], [data-slot="popover-close"], [data-slot="menu-trigger"]):is([class]:not([class=""]), :not(button), :has(> [data-slot="avatar"]:only-child)) {
+    height: auto;
+    gap: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    white-space: inherit;
+
+    &:hover:not([data-disabled]) {
+      background: none;
+    }
+  }
+}
+
 @layer components {
 
 .page {

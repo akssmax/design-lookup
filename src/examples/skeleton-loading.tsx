@@ -187,12 +187,28 @@ export function TableSkeleton() {
   )
 }
 
-const WIDGETS: { title: string; at: number; body: ReactNode; kind: 'stat' | 'chart' }[] = [
+const WIDGETS: { title: string; at: number; body: ReactNode; kind: 'stat' | 'chart' | 'list' }[] = [
   { title: 'Monthly revenue', at: 500, kind: 'stat', body: <><p className="text-xl font-semibold tabular-nums">$84,210</p><p className="text-xs text-ink-2">+6.2% vs November</p></> },
   { title: 'New customers', at: 900, kind: 'stat', body: <><p className="text-xl font-semibold tabular-nums">312</p><p className="text-xs text-ink-2">+41 vs November</p></> },
   { title: 'Churn', at: 2600, kind: 'stat', body: <><p className="text-xl font-semibold tabular-nums">1.8%</p><p className="text-xs text-ink-2">−0.3 pts</p></> },
-  { title: 'Signups by day', at: 1500, kind: 'chart', body: <Spark data={[14, 18, 12, 22, 25, 19, 28, 31, 27, 35, 33, 38]} kind="bar" className="h-20 text-ink-2" label="Signups by day, trending up" /> },
-  { title: 'Plan mix', at: 2100, kind: 'chart', body: <Spark data={[40, 42, 41, 45, 47, 46, 50, 52]} kind="area" className="h-20 text-ink" label="Share of paid plans, rising" /> },
+  { title: 'Signups by day', at: 1500, kind: 'chart', body: <Spark data={[14, 18, 12, 22, 25, 19, 28, 31, 27, 35, 33, 38]} kind="bar" className="h-28 text-ink-2" label="Signups by day, trending up" /> },
+  { title: 'Plan mix', at: 2100, kind: 'chart', body: <Spark data={[40, 42, 41, 45, 47, 46, 50, 52]} kind="area" className="h-28 text-ink" label="Share of paid plans, rising" /> },
+  {
+    title: 'Largest open invoices',
+    at: 1800,
+    kind: 'list',
+    body: (
+      <ul className="divide-y divide-line">
+        {[['Acme Logistics', 'Due Dec 20', '$12,400'], ['Contoso Retail', 'Due Dec 24', '$8,950'], ['Fabrikam Labs', 'Due Jan 3', '$6,120']].map(([who, due, amt]) => (
+          <li key={who} className="flex h-9 items-center gap-3 text-sm">
+            <span className="min-w-0 flex-1 truncate">{who}</span>
+            <span className="text-xs text-ink-3">{due}</span>
+            <span className="w-20 text-end tabular-nums">{amt}</span>
+          </li>
+        ))}
+      </ul>
+    ),
+  },
 ]
 
 /** Variation: Progressive load. Each panel shows as soon as its own request returns. */
@@ -239,7 +255,7 @@ export function ProgressiveLoad() {
           {WIDGETS.map((w) => {
             const on = elapsed >= w.at
             return (
-              <Card key={w.title} aria-busy={!on} className={cx('flex flex-col gap-2 p-3', w.kind === 'chart' && '@sm:col-span-3', w.title === 'Signups by day' && '@lg:col-span-2', w.title === 'Plan mix' && '@lg:col-span-1')}>
+              <Card key={w.title} aria-busy={!on} className={cx('flex flex-col gap-2 p-3', w.kind !== 'stat' && '@sm:col-span-3', w.title === 'Signups by day' && '@lg:col-span-2', w.title === 'Plan mix' && '@lg:col-span-1')}>
                 <p className="text-xs text-ink-3">{w.title}</p>
                 {on ? (
                   <div data-part="Loaded content" className="flex flex-col gap-0.5">
@@ -250,8 +266,17 @@ export function ProgressiveLoad() {
                     <Bone className="h-5 w-24" />
                     <Bone className="h-2.5 w-20" />
                   </div>
+                ) : w.kind === 'list' ? (
+                  <div className="flex flex-col gap-3 py-1">
+                    {[0, 1, 2].map((i) => (
+                      <div key={i} className="flex items-center gap-3">
+                        <Bone className="h-3 flex-1" />
+                        <Bone className="h-3 w-16" />
+                      </div>
+                    ))}
+                  </div>
                 ) : (
-                  <Bone part="Media blocks" className="h-20 w-full" />
+                  <Bone part="Media blocks" className="h-28 w-full" />
                 )}
               </Card>
             )
@@ -335,15 +360,16 @@ export function FluentPersonaSkeleton() {
           <Replay onClick={replay} disabled={loading} />
         </div>
         <SrStatus loading={loading} what="people" />
-        <ul className="grid min-h-0 flex-1 grid-cols-1 content-start gap-2 overflow-auto p-4 @sm:grid-cols-2 @xl:grid-cols-3" aria-busy={loading}>
+        <ul className="grid min-h-0 flex-1 grid-cols-1 content-start gap-2 overflow-auto p-4 @sm:grid-cols-2" aria-busy={loading}>
           {people.map((p) => (
-            <li key={p.name} className="flex h-14 items-center gap-3 rounded-(--radius) border border-line px-3">
+            <li key={p.name} className="flex h-16 items-center gap-3 rounded-(--radius) border border-line px-3">
               {loading ? (
                 <>
                   <Bone part="Media blocks" className="size-9 shrink-0 rounded-full" />
                   <div className="flex min-w-0 flex-1 flex-col gap-2">
                     <Bone className="h-3 w-28" />
                     <Bone className="h-2.5 w-20" />
+                    <Bone className="h-2.5 w-32" />
                   </div>
                 </>
               ) : (
@@ -352,6 +378,7 @@ export function FluentPersonaSkeleton() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{p.name}</p>
                     <p className="truncate text-xs text-ink-3">{p.role}</p>
+                    <p className="truncate text-xs text-ink-3">{p.email}</p>
                   </div>
                   <IconBtn size="sm" icon="message" label={`Message ${p.name}`} />
                 </>
@@ -359,6 +386,10 @@ export function FluentPersonaSkeleton() {
             </li>
           ))}
         </ul>
+        <div data-part="Real chrome" className="flex h-12 shrink-0 items-center gap-3 border-t border-line px-4">
+          <p className="min-w-0 flex-1 truncate text-xs text-ink-3">{people.length} people in this team</p>
+          <Btn size="sm" icon="plus">Invite people</Btn>
+        </div>
       </main>
     </div>
   )

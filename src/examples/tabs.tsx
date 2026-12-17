@@ -615,6 +615,8 @@ function channelPanel(t: OTab) {
           ['Aiko Tanaka', 'Funnel numbers for November are in the Insights tab.', '10:02'],
           ['Maya Chen', 'Pricing page prototype, round 2. Feedback thread below.', '11:30'],
           ['Jonas Weber', 'Heads-up: staging is down 13:00–13:30 for the database upgrade.', '12:05'],
+          ['Lena Novak', 'Customer interviews are booked for next week. Sign up for a slot in the Wiki.', '14:20'],
+          ['Sam Okafor', 'Support volume dropped 12% after the help centre update. Details in Insights.', '16:45'],
         ].map(([n, m, t]) => (
           <li key={m} className="flex gap-3 px-4 py-2.5">
             <Ava name={n} size="md" />

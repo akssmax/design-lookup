@@ -348,7 +348,7 @@ const BTN_VARIANT: Record<BtnVariant, string> = {
 }
 
 /** Class string for any ui-sdk part rendered as a button (DialogClose, MenuTrigger…). */
-export const btn = (variant: BtnVariant = 'outline', size: 'sm' | 'md' = 'md', extra = '') => cx('kit-btn', shown(BTN_BASE, extra), BTN_SIZE[size], BTN_VARIANT[variant], extra)
+export const btn = (variant: BtnVariant = 'outline', size: 'sm' | 'md' = 'md', extra = '') => cx(shown(BTN_BASE, extra), BTN_SIZE[size], BTN_VARIANT[variant], extra)
 
 type BtnProps = Omit<ComponentProps<typeof Button>, 'children'> & { children?: ReactNode; variant?: BtnVariant; size?: 'sm' | 'md'; icon?: IconName }
 
@@ -512,7 +512,7 @@ export function AvaStack({ names, max = 4, size = 'sm', ...rest }: ComponentProp
         <Ava key={n} name={n} size={size} ring />
       ))}
       {extra > 0 && (
-        <span data-ava={size} className="inline-flex items-center justify-center rounded-full bg-muted text-ink-2 ring-2 ring-(--surface)">
+        <span data-ava={size} className="grid shrink-0 place-items-center rounded-full bg-muted font-semibold text-ink-2 tabular-nums ring-2 ring-(--surface)">
           +{extra}
         </span>
       )}

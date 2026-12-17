@@ -133,7 +133,7 @@ export function InfoToggletip() {
         delta="↓ 0.4 pts"
         tip={
           <Tooltip toggleable delay={300} defaultOpen>
-            <TooltipTrigger aria-label="About net churn" data-part="Anchor" className="grid size-5 place-items-center rounded-full border-0 bg-transparent p-0 text-ink-3 hover:text-ink">
+            <TooltipTrigger aria-label="About net churn" data-part="Anchor" className="grid size-5 min-h-0 min-w-0 place-items-center rounded-full border-0 bg-transparent p-0 text-ink-3 hover:text-ink">
               <I name="info" size={14} />
             </TooltipTrigger>
             <TooltipContent side="top" sideOffset={8} data-part="Tooltip bubble" className={cx(BUBBLE, 'max-w-56 leading-snug')}>
@@ -214,8 +214,8 @@ export function LinearShortcutTooltip() {
   const tools: [string, IconName, string, (() => void)?][] = [
     ['Create issue', 'edit', 'c'],
     ['Search', 'search', '/'],
-    ['List view', 'list', 'mod+1', () => setView('List')],
-    ['Board view', 'board', 'mod+2', () => setView('Board')],
+    ['List view', 'list', 'mod+b', () => setView('List')],
+    ['Board view', 'board', 'mod+b', () => setView('Board')],
     ['Filter', 'filter', 'f'],
     ['Display options', 'sliders', 'shift+v'],
   ]
@@ -259,7 +259,7 @@ export function CarbonToggletip() {
         <div className="flex items-center gap-1">
           <FieldLabel className="text-xs font-medium text-ink-2">Retention period</FieldLabel>
           <Popover defaultOpen>
-            <PopoverTrigger aria-label="About retention period" data-part="Anchor" className="grid size-5 place-items-center rounded-full border-0 bg-transparent p-0 text-ink-3 hover:text-ink data-open:text-ink">
+            <PopoverTrigger aria-label="About retention period" data-part="Anchor" className="grid size-5 min-h-0 min-w-0 place-items-center rounded-full border-0 bg-transparent p-0 text-ink-3 hover:text-ink data-open:text-ink">
               <I name="info" size={14} />
             </PopoverTrigger>
             <PopoverContent side="top" sideOffset={10} data-part="Tooltip bubble" className="w-64 gap-1.5 overflow-visible bg-ink p-3 text-paper shadow-(--shadow-pop)">

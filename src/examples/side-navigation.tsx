@@ -1278,6 +1278,10 @@ export function FluentNavDrawer({ state }: P) {
               ['Aisha Bello', 'Product designer · Panel on Tuesday', 'New'],
               ['Daniel Ortiz', 'Data engineer · Take-home sent', '2d'],
               ['Mei Lin', 'Support lead · Offer drafted', '4d'],
+              ['Kofi Mensah', 'Backend engineer · Onsite on Thursday', '5d'],
+              ['Grace Kim', 'Product manager · References requested', '1w'],
+              ['Omar Haddad', 'QA engineer · Phone screen booked', '1w'],
+              ['Chloé Martin', 'Recruiter · Offer accepted', '2w'],
             ]}
           />
         </>

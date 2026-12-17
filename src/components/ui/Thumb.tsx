@@ -73,8 +73,9 @@ function Ready({ onReady }: { onReady: () => void }) {
   return null
 }
 
-/** The live example a card shows for a variant: its own, else the pattern's first. */
+/** The live example a card shows for a variant: its own, else the pattern's first. `example: null` opts out of borrowing. */
 export function thumbExampleKey(pattern: Pattern, variant?: PatternVariant) {
+  if (variant?.example === null) return undefined
   return (variant && variantExampleKey(pattern, variant)) ?? examplesForPattern(pattern.slug)[0]?.key
 }
 

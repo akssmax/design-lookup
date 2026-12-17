@@ -87,7 +87,7 @@ function SearchInput({ placeholder = 'Search', className }: { placeholder?: stri
 
 function PageBelow({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <main className="flex min-h-0 flex-1 flex-col bg-surface">
+    <main className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface">
       <div className="flex h-11 shrink-0 items-center gap-2 border-b border-line px-4">
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</h2>
         <Btn size="sm" icon="filter">
@@ -248,7 +248,8 @@ export function MegaMenu() {
 
 function Hero() {
   return (
-    <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-hidden bg-paper px-6 text-center">
+    <main className="flex min-h-0 flex-1 flex-col overflow-auto bg-paper">
+      <section className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-8 text-center">
       <p className="rounded-full border border-line bg-surface px-3 py-1 text-xs text-ink-2">New: roadmaps that update themselves</p>
       <h2 className="max-w-lg text-3xl font-semibold leading-tight">Plan, build and ship in one place</h2>
       <p className="max-w-md text-sm text-ink-2">Boards, code review and deployments that share one source of truth, for teams of five or five thousand.</p>
@@ -256,6 +257,24 @@ function Hero() {
         <Btn variant="primary">Start free</Btn>
         <Btn>Book a demo</Btn>
       </div>
+      </section>
+      <ul className="grid shrink-0 grid-cols-1 border-t border-line bg-surface @md:grid-cols-3">
+        {(
+          [
+            ['board', 'Boards', 'Plan work and see who has what.'],
+            ['code', 'Code review', 'Comment on changes next to the task.'],
+            ['layers', 'Deployments', 'Ship to staging and production in one click.'],
+          ] as [IconName, string, string][]
+        ).map(([icon, t, d]) => (
+          <li key={t} className="flex items-start gap-3 border-line px-6 py-4 @max-md:not-last:border-b @md:not-last:border-e">
+            <I name={icon} size={16} className="mt-0.5 shrink-0 text-ink-2" />
+            <div className="min-w-0 text-start">
+              <p className="text-sm font-semibold">{t}</p>
+              <p className="text-xs text-ink-3">{d}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </main>
   )
 }
@@ -290,7 +309,14 @@ export function ServiceHeader() {
           ))}
         </ol>
         <Btn variant="primary">Start application</Btn>
+        <p className="mt-6 max-w-xl border-t border-line pt-4 text-sm text-ink-2">
+          Already applied?{' '}
+          <a href="#" onClick={prevent} className="text-ink underline underline-offset-4">
+            Check the status of your application
+          </a>
+        </p>
       </main>
+      <ServiceFooter />
     </div>
   )
 }
@@ -433,6 +459,19 @@ export function AtlassianTopNav() {
   )
 }
 
+function ServiceFooter() {
+  return (
+    <footer className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-line bg-paper px-4 py-3 text-xs text-ink-2 @md:px-6">
+      {['Accessibility', 'Cookies', 'Privacy', 'Contact'].map((l) => (
+        <a key={l} href="#" onClick={prevent} className="text-ink-2 underline underline-offset-4 hover:text-ink">
+          {l}
+        </a>
+      ))}
+      <span className="ms-auto text-ink-3">© 2026 Northwind</span>
+    </footer>
+  )
+}
+
 /** Pattern as seen in GOV.UK: an organisation header above a service navigation bar; small screens fold links behind Menu. */
 export function GovukServiceNavigation() {
   const links = ['Apply', 'Renew', 'Check status', 'Help']
@@ -482,7 +521,15 @@ export function GovukServiceNavigation() {
         <Btn variant="solid" className="h-10! rounded-none! px-4 text-base!">
           Start now <I name="arrowRight" size={16} />
         </Btn>
+        <h3 className="mt-8 mb-2 text-lg font-bold">Other ways to apply</h3>
+        <p className="max-w-xl text-base text-ink-2">
+          You can use a paper form if you cannot apply online.{' '}
+          <a href="#" onClick={prevent} className="text-ink underline underline-offset-4">
+            Order a form by phone
+          </a>
+        </p>
       </main>
+      <ServiceFooter />
     </div>
   )
 }

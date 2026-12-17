@@ -75,10 +75,11 @@ interface Ctx {
 const isBox = (c: WireNode) => (c.t === 'row' || c.t === 'stack' || c.t === 'grid') && !('h' in c && c.h)
 const isBar = (c: WireNode) => (c.t === 'row' || c.t === 'stack') && c.frame === 'bar'
 const isContainer = (c: WireNode) => c.t === 'row' || c.t === 'stack' || c.t === 'grid'
+const isDock = (c: WireNode) => c.t === 'overlay' && c.scrim === false && (c.place === 'right' || c.place === 'left') && (c.size ?? 'sheet') !== 'floating'
 
 /** In a stack with no grow child, the last box (the body) takes the leftover height when it follows a bar or the stack fills its frame. */
 function growIndex(n: WireNode & { t: 'stack' | 'row' }, fill: boolean): number {
-  if (n.t !== 'stack' || n.children.some((c) => 'grow' in c && c.grow)) return -1
+  if (n.t !== 'stack' || n.align === 'center' || n.children.some((c) => 'grow' in c && c.grow)) return -1
   for (let i = n.children.length - 1; i >= 0; i--) {
     const c = n.children[i]
     if (!isBox(c) || isBar(c)) continue
@@ -191,7 +192,15 @@ function renderNode(n: WireNode, ctx: Ctx, key?: string | number): ReactNode {
         softGrow: false,
         shrinkCols: n.t === 'row' && n.children.filter((c) => c.t === 'stack' && c.w).length >= 3,
       }
-      if (ctx.ui) inner.hint = imageHint(n) ?? ctx.hint
+      if (ctx.ui) {
+        inner.hint = imageHint(n) ?? ctx.hint
+        // a side panel with no scrim docks beside the content instead of covering it
+        const dock = n.t === 'stack' ? n.children.find(isDock) : undefined
+        const dw = dock && dock.t === 'overlay' && dock.children[0] && 'w' in dock.children[0] && typeof dock.children[0].w === 'string' ? dock.children[0].w : undefined
+        if (dock && dock.t === 'overlay' && dw) style[dock.place === 'left' ? 'paddingLeft' : 'paddingRight'] = `calc(${css(dw)} + ${gap(n.pad ?? 2)})`
+        const scale = n.children.find((c) => c.t === 'grid' && typeof c.cols === 'number' && c.note === 'Time scale')
+        if (scale && scale.t === 'grid') (style as Record<string, unknown>)['--tl-cols'] = scale.cols
+      }
       const kids = n.children.map((c, i) =>
         render(c, i === g ? { ...inner, forceGrow: true, softGrow: true } : inner, i),
       )
@@ -248,6 +257,7 @@ function renderNode(n: WireNode, ctx: Ctx, key?: string | number): ReactNode {
           data-place={place}
           data-size={floating ? 'floating' : undefined}
           data-scrim={n.scrim === false ? 'off' : undefined}
+          data-dock={ctx.ui && isDock(n) ? '' : undefined}
           data-sized={!floating && w && (place === 'top' || place === 'bottom') ? '' : undefined}
           data-note={n.note}
           {...hlAttr(ctx, n)}

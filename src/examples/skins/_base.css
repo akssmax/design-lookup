@@ -365,11 +365,31 @@
 }
 
 /* ui-sdk sizes an icon-only button at 2rem with `[aria-label]:has(> svg:only-child)`. :only-child ignores text, so a
-   labelled button with an icon *and* words ("Schedule", "Balanced") matched too and shrank to 32px. Kit text buttons
-   (btn(), Btn) size to their content; a width utility on the caller (w-full, size-8) still wins from the utilities layer. */
+   labelled button with an icon *and* words ("Schedule", "Month") matched too and was cut to 32px, its text spilling out.
+   Here a labelled button or trigger fits its content, never under ui-sdk's 2rem; when the caller sizes it (size-7,
+   w-6, min-w-0) the floor steps aside, so small icon buttons stay square. (aspect-ratio can't do this: with a fixed
+   height it caps the content width too.) */
 @layer components {
-  .kit-btn.kit-btn.kit-btn.kit-btn {
-    width: auto;
+  :is([data-skin], [data-live-example])
+    :is(
+      [data-slot="button"],
+      [data-slot="menu-trigger"],
+      [data-slot="popover-trigger"],
+      [data-slot="popover-close"],
+      [data-slot="dialog-trigger"],
+      [data-slot="dialog-close"],
+      [data-slot="drawer-trigger"],
+      [data-slot="drawer-close"],
+      [data-slot="alert-dialog-trigger"],
+      [data-slot="alert-dialog-close"],
+      [data-slot="tooltip-trigger"]
+    )[aria-label][aria-label][aria-label] {
+    width: max-content;
+    min-width: calc(var(--ui-spacing) * 8);
+
+    &:is([class^="size-"], [class*=" size-"], [class^="w-"], [class*=" w-"], [class*=" min-w-"]) {
+      min-width: 0;
+    }
   }
 
   /* ui-sdk's Listbox is a fixed 16rem card; in examples it fills whatever holds it. */

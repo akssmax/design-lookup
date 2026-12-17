@@ -8,7 +8,7 @@ import { STATUSES, StatusIcon } from '../_clickup'
 import type { StatusName } from '../_clickup'
 import { CuGroupedFrame, CuGroupedList, useRows } from '../list-view/clickup-list'
 
-const BTN = 'cu-inverse-hover inline-flex h-8 border-0 bg-transparent text-current shrink-0 items-center gap-1.5 rounded-(--radius-sm) px-2 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-(--focus) data-open:bg-(--cu-fill-pressed)'
+const BTN = 'cu-inverse-hover inline-flex h-8 min-w-8 justify-center border-0 bg-transparent text-current shrink-0 items-center gap-1.5 rounded-(--radius-sm) px-2 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-(--focus) data-open:bg-(--cu-fill-pressed)'
 const ITEM = 'flex h-8 cursor-default items-center gap-2 rounded-(--radius-sm) px-2 text-xs font-medium text-ink outline-none data-highlighted:bg-muted'
 const SURFACE = 'w-56 rounded-(--radius) border border-line bg-surface p-1 text-ink shadow-(--shadow-pop)'
 
@@ -74,7 +74,7 @@ export function ClickupBulkToolbar() {
             <span data-part="Selection count" className="flex h-8 shrink-0 items-center gap-1 ps-2 text-xs font-semibold whitespace-nowrap">
               {n} {n === 1 ? 'task' : 'tasks'} selected
             </span>
-            <ToolbarButton aria-label="Clear selection" data-part="Clear selection" onClick={() => setSel([])} className={cx(BTN, 'px-1.5')}>
+            <ToolbarButton aria-label="Clear selection" data-part="Clear selection" onClick={() => setSel([])} className={cx(BTN, 'size-8 px-0')}>
               <I name="x" size={14} />
             </ToolbarButton>
             <ToolbarSeparator className="mx-1 h-5 w-px bg-(--cu-fill-hover)" />

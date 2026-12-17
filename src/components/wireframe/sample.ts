@@ -15,6 +15,50 @@ const pick = (list: string[], i: number) => list[((i % list.length) + list.lengt
 export function sampleCell(header: string | undefined, row: number, col: number, domain?: string): string {
   const h = (header ?? '').toLowerCase()
   const p = pool(domain)
+  if (/^(issues|tasks|tickets|deals|requests|items|members|projects|open)$/.test(h)) return String(2 + ((row * 13 + col * 7) % 140))
+  if (/^(event|event name|property)$/.test(h)) return pick(EVENTS, row)
+  if (/^cohort$/.test(h)) return pick(['Mar 3 – Mar 9', 'Feb 24 – Mar 2', 'Feb 17 – Feb 23', 'Feb 10 – Feb 16', 'Feb 3 – Feb 9', 'Jan 27 – Feb 2'], row)
+  if (/^[wdm]\d+$/.test(h)) return `${Math.max(3, 100 - Number(h.slice(1)) * 11 - row * 3)}%`
+  if (/description|summary of|what it/.test(h)) return domain === 'erp' ? pick(['Laptop 14" (i7, 32 GB)', 'USB-C dock', '27" monitor', 'Headset'], row) : domain === 'analytics' ? pick(EVENT_NOTES, row) : pick(['Used in onboarding emails', 'Synced nightly from billing', 'Set by the owner', 'Shown on the record page', 'Required for invoices'], row)
+  if (/volume|30-day|events|sessions|views/.test(h)) return (1200 + ((row * 7919 + col * 104729) % 48000)).toLocaleString('en-US')
+  if (/^(key|id|issue key)$/.test(h)) return domain === 'dev-tools' ? `ENG-${2143 - row * 5}` : `#${1040 + row * 7}`
+  if (/applies|condition|criteria|rule/.test(h)) return pick(['Priority is Urgent', 'Priority is High', 'Any new ticket', 'Priority is Low', 'Org tag is VIP'], row)
+  if (/status|state|stage/.test(h) && domain && DOMAIN_STATUS[domain]) return pick(DOMAIN_STATUS[domain], row)
+  if (/^line$|^line no|^pos/.test(h)) return String((row + 1) * 10)
+  if (/^unit$|uom/.test(h)) return pick(['pcs', 'pcs', 'box', 'licence', 'pcs', 'hr'], row)
+  if (/material|sku|part/.test(h)) return pick(['MAT-2210 Laptop 14"', 'MAT-0381 USB-C dock', 'MAT-1172 27" monitor', 'MAT-0904 Headset', 'MAT-0457 Keyboard'], row)
+  if (/^received|delivered|qty received/.test(h)) return pick(['12 of 12', '10 of 12', '24 of 24', '0 of 6', '12 of 12'], row)
+  if (/^net|gross|tax$|vat/.test(h)) return pick(['€15,462.18', '€1,806.72', '€537.82', '€10,907.56', '€349.16'], row)
+  if (/delivery|ship date|eta|arrival/.test(h)) return pick(['Mar 12', 'Mar 14', 'Mar 9', 'Mar 21', 'Apr 2'], row)
+  if (/reason/.test(h)) return pick(['Damaged in transit', 'Wrong item', 'Short shipment', 'Arrived late', 'Quality check failed'], row)
+  if (/^match|3-way|three-way/.test(h)) return pick(['Matched', 'Price variance +€12', 'Matched', 'Qty variance −2', 'Matched'], row)
+  if (/csat|satisfaction|rating/.test(h)) return pick(['Good', 'Good', 'Bad', 'Good', 'Not rated'], row)
+  if (/policy/.test(h)) return pick(['Urgent tickets', 'High priority', 'Normal', 'Low priority', 'VIP customers'], row)
+  if (/first reply|first response/.test(h)) return pick(['1h', '4h', '8h', '24h', '30m'], row)
+  if (/resolution|resolve/.test(h)) return pick(['8h', '24h', '3d', '5d', '4h'], row)
+  if (/^order$|^rank$|^#$/.test(h)) return String(row + 1)
+  if (/labels?$|tags?$/.test(h)) return pick(['Bug', 'Frontend', 'Billing', 'Performance', 'Docs', 'Security'], row + col)
+  if (/^category$/.test(h)) return pick(['To do', 'In progress', 'In progress', 'Done', 'To do', 'Done'], row)
+  if (/used by/.test(h)) return `${1 + ((row * 5) % 12)} projects`
+  if (/^priority$/.test(h)) return pick(['High', 'Medium', 'Urgent', 'Low', 'Medium', 'High'], row)
+  if (/pts|points|estimate|story/.test(h)) return pick(['3', '5', '1', '8', '2', '3'], row)
+  if (/capabilit|permission$|action$/.test(h)) return pick(['Create projects', 'Invite members', 'Edit workflows', 'Manage billing', 'Export data', 'Delete spaces', 'View reports', 'Manage integrations'], row)
+  if (/^(admin|owner|member|editor|viewer|guest|commenter)s?$/.test(h)) {
+    const level = ['owner', 'admin', 'editor', 'member', 'commenter', 'viewer', 'guest'].indexOf(h.replace(/s$/, ''))
+    return row < 7 - level ? '✓' : '—'
+  }
+  if (/\brep\b|sales rep|agent|account owner|^owner$/.test(h)) return pick(PEOPLE, row + col)
+  if (/quota|closed|commit|best case|won|arr|pipeline|forecast|bookings/.test(h)) return pick(['$420,000', '$310,500', '$268,000', '$512,750', '$198,400', '$377,200', '$240,000', '$455,900'], row + col)
+  if (/adj\.?|adjust|variance|delta/.test(h)) return pick(['+$12,000', '−$8,500', '$0', '+$4,250', '−$15,000', '+$2,000'], row)
+  if (/api name|field name/.test(h)) return pick(['account_name', 'industry__c', 'annual_revenue', 'owner_id', 'lifecycle_stage__c', 'close_date', 'lead_source', 'employees'], row)
+  if (/^label$|^field$|field label/.test(h)) return pick(['Account name', 'Industry', 'Annual revenue', 'Owner', 'Lifecycle stage', 'Close date', 'Lead source', 'Employees'], row)
+  if (/^type$|field type|data type/.test(h)) return pick(['Text', 'Picklist', 'Currency', 'Lookup (User)', 'Picklist', 'Date', 'Picklist', 'Number'], row)
+  if (/required|enabled|active|visible|public|billable|verified/.test(h)) return row % 3 === 1 ? 'No' : 'Yes'
+  if (/used in|layouts|usage/.test(h)) return `${1 + ((row * 3) % 5)} layouts`
+  if (/plan|tier|edition/.test(h)) return pick(['Pro', 'Business', 'Free', 'Enterprise', 'Pro', 'Business'], row)
+  if (/role|permission|access/.test(h)) return pick(['Admin', 'Member', 'Viewer', 'Editor', 'Member', 'Guest'], row)
+  if (/lifecycle/.test(h)) return pick(['Lead', 'MQL', 'SQL', 'Opportunity', 'Customer', 'Lead', 'Customer', 'Evangelist'], row)
+  if (/score/.test(h)) return String(12 + ((row * 37 + col * 11) % 88))
   if (/country|region|market|geo/.test(h)) return pick(['United States', 'Germany', 'United Kingdom', 'France', 'India', 'Brazil', 'Japan', 'Canada'], row)
   if (/segment|cohort|platform|device/.test(h)) return pick(['All users', 'Web', 'iOS', 'Android', 'EU', 'US'], row)
   if (/^step|step \d|overall|conversion|rate|share|change|%/.test(h)) return `${(Math.max(4, 96 - row * 11 - col * 9) + ((row + col) % 10) / 10).toFixed(1)}%`
@@ -88,7 +132,7 @@ const POOLS: Record<string, Pool> = {
     ],
   },
   'dev-tools': {
-    titles: ['ENG-2143 Retry webhook deliveries on 5xx', 'ENG-2138 Move rate limits to edge config', 'ENG-2121 SAML metadata refresh job', 'ENG-2119 Dark mode contrast on charts', 'ENG-2107 Flaky e2e: invite flow', 'ENG-2098 Upgrade Postgres to 16', 'ENG-2090 OAuth scopes copy', 'ENG-2085 Billing page 500 on empty plan'],
+    titles: ['Retry webhook deliveries on 5xx', 'Move rate limits to edge config', 'SAML metadata refresh job', 'Dark mode contrast on charts', 'Flaky e2e: invite flow', 'Upgrade Postgres to 16', 'OAuth scopes copy', 'Billing page 500 on empty plan'],
     meta: (i) => `${pick(['In Progress', 'Todo', 'In Review', 'Backlog', 'Done'], i)} · ${pick(PEOPLE, i + 1)} · ${pick(['3 pts', '1 pt', '5 pts', '2 pts'], i)}`,
     sentences: [
       'Repro: invite a member with an existing SSO identity, then reload.',
@@ -123,6 +167,39 @@ const pool = (domain?: string) => (domain ? POOLS[domain] : undefined)
 export const sampleTitle = (row: number, domain?: string) => pick(pool(domain)?.titles ?? TITLES, row)
 export const sampleMeta = (row: number, domain?: string) => pool(domain)?.meta(row) ?? pick(META, row)
 export const sampleBadge = (row: number) => String(1 + ((row * 5) % 12))
+
+const EVENTS = ['Signed up', 'Created project', 'Invited teammate', 'Viewed dashboard', 'Exported CSV', 'Upgraded plan', 'Connected Slack', 'Logged in']
+const EVENT_NOTES = ['Fired when signup completes', 'A project is created from any template', 'An invite email is sent', 'Any dashboard page is opened', 'A CSV export finishes', 'Plan changes to a paid tier', 'Slack OAuth succeeds', 'Any successful sign-in']
+const ACTIVITY: Record<string, string[]> = {
+  crm: ['Call with Priya Shah · 24 min', 'Email: revised quote sent', 'Meeting: security review', 'Note: champion moved teams', 'Task: send the DPA', 'Stage changed to Proposal'],
+  saas: ['Maria replied by email', 'Status changed to Pending', 'Assigned to Billing', 'Internal note added', 'SLA warning: 30 min left', 'Ticket created via web form'],
+  'dev-tools': ['Chen Wei moved this to In Review', 'Pull request 4821 linked', 'Priority set to High', 'Dana Lee commented', 'Added to Cycle 24', 'Issue created'],
+  'project-management': ['Dana Lee completed "Draft brief"', 'Due date moved to Oct 12', 'Ben Hughes commented', 'Attachment added: q3-plan.xlsx', 'Status changed to In progress', 'Task created'],
+  erp: ['Approved by Ben Hughes (step 1)', 'Sent to finance for step 2', 'Budget check passed', 'Comment: please split by cost centre', 'Requisition submitted', 'Draft saved'],
+}
+const DOMAIN_STATUS: Record<string, string[]> = {
+  saas: ['Open', 'Pending', 'New', 'On hold', 'Solved', 'Open', 'Pending', 'Solved'],
+  'dev-tools': ['In Progress', 'Todo', 'In Review', 'Backlog', 'Done', 'Todo', 'In Progress', 'Canceled'],
+  crm: ['Open', 'Won', 'Open', 'Lost', 'Open', 'Won'],
+  erp: ['Approved', 'Pending', 'Ordered', 'Rejected', 'Draft', 'Received', 'Approved', 'Pending'],
+  'project-management': ['In progress', 'To do', 'Done', 'Blocked', 'In review', 'To do', 'In progress', 'Done'],
+  analytics: ['Live', 'Verified', 'Live', 'Deprecated', 'Unverified', 'Live'],
+}
+const EVENT_TIMES = ['Today 09:42', 'Today 09:15', 'Yesterday 18:03', 'Yesterday 11:20', 'Mar 2 16:48', 'Mar 1 10:02', 'Feb 28 14:31', 'Feb 27 08:55']
+/** Rows of a list, picked by what the list is about (its neighbour's label or search placeholder). */
+export function sampleListRow(row: number, context: string | undefined, domain?: string): { title: string; meta: string } {
+  const c = (context ?? '').toLowerCase()
+  if (/deal|opportunit|pipeline/.test(c)) return { title: pick(POOLS.crm.titles, row), meta: POOLS.crm.meta(row) }
+  if (/ticket|conversation|request/.test(c) && domain === 'saas') return { title: pick(POOLS.saas.titles, row), meta: POOLS.saas.meta(row) }
+  if (/event|activity|history|\blogs?\b|audit|timeline|stream|upcoming/.test(c)) {
+    const acts = ACTIVITY[domain ?? ''] ?? EVENTS
+    return { title: pick(acts, row), meta: pick(EVENT_TIMES, row) }
+  }
+  if (/comment|message|conversation|thread|repl/.test(c)) return { title: pick(pool(domain)?.sentences ?? SENTENCES, row), meta: `${pick(PEOPLE, row + 2)} · ${pick(['2m ago', '1h ago', 'Yesterday', 'Mar 2'], row)}` }
+  if (/people|member|user|contact|customer|agent|assignee|team/.test(c)) return { title: pick(PEOPLE, row), meta: pick(['Admin', 'Member', 'Owner', 'Guest', 'Member'], row) }
+  if (/file|attachment|document/.test(c)) return { title: pick(['contract-v3.pdf', 'q3-plan.xlsx', 'screenshot.png', 'invoice-2290.pdf', 'brief.docx'], row), meta: pick(['2.4 MB', '310 KB', '1.1 MB', '88 KB', '640 KB'], row) }
+  return { title: sampleTitle(row, domain), meta: sampleMeta(row, domain) }
+}
 
 const SENTENCES = [
   'Review the changes before the next release goes out to customers.',

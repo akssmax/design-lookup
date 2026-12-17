@@ -54,6 +54,7 @@ export function variationExampleKey(pattern: Pattern, variationName: string): st
 
 /** Key for a variant: its own `example`, then "<slug>/<variant-id>", then its variation's example. */
 export function variantExampleKey(pattern: Pattern, variant: PatternVariant): string | undefined {
+  if (variant.example === null) return undefined
   if (variant.example && liveExamples[variant.example]) return variant.example
   const own = `${pattern.slug}/${variant.id}`
   if (liveExamples[own]) return own

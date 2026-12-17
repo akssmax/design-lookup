@@ -119,8 +119,8 @@ export interface PatternVariant {
   do: string[]
   dont: string[]
   sourceUrl: string // design system docs page, or the product page where the pattern can be seen
-  /** key into the live examples registry (`src/examples`), e.g. "status-badge/polaris-badge". Falls back to the variation's example, then the wireframe. */
-  example?: string
+  /** key into the live examples registry (`src/examples`), e.g. "status-badge/polaris-badge". Falls back to the variation's example, then the wireframe. `null` = never borrow another example; show the wireframe's UI mode instead. */
+  example?: string | null
   /** old ids that were merged into this one; `?ex=<old id>` and collected items still resolve here */
   idAliases?: string[]
 }

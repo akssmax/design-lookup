@@ -77,7 +77,20 @@ export const CU_COLOR: Record<CuColor, { fill: string; ink: string }> = {
 }
 
 /** Any solid ClickUp pill: a label in a status colour, with an optional icon so state never rests on colour alone. */
-export function CuPill({ label, color, icon, className, ...rest }: Omit<ComponentProps<'span'>, 'color'> & { label: ReactNode; color: CuColor; icon?: IconName }) {
+export function CuPill({
+  label,
+  color,
+  icon,
+  trailing,
+  className,
+  ...rest
+}: Omit<ComponentProps<'span'>, 'color'> & {
+  label: ReactNode
+  color: CuColor
+  icon?: IconName
+  /** after the label, outside it (a count, a chevron), so it never wraps under a long name */
+  trailing?: ReactNode
+}) {
   const c = CU_COLOR[color]
   return (
     <span
@@ -91,6 +104,7 @@ export function CuPill({ label, color, icon, className, ...rest }: Omit<Componen
     >
       {icon && <I name={icon} size={12} aria-hidden="true" />}
       <span data-part="Label">{label}</span>
+      {trailing}
     </span>
   )
 }
@@ -103,7 +117,7 @@ export function CuStatusPill({
   color,
   icon = true,
   ...rest
-}: Omit<ComponentProps<'span'>, 'color'> & { status: CuStatus | (string & {}); color?: CuColor; icon?: boolean | IconName }) {
+}: Omit<ComponentProps<'span'>, 'color'> & { status: CuStatus | (string & {}); color?: CuColor; icon?: boolean | IconName; trailing?: ReactNode }) {
   const known = Object.hasOwn(CU_STATUS, status) ? (status as CuStatus) : undefined
   const glyph = typeof icon === 'string' ? icon : icon && known ? CU_STATUS[known].icon : undefined
   return <CuPill label={status} color={color ?? (known ? STATUS_COLOR[known] : 'grey')} icon={glyph} {...rest} />

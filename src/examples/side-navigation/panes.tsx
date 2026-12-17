@@ -178,11 +178,25 @@ export function DocPane({ label, trail }: MainApi) {
         <span className="flex-1" />
         <span>Edited 2h ago</span>
       </div>
-      <article className="mx-auto flex w-full max-w-xl flex-col gap-3 px-6 pt-10 text-sm leading-relaxed text-(--ink-2)">
+      <article className="mx-auto flex w-full max-w-xl flex-col gap-3 px-6 pb-6 pt-10 text-sm leading-relaxed text-(--ink-2)">
         <h2 className="text-3xl font-semibold text-(--ink)">{label}</h2>
         {body.map((p) => (
           <p key={p}>{p}</p>
         ))}
+        <h3 className="mt-3 text-sm font-semibold text-(--ink)">Related pages</h3>
+        <ul className="flex flex-col">
+          {[
+            ['Incident severity levels', 'Updated last week'],
+            ['Escalation contacts', 'Updated Dec 2'],
+            ['Postmortem template', 'Updated Nov 18'],
+          ].map(([t, m]) => (
+            <li key={t} className="flex h-9 items-center gap-2 border-b border-(--line) last:border-b-0">
+              <Ico name="doc" />
+              <span className="min-w-0 flex-1 truncate text-(--ink)">{t}</span>
+              <span className="shrink-0 text-xs text-(--ink-3)">{m}</span>
+            </li>
+          ))}
+        </ul>
       </article>
     </div>
   )

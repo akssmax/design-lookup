@@ -2350,7 +2350,7 @@ export const dataDisplayPatterns: Pattern[] = [
         sourceUrl: 'https://help.clickup.com/hc/en-us/articles/6310249474967-Create-and-share-a-Gantt-view',
       },
       {
-        id: 'asana-timeline',
+        id: 'asana-timeline', example: null,
         source: 'asana',
         variation: 'Grouped swimlane timeline',
         name: 'Timeline',

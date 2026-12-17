@@ -233,8 +233,8 @@ function ClickupWhiteboardView({ state }: P) {
           </div>
 
           <div className="absolute end-3 top-3 flex items-center gap-2">
-            <AvaStack data-part="Collaborator avatars" aria-label="4 people on this board" names={PEOPLE.slice(0, 5).map((p) => p.name)} max={3} />
-            <Btn variant="primary" size="sm" icon="users" className="hidden @sm:inline-flex">
+            <AvaStack data-part="Collaborator avatars" aria-label="5 people on this board" names={PEOPLE.slice(0, 5).map((p) => p.name)} max={3} />
+            <Btn variant="primary" size="sm" icon="users" className="@max-sm:hidden">
               Share
             </Btn>
           </div>

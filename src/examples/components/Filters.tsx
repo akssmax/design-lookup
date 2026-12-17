@@ -227,7 +227,7 @@ function Pill({
         data-dt-target=""
         aria-label={`Remove ${facet.label} filter`}
         onClick={onRemove}
-        className="grid h-full! w-8! shrink-0 place-items-center rounded-e-(--ft-pill-radius) hover:bg-(--ft-hover)"
+        className="grid aspect-square h-full! shrink-0 place-items-center rounded-e-(--ft-pill-radius) hover:bg-(--ft-hover)"
       >
         <I name="x" size={14} />
       </button>
@@ -892,7 +892,7 @@ export function FiltersMenu(p: FiltersProps) {
                     data-dt-target=""
                     aria-label={`Remove ${f.label} filter`}
                     onClick={() => remove(f.key)}
-                    className="grid w-8! place-items-center border-s border-(--ft-pill-line) text-(--ink-3) hover:bg-(--ft-hover) hover:text-(--ink)"
+                    className="grid aspect-square shrink-0 place-items-center border-s border-(--ft-pill-line) text-(--ink-3) hover:bg-(--ft-hover) hover:text-(--ink)"
                   >
                     <I name="x" size={14} />
                   </button>
