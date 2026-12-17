@@ -1,0 +1,47 @@
+/* design-lint-ignore-file published token values */
+/* Salesforce Lightning Design System. Source: https://unpkg.com/@salesforce-ux/design-system@2.264.3/design-tokens/dist/colors.json
+   (color-neutral-base-10…100, color-brand-base-15…95) and components.json (TABLE_COLOR_BACKGROUND_HEADER #fff,
+   TABLE_COLOR_TEXT_HEADER #444, TABLE_CELL_SPACING .5rem, COLOR_BACKGROUND_BUTTON_BRAND #0176d3, PAGE_HEADER_COLOR_BACKGROUND #f3f3f3).
+   SLDS 1 publishes no dark theme; dark values here are picked from the same neutral and brand ramps.
+   List view: page header with the list view picker, 32px rows, a pencil on editable cells, a lock on read-only ones,
+   edited cells highlighted, and a Save bar at the bottom. */
+[data-skin="salesforce"] {
+  --paper: light-dark(#f3f3f3, #181818);
+  --surface: light-dark(#ffffff, #242424);
+  --muted: light-dark(#f3f3f3, #2e2e2e);
+  --ink: light-dark(#181818, #f3f3f3);
+  --ink-2: light-dark(#181818, #e5e5e5);
+  --ink-3: light-dark(#5c5c5c, #aeaeae);
+  --line: light-dark(#e5e5e5, #444444);
+  --line-strong: light-dark(#c9c9c9, #5c5c5c);
+  --accent: light-dark(#0176d3, #78b0fd);
+  --accent-ink: light-dark(#ffffff, #001639);
+  --accent-soft: light-dark(#eef4ff, #03234d);
+  --radius: 0.25rem;
+  --radius-sm: 0.25rem;
+  --font-sans: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --nav-font: 0.8125rem;
+  --nav-main: light-dark(#f3f3f3, #181818);
+
+  --dt-row: 2rem;
+  --dt-head: 2rem;
+  --dt-font: 0.8125rem;
+  --dt-head-font: 0.75rem;
+  --dt-head-weight: 700;
+  --dt-pad: 0.5rem;
+  --dt-control: 2rem;
+  --dt-head-bg: light-dark(#ffffff, #242424);
+  --dt-head-ink: light-dark(#444444, #c9c9c9);
+  --dt-hover: light-dark(#f3f3f3, #2e2e2e);
+  --dt-sel: light-dark(#eef4ff, #03234d);
+  --dt-link: light-dark(#0b5cab, #78b0fd);
+  --dt-ink: light-dark(#181818, #e5e5e5);
+  --dt-toolbar-bg: light-dark(#f3f3f3, #181818);
+  --dt-edited: light-dark(#faffbd, #3a3a12);
+  /* Global search: scope picker before the field, Top Results with a table per object. */
+  --sr-control: 2rem;
+  --sr-tab: 2.5rem;
+  --sr-field-radius: 0.25rem;
+  --sr-link: light-dark(#0b5cab, #78b0fd);
+  --sr-mark: light-dark(#fef1cd, #5c4810);
+}

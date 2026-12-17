@@ -1,0 +1,2528 @@
+import type { Pattern } from '#/lib/types'
+
+export const recordsPatterns: Pattern[] = [
+  // ───────────────────────────── record-page ─────────────────────────────
+  {
+    slug: 'record-page',
+    name: 'Record page',
+    category: 'data-display',
+    level: 'screen',
+    domains: ['crm', 'erp', 'enterprise', 'saas', 'project-management'],
+    composedOf: ['page-header', 'tabs', 'property-panel', 'timeline-activity', 'data-table', 'breadcrumbs'],
+    aliases: ['object page', 'detail page', 'record detail', 'contact record', 'entity page', 'ticket view'],
+    names: [
+      { source: 'salesforce', name: 'Record page', url: 'https://trailhead.salesforce.com/content/learn/modules/lightning_app_builder/lightning_app_builder_recordpage' },
+      { source: 'hubspot', name: 'Record', url: 'https://knowledge.hubspot.com/records/work-with-records' },
+      { source: 'fiori', name: 'Object page', url: 'https://sap.com/design-system/fiori-design-web/v1-136/page-types/floorplans/object-page/usage' },
+    ],
+    description: 'One full page about a single business object: facts, history and linked records.',
+    beginner: {
+      what: 'The page you open for one customer, deal, order or ticket. The top says what it is; below are details, history and links.',
+      analogy: 'Like a patient file: a cover sheet, then tabbed notes.',
+      parts: [
+        { name: 'Record header', what: 'The top strip: name, type, owner and main buttons.' },
+        { name: 'Key facts', what: 'The few values people check most, like amount or stage.' },
+        { name: 'Stage path', what: 'A row of steps showing where the record is in its process.' },
+        { name: 'Section tabs', what: 'Tabs or anchor links splitting the page into parts.' },
+        { name: 'Field sections', what: 'Groups of labelled values, like Address or Billing.' },
+        { name: 'Activity timeline', what: 'A dated list of calls, emails, notes and changes.' },
+        { name: 'Related records', what: 'Small lists of linked records, like a company\'s contacts.' },
+      ],
+    },
+    variations: [
+      { name: 'Tabbed record with side rail', what: 'Header and path on top, tabbed main column, related lists on the side.', bestFor: 'CRM records with many related lists' },
+      { name: 'Three-column record', what: 'Properties left, activity middle, linked records right, all visible together.', bestFor: 'Sales and service logging activity' },
+      { name: 'Anchored object page', what: 'Collapsible header with key facts, then long sections reached by anchors.', bestFor: 'ERP objects with many sections' },
+      { name: 'Conversation-centred record', what: 'Conversation in the middle, fields on one side, customer context opposite.', bestFor: 'Helpdesk tickets and chats' },
+    ],
+    useWhen: [
+      'Show an object with many fields, a history and linked objects',
+      'Serve roles that need different slices through page layouts',
+      'Give full context to people arriving from lists, search or links',
+      'Load and paginate heavy related lists separately at enterprise scale',
+    ],
+    avoidWhen: [
+      'Skip it for objects with a handful of fields; use a drawer',
+      'Avoid it when people compare many records; use a table',
+      'Avoid it for step-by-step creation; use a form or wizard',
+    ],
+    a11y: [
+      'Use one h1 for the record name and headings per section',
+      'Make tabs arrow-key operable; make anchor bars a nav landmark',
+      'Announce the current stage in text, not only by colour',
+      'Explain read-only fields in text instead of only greying them',
+    ],
+    uiSdk: ['tabs', 'button', 'menu', 'avatar', 'tooltip', 'collapsible', 'timeline', 'scroll-area'],
+    related: ['master-detail', 'property-panel', 'timeline-activity', 'page-header', 'activity-feed', 'audit-log'],
+    rules: ['visual-hierarchy', 'information-density', 'progressive-disclosure', 'common-region', 'serial-position', 'one-primary-action'],
+    variants: [
+      {
+        id: 'salesforce-lightning-record',
+        source: 'salesforce',
+        variation: 'Tabbed record with side rail',
+        name: 'Lightning record page',
+        summary: 'Salesforce: Highlights panel shows up to seven compact-layout fields above a Path; Activity, Details and Related tabs sit beside related-list cards.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 0, subject: true, children: [
+            { t: 'row', gap: 2, pad: 1, align: 'center', frame: 'bar', tone: 'inverse', note: 'App Launcher and object tabs', children: [
+              { t: 'icon', size: 'sm' },
+              { t: 'text', w: 10, size: 'sm', label: 'Sales' },
+              { t: 'tabs', items: ['Home', 'Accounts', 'Opportunities', 'Contacts', 'Reports'], active: 2, style: 'underline' },
+            ] },
+            { t: 'stack', gap: 1, pad: 2, frame: 'card', note: 'Record header', children: [
+              { t: 'row', gap: 2, align: 'center', children: [
+                { t: 'icon', size: 'md' },
+                { t: 'stack', gap: 0, grow: true, children: [
+                  { t: 'text', w: 20, size: 'xs', tone: 'muted', label: 'Opportunity' },
+                  { t: 'text', w: 40, size: 'lg', label: 'Northwind – 500 seats renewal' },
+                ] },
+                { t: 'button', label: 'Follow', variant: 'secondary' },
+                { t: 'button', label: 'Edit', variant: 'secondary' },
+                { t: 'button', label: 'Clone', variant: 'secondary' },
+                { t: 'button', label: '▾', variant: 'icon' },
+              ] },
+              { t: 'row', gap: 4, note: 'Key facts', children: [
+                { t: 'text', w: 14, size: 'sm', label: 'Account: Northwind' },
+                { t: 'text', w: 14, size: 'sm', label: 'Close Date: 30 Jan' },
+                { t: 'text', w: 14, size: 'sm', label: 'Amount: $182,000' },
+                { t: 'text', w: 14, size: 'sm', label: 'Owner: Priya Shah' },
+              ] },
+            ] },
+            { t: 'row', gap: 1, pad: 1, align: 'center', note: 'Stage path', children: [
+              { t: 'chip', label: '✓ Qualification' },
+              { t: 'chip', label: '✓ Needs Analysis' },
+              { t: 'chip', label: 'Proposal', active: true },
+              { t: 'chip', label: 'Negotiation' },
+              { t: 'chip', label: 'Closed' },
+              { t: 'spacer', grow: true },
+              { t: 'button', label: 'Mark Stage as Complete', variant: 'primary' },
+            ] },
+            { t: 'row', gap: 2, pad: 1, children: [
+              { t: 'stack', gap: 1, grow: true, frame: 'card', pad: 2, children: [
+                { t: 'row', note: 'Section tabs', children: [{ t: 'tabs', items: ['Activity', 'Details', 'Chatter'], active: 0 }] },
+                { t: 'row', gap: 1, children: [
+                  { t: 'button', label: 'New Task', variant: 'secondary' },
+                  { t: 'button', label: 'New Event', variant: 'secondary' },
+                  { t: 'button', label: 'Log a Call', variant: 'secondary' },
+                  { t: 'button', label: 'Email', variant: 'secondary' },
+                ] },
+                { t: 'stack', gap: 1, note: 'Activity timeline', children: [
+                  { t: 'text', w: 30, size: 'sm', label: 'Upcoming & Overdue' },
+                  { t: 'list', rows: 2, leading: 'icon', trailing: 'chevron', lines: 2 },
+                  { t: 'text', w: 30, size: 'sm', label: 'December · 2025' },
+                  { t: 'list', rows: 3, leading: 'icon', trailing: 'chevron', lines: 2 },
+                ] },
+              ] },
+              { t: 'stack', gap: 2, w: '32%', note: 'Related records', children: [
+                { t: 'stack', gap: 1, frame: 'card', pad: 1, children: [
+                  { t: 'text', w: 60, size: 'sm', label: 'Contact Roles (3)' },
+                  { t: 'list', rows: 3, leading: 'avatar', trailing: 'none', lines: 2 },
+                ] },
+                { t: 'stack', gap: 1, frame: 'card', pad: 1, children: [
+                  { t: 'text', w: 60, size: 'sm', label: 'Products (4)' },
+                  { t: 'list', rows: 2, leading: 'icon', trailing: 'none', lines: 1 },
+                  { t: 'button', label: 'View All', variant: 'link' },
+                ] },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Record header', 'Key facts', 'Stage path', 'Section tabs', 'Activity timeline', 'Related records'],
+        do: [
+          'Limit the header to fields people check on every visit',
+          'Show the first few actions as buttons, the rest in overflow',
+          'Give each related list a count and a View All link',
+        ],
+        dont: [
+          'Repeat the same fields in header, Details tab and side cards',
+          'Load every related list by default on large accounts',
+          'Hide the activity composer below the fold',
+        ],
+        sourceUrl: 'https://trailhead.salesforce.com/content/learn/modules/lightning_app_builder/lightning_app_builder_recordpage',
+      },
+      {
+        id: 'hubspot-contact-record',
+        source: 'hubspot',
+        variation: 'Three-column record',
+        name: 'Contact record',
+        summary: 'HubSpot: left sidebar holds logging actions and an "About this contact" card; middle tabs show the activity timeline; right sidebar stacks association cards.',
+        frame: 'desktop',
+        layout: {
+          t: 'row', gap: 0, subject: true, children: [
+            { t: 'stack', gap: 2, pad: 2, w: '26%', frame: 'panel', children: [
+              { t: 'stack', gap: 1, align: 'center', note: 'Record header', children: [
+                { t: 'avatar', size: 'lg' },
+                { t: 'text', w: 70, size: 'md', label: 'Maya Lindqvist' },
+                { t: 'text', w: 80, size: 'xs', tone: 'muted', label: 'Head of Ops · Fjord Logistics' },
+                { t: 'row', gap: 1, children: [
+                  { t: 'button', label: 'Note', variant: 'icon' },
+                  { t: 'button', label: 'Email', variant: 'icon' },
+                  { t: 'button', label: 'Call', variant: 'icon' },
+                  { t: 'button', label: 'Task', variant: 'icon' },
+                  { t: 'button', label: 'Meeting', variant: 'icon' },
+                ] },
+              ] },
+              { t: 'divider' },
+              { t: 'stack', gap: 1, note: 'Field sections', children: [
+                { t: 'text', w: 70, size: 'sm', label: 'About this contact' },
+                { t: 'text', w: 90, size: 'xs', label: 'Email · maya@fjordlog.se' },
+                { t: 'text', w: 70, size: 'xs', label: 'Phone · +46 8 555 0142' },
+                { t: 'text', w: 80, size: 'xs', label: 'Lifecycle stage · Opportunity' },
+                { t: 'text', w: 70, size: 'xs', label: 'Contact owner · Dan Ruiz' },
+                { t: 'button', label: 'View all properties', variant: 'link' },
+              ] },
+            ] },
+            { t: 'stack', gap: 2, pad: 2, grow: true, children: [
+              { t: 'row', note: 'Section tabs', children: [{ t: 'tabs', items: ['About', 'Activities', 'Catch-up', 'Intelligence', 'Revenue'], active: 1 }] },
+              { t: 'row', gap: 1, align: 'center', children: [
+                { t: 'input', placeholder: 'Search activities', icon: 'search', grow: true },
+                { t: 'button', label: 'Collapse all', variant: 'link' },
+              ] },
+              { t: 'tabs', items: ['Activity', 'Notes', 'Emails', 'Calls', 'Tasks', 'Meetings'], active: 0, style: 'pill' },
+              { t: 'stack', gap: 1, note: 'Activity timeline', children: [
+                { t: 'text', w: 20, size: 'xs', tone: 'muted', label: 'December 2025' },
+                { t: 'list', rows: 4, leading: 'icon', trailing: 'none', lines: 2 },
+              ] },
+            ] },
+            { t: 'stack', gap: 2, pad: 2, w: '26%', frame: 'panel', note: 'Related records', children: [
+              { t: 'stack', gap: 1, frame: 'card', pad: 1, children: [
+                { t: 'text', w: 60, size: 'sm', label: 'Companies (1)' },
+                { t: 'list', rows: 1, leading: 'icon', trailing: 'none', lines: 2 },
+              ] },
+              { t: 'stack', gap: 1, frame: 'card', pad: 1, children: [
+                { t: 'text', w: 60, size: 'sm', label: 'Deals (2)' },
+                { t: 'list', rows: 2, leading: 'none', trailing: 'badge', lines: 2 },
+              ] },
+              { t: 'stack', gap: 1, frame: 'card', pad: 1, children: [
+                { t: 'text', w: 60, size: 'sm', label: 'Tickets (0)' },
+                { t: 'button', label: '+ Add', variant: 'link' },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Record header', 'Field sections', 'Section tabs', 'Activity timeline', 'Related records'],
+        do: [
+          'Put note, email, call, task and meeting actions under the name',
+          'Give each association type its own card with a count',
+          'Let people choose which properties the left card shows',
+        ],
+        dont: [
+          'Bury activity filters below a long property list',
+          'Hide associations inside a tab where they get forgotten',
+          'Mix system events and human notes at equal weight',
+        ],
+        sourceUrl: 'https://knowledge.hubspot.com/records/work-with-records',
+      },
+      {
+        id: 'fiori-object-page',
+        source: 'fiori',
+        variation: 'Anchored object page',
+        name: 'Object page floorplan',
+        summary: 'SAP Fiori: dynamic header with breadcrumbs, title, header facets and actions collapses on scroll; an anchor bar jumps between sections; footer toolbar appears when editing.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 0, subject: true, children: [
+            { t: 'row', gap: 2, pad: 1, align: 'center', frame: 'bar', note: 'shell bar', children: [
+              { t: 'icon', size: 'sm' },
+              { t: 'text', w: 20, size: 'sm', label: 'Manage Purchase Orders' },
+              { t: 'spacer', grow: true },
+              { t: 'avatar', size: 'sm' },
+            ] },
+            { t: 'stack', gap: 2, pad: 2, frame: 'panel', note: 'Record header', children: [
+              { t: 'text', w: 40, size: 'xs', tone: 'muted', label: 'Purchase Orders / 4500017342' },
+              { t: 'row', gap: 2, align: 'center', children: [
+                { t: 'avatar', size: 'lg' },
+                { t: 'stack', gap: 0, grow: true, children: [
+                  { t: 'text', w: 50, size: 'xl', label: 'PO 4500017342' },
+                  { t: 'text', w: 40, size: 'sm', tone: 'muted', label: 'Supplier: Contoso Metals GmbH' },
+                ] },
+                { t: 'button', label: 'Edit', variant: 'primary' },
+                { t: 'button', label: 'Delete', variant: 'ghost' },
+                { t: 'button', label: '…', variant: 'icon' },
+              ] },
+              { t: 'row', gap: 4, note: 'Key facts', children: [
+                { t: 'stack', gap: 0, children: [
+                  { t: 'text', w: 60, size: 'xs', tone: 'muted', label: 'Net Value' },
+                  { t: 'text', w: 80, size: 'lg', label: '48,250.00 EUR' },
+                ] },
+                { t: 'stack', gap: 0, children: [
+                  { t: 'text', w: 60, size: 'xs', tone: 'muted', label: 'Status' },
+                  { t: 'badge', label: 'Awaiting approval', tone: 'accent' },
+                ] },
+                { t: 'stack', gap: 0, children: [
+                  { t: 'text', w: 60, size: 'xs', tone: 'muted', label: 'Delivered' },
+                  { t: 'progress', value: 40 },
+                ] },
+                { t: 'stack', gap: 0, children: [
+                  { t: 'text', w: 60, size: 'xs', tone: 'muted', label: 'Purchasing Group' },
+                  { t: 'text', w: 80, size: 'sm', label: 'Raw Materials' },
+                ] },
+              ] },
+            ] },
+            { t: 'row', pad: 1, note: 'Section tabs', children: [
+              { t: 'tabs', items: ['General Information', 'Items', 'Delivery', 'Approval', 'Notes'], active: 1 },
+            ] },
+            { t: 'stack', gap: 2, pad: 2, note: 'Field sections', children: [
+              { t: 'text', w: 20, size: 'md', label: 'Items (6)' },
+              { t: 'table', cols: 6, rows: 5, header: ['Item', 'Material', 'Quantity', 'Net Price', 'Delivery Date', 'Plant'] },
+              { t: 'text', w: 20, size: 'md', label: 'Delivery' },
+              { t: 'grid', cols: 3, gap: 2, children: [
+                { t: 'text', w: 80, size: 'sm', label: 'Incoterms: FCA Hamburg' },
+                { t: 'text', w: 80, size: 'sm', label: 'Ship-to: Plant 1010' },
+                { t: 'text', w: 80, size: 'sm', label: 'Payment terms: 30 days net' },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Record header', 'Key facts', 'Section tabs', 'Field sections'],
+        do: [
+          'Collapse the header on scroll but keep title and actions visible',
+          'Use an anchor bar for long objects, tabs for heavy sections',
+          'Show Save and Cancel in a footer toolbar during edit',
+        ],
+        dont: [
+          'Put whole tables or long forms in the header',
+          'Show an anchor bar when there is only one section',
+          'Use the old object page header instead of the dynamic one',
+        ],
+        sourceUrl: 'https://sap.com/design-system/fiori-design-web/v1-136/page-types/floorplans/object-page/usage',
+      },
+      {
+        id: 'zendesk-ticket-workspace',
+        source: 'zendesk',
+        variation: 'Conversation-centred record',
+        name: 'Agent Workspace ticket',
+        summary: 'Zendesk: ticket properties panel on the left, conversation and reply box in the middle, resizable context panel with customer, apps and knowledge on the right.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 0, subject: true, children: [
+            { t: 'row', gap: 1, pad: 1, align: 'center', frame: 'bar', note: 'open ticket tabs', children: [
+              { t: 'chip', label: '#48213 Refund not received', active: true, removable: true },
+              { t: 'chip', label: '#48190 Login loop', removable: true },
+              { t: 'spacer', grow: true },
+              { t: 'button', label: '+ Add', variant: 'ghost' },
+            ] },
+            { t: 'row', gap: 0, children: [
+              { t: 'stack', gap: 1, pad: 2, w: '22%', frame: 'panel', note: 'Field sections', children: [
+                { t: 'input', label: 'Requester', placeholder: 'Ana Costa' },
+                { t: 'input', label: 'Assignee', placeholder: 'Billing / Tom Reed', icon: 'chevron' },
+                { t: 'input', label: 'Tags', placeholder: 'refund, card' },
+                { t: 'row', gap: 1, children: [
+                  { t: 'input', label: 'Type', placeholder: 'Problem', icon: 'chevron', grow: true },
+                  { t: 'input', label: 'Priority', placeholder: 'High', icon: 'chevron', grow: true },
+                ] },
+                { t: 'input', label: 'Order number', placeholder: 'A-99812' },
+              ] },
+              { t: 'stack', gap: 2, pad: 2, grow: true, children: [
+                { t: 'stack', gap: 0, note: 'Record header', children: [
+                  { t: 'text', w: 60, size: 'lg', label: 'Refund not received after 10 days' },
+                  { t: 'text', w: 40, size: 'xs', tone: 'muted', label: 'Via email · Ana Costa' },
+                ] },
+                { t: 'stack', gap: 1, note: 'Activity timeline', children: [
+                  { t: 'list', rows: 4, leading: 'avatar', trailing: 'none', lines: 2 },
+                ] },
+                { t: 'stack', gap: 1, frame: 'card', pad: 1, note: 'reply composer', children: [
+                  { t: 'tabs', items: ['Public reply', 'Internal note'], active: 0 },
+                  { t: 'input', placeholder: 'Write a reply…', multiline: true },
+                  { t: 'row', gap: 1, children: [
+                    { t: 'button', label: 'Apply macro', variant: 'secondary' },
+                    { t: 'spacer', grow: true },
+                    { t: 'button', label: 'Submit as Open', variant: 'primary' },
+                  ] },
+                ] },
+              ] },
+              { t: 'stack', gap: 1, pad: 2, w: '24%', frame: 'panel', note: 'Related records', children: [
+                { t: 'row', gap: 2, children: [
+                  { t: 'icon', size: 'sm' },
+                  { t: 'icon', size: 'sm' },
+                  { t: 'icon', size: 'sm' },
+                ] },
+                { t: 'row', gap: 1, align: 'center', children: [
+                  { t: 'avatar', size: 'md' },
+                  { t: 'text', w: 60, size: 'sm', label: 'Ana Costa · Lisbon' },
+                ] },
+                { t: 'text', w: 80, size: 'xs', tone: 'muted', label: 'Interaction history' },
+                { t: 'list', rows: 3, leading: 'icon', trailing: 'badge', lines: 2 },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Field sections', 'Record header', 'Activity timeline', 'Related records'],
+        do: [
+          'Keep fields and customer context on opposite sides of the conversation',
+          'Remember resized panel widths across tickets',
+          'Show the requester\'s recent tickets to spot repeat issues',
+        ],
+        dont: [
+          'Make agents leave the ticket to look up the customer',
+          'Leave the submit button vague about the resulting status',
+          'Crowd the conversation with app panels by default',
+        ],
+        sourceUrl: 'https://support.zendesk.com/hc/en-us/articles/4408836526362-Using-the-context-panel',
+      },
+      {
+        id: 'clickup-task-view',
+        source: 'clickup',
+        variation: 'Tabbed record with side rail',
+        name: 'Task view',
+        summary: 'ClickUp: a task opens with breadcrumbs and prev/next on top, title and two-column fields left, and comments beside an icon rail on the right.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 0, subject: true, children: [
+            { t: 'row', gap: 1, pad: 1, align: 'center', frame: 'bar', note: 'Record header', children: [
+              { t: 'text', w: 30, size: 'xs', tone: 'muted', label: 'Marketing / Spring launch / Website' },
+              { t: 'button', variant: 'icon', label: 'Previous task' },
+              { t: 'button', variant: 'icon', label: 'Next task' },
+              { t: 'spacer', grow: true },
+              { t: 'text', w: 12, size: 'xs', tone: 'muted', label: 'Created Mar 4' },
+              { t: 'button', variant: 'secondary', label: 'Share' },
+              { t: 'button', variant: 'icon', label: 'More' },
+              { t: 'button', variant: 'icon', label: 'Close' },
+            ] },
+            { t: 'row', gap: 0, children: [
+              { t: 'stack', gap: 2, pad: 3, grow: true, children: [
+                { t: 'row', gap: 1, align: 'center', children: [{ t: 'chip', label: 'Task' }, { t: 'text', w: 10, size: 'xs', tone: 'muted', label: 'NW-142' }] },
+                { t: 'text', w: 60, size: 'xl', label: 'Update pricing page' },
+                { t: 'grid', cols: '1fr 2fr 1fr 2fr', gap: 1, note: 'Key facts', children: [
+                  { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Status' }, { t: 'row', gap: 0, children: [{ t: 'badge', label: 'IN PROGRESS', tone: 'accent' }] },
+                  { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Assignees' }, { t: 'row', gap: 1, children: [{ t: 'avatar', size: 'sm' }, { t: 'text', w: 40, size: 'sm', label: 'Ana' }] },
+                  { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Dates' }, { t: 'text', w: 60, size: 'sm', label: 'Apr 2 → Apr 9' },
+                  { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Priority' }, { t: 'text', w: 30, size: 'sm', label: 'High' },
+                  { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Track time' }, { t: 'text', w: 30, size: 'sm', tone: 'muted', label: 'Start' },
+                  { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Tags' }, { t: 'text', w: 30, size: 'sm', tone: 'muted', label: 'Empty' },
+                ] },
+                { t: 'text', lines: 3, size: 'sm' },
+                { t: 'stack', gap: 1, note: 'Field sections', children: [
+                  { t: 'text', w: 30, size: 'sm', label: '▾ Custom Fields' },
+                  { t: 'text', w: 30, size: 'sm', label: '▸ Subtasks 3' },
+                  { t: 'text', w: 30, size: 'sm', label: '▸ Checklists 1/4' },
+                  { t: 'text', w: 30, size: 'sm', label: '▸ Attachments' },
+                ] },
+              ] },
+              { t: 'stack', gap: 1, pad: 2, w: '30%', frame: 'panel', note: 'Activity timeline', children: [
+                { t: 'text', w: 40, size: 'sm', label: 'Comments' },
+                { t: 'text', w: 80, size: 'xs', tone: 'muted', label: 'Ben changed status to IN PROGRESS' },
+                { t: 'row', gap: 1, children: [{ t: 'avatar', size: 'sm' }, { t: 'text', w: 80, size: 'sm', label: 'New tiers look good. Can we add the FAQ link?' }] },
+                { t: 'row', gap: 1, children: [{ t: 'avatar', size: 'sm' }, { t: 'text', w: 70, size: 'sm', label: 'Added. Ready for review Friday.' }] },
+                { t: 'spacer', grow: true },
+                { t: 'input', placeholder: 'Write a comment…', grow: true },
+              ] },
+              { t: 'stack', gap: 2, pad: 1, align: 'center', frame: 'panel', note: 'Activity icon rail', children: [
+                { t: 'row', gap: 0, align: 'center', children: [{ t: 'button', variant: 'icon', label: 'Comments' }, { t: 'badge', label: '2' }] },
+                { t: 'button', variant: 'icon', label: 'Activity' },
+                { t: 'button', variant: 'icon', label: 'Links' },
+                { t: 'button', variant: 'icon', label: 'Related items' },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Record header', 'Key facts', 'Field sections', 'Activity timeline', 'Activity icon rail'],
+        do: [
+          'Show the home location as breadcrumbs above the title',
+          'Let people step to the previous or next task',
+          'Badge rail icons when comments are unread',
+          'Fold long sections like subtasks and checklists',
+        ],
+        dont: [
+          'Push the description below a wall of fields',
+          'Mix every history event into the comments feed',
+          'Reset the rail page when moving to the next task',
+        ],
+        sourceUrl: 'https://help.clickup.com/hc/en-us/articles/10552031987735-Intro-to-tasks',
+      },
+      {
+        id: 'clickup-task-page',
+        source: 'clickup',
+        variation: 'Conversation-centred record',
+        name: 'Task full page',
+        summary: 'ClickUp: a full-page task puts properties, fields, subtasks and checklists on the left, with comments and changes beside them in a right column.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 0, subject: true, children: [
+            { t: 'row', gap: 1, pad: 1, align: 'center', frame: 'bar', note: 'Breadcrumb nav', children: [
+              { t: 'text', w: 30, size: 'xs', tone: 'muted', label: 'Northwind / Hiring / Senior designer' },
+              { t: 'button', variant: 'icon', label: '‹' }, { t: 'button', variant: 'icon', label: '›' },
+              { t: 'spacer', grow: true },
+              { t: 'button', variant: 'ghost', label: 'Ask' }, { t: 'button', variant: 'ghost', label: 'Automate' }, { t: 'button', variant: 'secondary', label: 'Share' },
+              { t: 'button', variant: 'icon', label: '⋯' }, { t: 'button', variant: 'icon', label: '☆' }, { t: 'button', variant: 'icon', label: '×' },
+            ] },
+            { t: 'row', gap: 0, children: [
+              { t: 'stack', gap: 2, pad: 3, grow: true, children: [
+                { t: 'row', gap: 1, align: 'center', children: [{ t: 'chip', label: 'Task ▾' }, { t: 'text', w: 10, size: 'xs', tone: 'muted', label: '⤷ 2' }] },
+                { t: 'text', w: 60, size: 'xl', label: 'Maya Okafor – Senior designer' },
+                { t: 'text', w: 50, size: 'sm', tone: 'muted', label: 'Add description, or write with AI' },
+                { t: 'grid', cols: '1fr 2fr 1fr 2fr', gap: 1, note: 'Property grid', children: [
+                  { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Status' }, { t: 'row', gap: 1, align: 'center', children: [{ t: 'badge', label: 'INTERVIEW', tone: 'accent' }, { t: 'button', variant: 'icon', label: '✓' }] },
+                  { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Assignees' }, { t: 'row', gap: 1, children: [{ t: 'avatar', size: 'sm' }, { t: 'text', w: 40, size: 'sm', label: 'Ana' }] },
+                  { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Dates' }, { t: 'text', w: 70, size: 'sm', label: 'Dec 2 → Dec 12 (overdue)' },
+                  { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Priority' }, { t: 'text', w: 30, size: 'sm', label: 'High' },
+                  { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Track time' }, { t: 'text', w: 30, size: 'sm', tone: 'muted', label: '▶ Start' },
+                  { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Tags' }, { t: 'row', gap: 0, children: [{ t: 'chip', label: 'referral' }] },
+                ] },
+                { t: 'stack', gap: 1, note: 'Fields list', children: [
+                  { t: 'text', w: 20, size: 'sm', label: 'Fields' },
+                  { t: 'row', gap: 2, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 20, size: 'xs', tone: 'muted', label: 'Experience' }, { t: 'chip', label: '5–8 yrs' }] },
+                  { t: 'row', gap: 2, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 20, size: 'xs', tone: 'muted', label: 'Portfolio' }, { t: 'text', w: 30, size: 'sm', label: 'portfolio link ↗' }] },
+                  { t: 'row', gap: 2, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 20, size: 'xs', tone: 'muted', label: 'Rating' }, { t: 'text', w: 20, size: 'sm', label: '★★★★☆' }] },
+                  { t: 'row', gap: 2, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 20, size: 'xs', tone: 'muted', label: 'Open to relocate' }, { t: 'checkbox', on: true }] },
+                  { t: 'row', gap: 0, note: 'Hidden fields toggle', children: [{ t: 'button', variant: 'link', label: 'Hide 9 empty fields' }] },
+                ] },
+                { t: 'stack', gap: 1, note: 'Subtasks', children: [
+                  { t: 'text', w: 20, size: 'sm', label: 'Subtasks 1/2' },
+                  { t: 'checkbox', on: true, label: 'Portfolio review' },
+                  { t: 'checkbox', label: 'Panel interview' },
+                  { t: 'text', w: 20, size: 'sm', tone: 'muted', label: '+ Add subtask' },
+                ] },
+                { t: 'row', gap: 1, children: [{ t: 'tabs', items: ['Related', 'Classes'], active: 0, style: 'underline' }, { t: 'spacer', grow: true }, { t: 'button', variant: 'ghost', label: 'Create checklist' }, { t: 'button', variant: 'ghost', label: 'Attach file' }] },
+              ] },
+              { t: 'stack', gap: 1, pad: 2, w: '34%', frame: 'panel', note: 'Activity column', children: [
+                { t: 'row', gap: 1, align: 'center', children: [{ t: 'text', w: 30, size: 'sm', label: 'Comments' }, { t: 'spacer', grow: true }, { t: 'button', variant: 'icon', label: 'Search' }, { t: 'text', w: 15, size: 'xs', tone: 'muted', label: '3 following' }] },
+                { t: 'text', w: 20, size: 'xs', tone: 'muted', label: 'Dec 3' },
+                { t: 'row', gap: 1, children: [{ t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Ana changed status from SCREEN to INTERVIEW' }, { t: 'spacer', grow: true }, { t: 'text', w: 15, size: 'xs', tone: 'muted', label: '10:14' }] },
+                { t: 'row', gap: 1, children: [{ t: 'avatar', size: 'sm' }, { t: 'text', w: 80, size: 'sm', label: 'Strong portfolio. Booking the panel for Thursday.' }] },
+                { t: 'row', gap: 1, children: [{ t: 'avatar', size: 'sm' }, { t: 'text', w: 70, size: 'sm', label: 'I can join. Sending questions tonight.' }] },
+                { t: 'spacer', grow: true },
+                { t: 'stack', gap: 1, frame: 'card', pad: 1, note: 'Comment composer', children: [{ t: 'tabs', items: ['Comment', 'Post', 'Email'], active: 0, style: 'pill' }, { t: 'input', placeholder: 'Write a comment…', multiline: true }] },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Breadcrumb nav', 'Property grid', 'Fields list', 'Hidden fields toggle', 'Subtasks', 'Activity column', 'Comment composer'],
+        do: ['Keep the conversation visible beside the record’s details', 'Fold empty fields behind a count you can expand', 'Show overdue dates in a warning colour with text', 'Step to the previous or next task without closing'],
+        dont: ['Bury comments in a tab below every field', 'Show dozens of empty fields by default', 'Mix full field history into the comment stream'],
+        sourceUrl: 'https://help.clickup.com/hc/en-us/articles/34958820098839-Custom-Fields-subtasks-relationships-and-attachments',
+      },
+    ],
+  },
+
+  // ───────────────────────────── property-panel ─────────────────────────────
+  {
+    slug: 'property-panel',
+    name: 'Property panel',
+    category: 'data-display',
+    level: 'pattern',
+    domains: ['project-management', 'saas', 'dev-tools', 'enterprise', 'crm'],
+    composedOf: ['inline-edit', 'assignee-picker', 'custom-fields', 'popover-menu'],
+    aliases: ['details panel', 'inspector', 'properties sidebar', 'attributes panel', 'metadata panel', 'fields sidebar'],
+    names: [
+      { source: 'notion', name: 'Database properties', url: 'https://www.notion.com/help/database-properties' },
+      { source: 'figma', name: 'Properties panel', url: 'https://help.figma.com/hc/en-us/articles/360039832014-Design-Prototype-and-view-Code-in-the-Properties-Panel' },
+      { source: 'jira', name: 'Context fields', url: 'https://support.atlassian.com/jira-cloud-administration/docs/configure-issue-layout/' },
+    ],
+    description: 'A compact list of label–value pairs about the open item, each editable in place.',
+    beginner: {
+      what: 'A neat column of facts about what you are looking at, like status, owner and due date. Click any value to change it.',
+      analogy: 'Like the label on a parcel: sender, address, weight, tracking.',
+      parts: [
+        { name: 'Panel header', what: 'The title or tabs at the top of the panel.' },
+        { name: 'Property rows', what: 'One line per fact, such as Status or Assignee.' },
+        { name: 'Property label', what: 'The name of the fact, usually grey, on the left.' },
+        { name: 'Value control', what: 'The value; click it to open a picker or field.' },
+        { name: 'Panel sections', what: 'Groups of rows under small headings that can fold away.' },
+        { name: 'Hidden fields toggle', what: 'A link that shows or hides empty or rare fields.' },
+      ],
+    },
+    variations: [
+      { name: 'Right sidebar on a detail page', what: 'A fixed column beside the main content lists the properties.', bestFor: 'Issue trackers, 5–20 fields' },
+      { name: 'Inline properties above content', what: 'Properties sit as rows at the top, above the body text.', bestFor: 'Docs and database pages' },
+      { name: 'Inspector for a selection', what: 'The panel shows settings for whatever is selected on a canvas.', bestFor: 'Design and builder tools' },
+      { name: 'Secondary column cards', what: 'Small cards in a narrow column, one topic each.', bestFor: 'Admin detail pages' },
+    ],
+    useWhen: [
+      'Pair many structured fields with free text or a canvas',
+      'Let people change one field at a time without a form',
+      'Show different custom fields per item type or project',
+    ],
+    avoidWhen: [
+      'Avoid it when fields must be saved together; use a form',
+      'Avoid it for long text values',
+      'Skip the side column on phones; move properties under the title',
+    ],
+    a11y: [
+      'Label each control with its property name and value',
+      'Open pickers with Enter, close with Escape, restore focus',
+      'Announce saves and failures politely, since there is no Save',
+      'Explain read-only properties on focus, not only by greying',
+    ],
+    uiSdk: ['popover', 'combobox', 'select', 'date-picker', 'collapsible', 'tooltip', 'token-input', 'button'],
+    related: ['record-page', 'inline-edit', 'custom-fields', 'assignee-picker', 'master-detail', 'drawer'],
+    rules: ['proximity', 'alignment-grid', 'information-density', 'progressive-disclosure', 'optimistic-ui', 'keyboard-first'],
+    variants: [
+      {
+        id: 'linear-issue-properties',
+        source: 'linear',
+        variation: 'Right sidebar on a detail page',
+        name: 'Issue properties sidebar',
+        summary: 'Linear: issue page sidebar lists status, priority, assignee, labels, project and cycle; each opens a picker, also reachable by single-key shortcuts.',
+        frame: 'desktop',
+        layout: {
+          t: 'row', gap: 0, children: [
+            { t: 'stack', gap: 2, pad: 3, grow: true, children: [
+              { t: 'text', w: 20, size: 'xs', tone: 'muted', label: 'ENG-2141' },
+              { t: 'text', w: 60, size: 'xl', label: 'Search results flicker when typing fast' },
+              { t: 'text', w: 90, lines: 4 },
+              { t: 'button', label: '+ Add sub-issues', variant: 'ghost' },
+              { t: 'divider' },
+              { t: 'text', w: 20, size: 'sm', label: 'Activity' },
+              { t: 'list', rows: 3, leading: 'avatar', trailing: 'none', lines: 1 },
+            ] },
+            { t: 'stack', gap: 1, pad: 2, w: '28%', frame: 'panel', note: 'right sidebar', subject: true, children: [
+              { t: 'row', gap: 1, note: 'Panel header', children: [
+                { t: 'text', w: 40, size: 'sm', tone: 'muted', label: 'Properties' },
+              ] },
+              { t: 'stack', gap: 1, note: 'Property rows', children: [
+                { t: 'button', label: '◐ In Progress', variant: 'ghost' },
+                { t: 'button', label: '▲ High', variant: 'ghost' },
+                { t: 'button', label: '● Jonas Berg', variant: 'ghost' },
+              ] },
+              { t: 'stack', gap: 1, note: 'Panel sections', children: [
+                { t: 'text', w: 30, size: 'xs', tone: 'muted', label: 'Labels' },
+                { t: 'row', gap: 1, wrap: true, note: 'Value control', children: [
+                  { t: 'chip', label: 'Bug' },
+                  { t: 'chip', label: 'Search' },
+                  { t: 'button', label: '+', variant: 'icon' },
+                ] },
+                { t: 'text', w: 30, size: 'xs', tone: 'muted', label: 'Project' },
+                { t: 'button', label: 'Q1 Search revamp', variant: 'ghost' },
+                { t: 'text', w: 30, size: 'xs', tone: 'muted', label: 'Cycle' },
+                { t: 'button', label: 'Cycle 42', variant: 'ghost' },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Panel header', 'Property rows', 'Value control', 'Panel sections'],
+        do: [
+          'Make each value a quiet button opening a searchable menu',
+          'Show value icons so rows scan without reading',
+          'Save each change at once and log it in activity',
+        ],
+        dont: [
+          'Add labels where icon and value already explain the field',
+          'Put a Save button on independent single-field edits',
+          'Hide keyboard shortcuts from tooltips and menus',
+        ],
+        sourceUrl: 'https://linear.app/docs/creating-issues',
+      },
+      {
+        id: 'jira-details-panel',
+        source: 'jira',
+        variation: 'Right sidebar on a detail page',
+        name: 'Work item details panel',
+        summary: 'Jira: admins set field layout per work type; filled fields sit in Details, empty ones in More fields, and people pin their own fields.',
+        frame: 'desktop',
+        layout: {
+          t: 'row', gap: 0, children: [
+            { t: 'stack', gap: 2, pad: 2, grow: true, children: [
+              { t: 'text', w: 20, size: 'xs', tone: 'muted', label: 'PAY / PAY-881' },
+              { t: 'text', w: 60, size: 'xl', label: 'Retry failed card captures' },
+              { t: 'text', w: 20, size: 'sm', label: 'Description' },
+              { t: 'text', w: 90, lines: 3 },
+              { t: 'text', w: 20, size: 'sm', label: 'Child work items' },
+              { t: 'list', rows: 2, leading: 'icon', trailing: 'badge', lines: 1 },
+              { t: 'tabs', items: ['All', 'Comments', 'History', 'Work log'], active: 1 },
+              { t: 'list', rows: 2, leading: 'avatar', trailing: 'none', lines: 2 },
+            ] },
+            { t: 'stack', gap: 2, pad: 2, w: '32%', subject: true, children: [
+              { t: 'row', gap: 1, note: 'Panel header', children: [
+                { t: 'button', label: 'In Review ▾', variant: 'primary' },
+                { t: 'button', label: '⚡', variant: 'icon' },
+              ] },
+              { t: 'stack', gap: 1, frame: 'card', pad: 1, note: 'Panel sections', children: [
+                { t: 'text', w: 40, size: 'sm', label: 'Pinned fields' },
+                { t: 'row', gap: 2, note: 'Property rows', children: [
+                  { t: 'text', w: 30, size: 'xs', tone: 'muted', label: 'Story points' },
+                  { t: 'text', w: 20, size: 'sm', label: '5' },
+                ] },
+              ] },
+              { t: 'stack', gap: 1, frame: 'card', pad: 1, children: [
+                { t: 'text', w: 30, size: 'sm', label: 'Details' },
+                { t: 'grid', cols: '1fr 2fr', gap: 1, children: [
+                  { t: 'text', w: 80, size: 'xs', tone: 'muted', label: 'Property label' },
+                  { t: 'row', gap: 1, note: 'Value control', children: [{ t: 'avatar', size: 'sm' }, { t: 'text', w: 60, size: 'sm', label: 'Lena Ortiz' }] },
+                  { t: 'text', w: 80, size: 'xs', tone: 'muted', label: 'Reporter' },
+                  { t: 'text', w: 60, size: 'sm', label: 'Sam Patel' },
+                  { t: 'text', w: 80, size: 'xs', tone: 'muted', label: 'Labels' },
+                  { t: 'chip', label: 'payments' },
+                  { t: 'text', w: 80, size: 'xs', tone: 'muted', label: 'Sprint' },
+                  { t: 'text', w: 60, size: 'sm', label: 'PAY Sprint 31' },
+                ] },
+              ] },
+              { t: 'row', gap: 1, frame: 'card', pad: 1, children: [
+                { t: 'button', label: 'Hidden fields toggle', variant: 'link' },
+                { t: 'text', w: 50, size: 'xs', tone: 'muted', label: 'More fields: Components, Fix versions' },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Panel header', 'Panel sections', 'Property rows', 'Property label', 'Value control', 'Hidden fields toggle'],
+        do: [
+          'Move empty fields into a collapsed More fields group',
+          'Let each person pin fields without changing others\' view',
+          'Keep the status transition control above the fields',
+        ],
+        dont: [
+          'Show every project custom field on every work type',
+          'Make admins the only way to reorder daily fields',
+          'Scatter the same field across panel and description',
+        ],
+        sourceUrl: 'https://support.atlassian.com/jira-cloud-administration/docs/configure-issue-layout/',
+      },
+      {
+        id: 'notion-page-properties',
+        source: 'notion',
+        variation: 'Inline properties above content',
+        name: 'Database page properties',
+        summary: 'Notion: properties sit as rows under the title; Customize page sets each to show, hide when empty, or always hide.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 2, pad: 3, subject: true, children: [
+            { t: 'row', gap: 1, align: 'center', note: 'Panel header', children: [
+              { t: 'text', w: 40, size: 'xl', label: 'Launch pricing page' },
+              { t: 'spacer', grow: true },
+              { t: 'button', label: 'Share', variant: 'ghost' },
+              { t: 'button', label: '•••', variant: 'icon' },
+            ] },
+            { t: 'grid', cols: '160px 1fr', gap: 1, note: 'Property rows', children: [
+              { t: 'text', w: 70, size: 'sm', tone: 'muted', label: 'Property label' },
+              { t: 'row', note: 'Value control', children: [{ t: 'badge', label: 'In progress', tone: 'accent' }] },
+              { t: 'text', w: 70, size: 'sm', tone: 'muted', label: 'Owner' },
+              { t: 'row', gap: 1, children: [{ t: 'avatar', size: 'sm' }, { t: 'text', w: 30, size: 'sm', label: 'Iris Chen' }] },
+              { t: 'text', w: 70, size: 'sm', tone: 'muted', label: 'Due date' },
+              { t: 'text', w: 30, size: 'sm', label: 'January 14, 2026' },
+              { t: 'text', w: 70, size: 'sm', tone: 'muted', label: 'Tags' },
+              { t: 'row', gap: 1, children: [{ t: 'chip', label: 'Web' }, { t: 'chip', label: 'Growth' }] },
+            ] },
+            { t: 'row', note: 'Hidden fields toggle', children: [
+              { t: 'button', label: '3 more properties', variant: 'link' },
+            ] },
+            { t: 'row', gap: 1, note: 'Panel sections', children: [
+              { t: 'button', label: '+ Add a property', variant: 'ghost' },
+              { t: 'button', label: 'Add a comment…', variant: 'ghost' },
+            ] },
+            { t: 'divider' },
+            { t: 'text', w: 30, size: 'lg', label: 'Goals' },
+            { t: 'text', w: 95, lines: 4 },
+          ],
+        },
+        anatomy: ['Panel header', 'Property rows', 'Property label', 'Value control', 'Hidden fields toggle', 'Panel sections'],
+        do: [
+          'Offer hide-when-empty so unused properties disappear',
+          'Gather hidden properties into one expandable row',
+          'Let rows be dragged into a useful order',
+        ],
+        dont: [
+          'Treat hiding a property as a permission control',
+          'Push the body below a screen of empty properties',
+          'Show property types people cannot edit as editable',
+        ],
+        sourceUrl: 'https://www.notion.com/help/database-properties',
+      },
+      {
+        id: 'figma-properties-panel',
+        source: 'figma',
+        variation: 'Inspector for a selection',
+        name: 'Properties panel',
+        summary: 'Figma: right sidebar has Design and Prototype tabs; Design lists sections for the selection, or page background, styles and export when nothing is selected.',
+        frame: 'desktop',
+        layout: {
+          t: 'row', gap: 0, children: [
+            { t: 'stack', w: '18%', pad: 1, gap: 1, frame: 'panel', note: 'layers panel', children: [
+              { t: 'text', w: 60, size: 'xs', label: 'Layers' },
+              { t: 'list', rows: 7, leading: 'icon', trailing: 'none', lines: 1 },
+            ] },
+            { t: 'stack', grow: true, pad: 3, align: 'center', justify: 'center', note: 'canvas with selected frame', children: [
+              { t: 'image', ratio: '4/3', w: '60%' },
+            ] },
+            { t: 'stack', w: '24%', pad: 1, gap: 1, frame: 'panel', subject: true, children: [
+              { t: 'row', note: 'Panel header', children: [{ t: 'tabs', items: ['Design', 'Prototype'], active: 0 }] },
+              { t: 'stack', gap: 1, note: 'Panel sections', children: [
+                { t: 'text', w: 40, size: 'xs', label: 'Position' },
+                { t: 'row', gap: 1, note: 'Property rows', children: [
+                  { t: 'input', label: 'X', placeholder: '240', grow: true },
+                  { t: 'input', label: 'Y', placeholder: '96', grow: true },
+                ] },
+                { t: 'divider' },
+                { t: 'text', w: 40, size: 'xs', label: 'Auto layout' },
+                { t: 'row', gap: 1, children: [
+                  { t: 'input', label: 'W', placeholder: 'Fill', grow: true },
+                  { t: 'input', label: 'H', placeholder: 'Hug', grow: true },
+                ] },
+                { t: 'divider' },
+                { t: 'text', w: 40, size: 'xs', label: 'Fill' },
+                { t: 'row', gap: 1, note: 'Value control', children: [
+                  { t: 'icon', size: 'sm' },
+                  { t: 'input', placeholder: 'FFFFFF', grow: true },
+                  { t: 'text', w: 20, size: 'xs', label: '100%' },
+                ] },
+                { t: 'divider' },
+                { t: 'row', gap: 1, children: [{ t: 'text', w: 40, size: 'xs', label: 'Stroke' }, { t: 'spacer', grow: true }, { t: 'button', label: '+', variant: 'icon' }] },
+                { t: 'row', gap: 1, children: [{ t: 'text', w: 40, size: 'xs', label: 'Effects' }, { t: 'spacer', grow: true }, { t: 'button', label: '+', variant: 'icon' }] },
+                { t: 'row', gap: 1, children: [{ t: 'text', w: 40, size: 'xs', label: 'Export' }, { t: 'spacer', grow: true }, { t: 'button', label: '+', variant: 'icon' }] },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Panel header', 'Panel sections', 'Property rows', 'Value control'],
+        do: [
+          'Change sections to match the selection; show mixed values',
+          'Use a plus on empty sections instead of blank fields',
+          'Allow scrubbing and typed maths in number fields',
+        ],
+        dont: [
+          'Show properties that do not apply to the selection',
+          'Reorder sections between selections',
+          'Hide common sections behind extra clicks',
+        ],
+        sourceUrl: 'https://help.figma.com/hc/en-us/articles/360039832014-Design-Prototype-and-view-Code-in-the-Properties-Panel',
+      },
+      {
+        id: 'polaris-secondary-column',
+        source: 'shopify',
+        variation: 'Secondary column cards',
+        name: 'Details page secondary column',
+        summary: 'Shopify admin: the details page keeps defining fields in the wide primary column and status, metadata and summaries in a narrow aside column.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 2, pad: 2, children: [
+            { t: 'row', gap: 2, align: 'center', children: [
+              { t: 'button', label: 'Products', variant: 'link' },
+              { t: 'text', w: 30, size: 'lg', label: 'Linen overshirt' },
+              { t: 'spacer', grow: true },
+              { t: 'button', label: 'Duplicate', variant: 'secondary' },
+              { t: 'button', label: 'Delete', variant: 'secondary' },
+            ] },
+            { t: 'grid', cols: '2fr 1fr', gap: 2, children: [
+              { t: 'stack', gap: 2, children: [
+                { t: 'stack', gap: 1, frame: 'card', pad: 2, children: [
+                  { t: 'input', label: 'Title', placeholder: 'Linen overshirt' },
+                  { t: 'input', label: 'Description', multiline: true, placeholder: 'Relaxed fit in washed linen…' },
+                ] },
+                { t: 'stack', gap: 1, frame: 'card', pad: 2, children: [
+                  { t: 'text', w: 20, size: 'sm', label: 'Media' },
+                  { t: 'grid', cols: 4, gap: 1, children: [{ t: 'image', ratio: '1/1' }, { t: 'image', ratio: '1/1' }, { t: 'image', ratio: '1/1' }, { t: 'image', ratio: '1/1' }] },
+                ] },
+                { t: 'stack', gap: 1, frame: 'card', pad: 2, children: [
+                  { t: 'text', w: 20, size: 'sm', label: 'Variants' },
+                  { t: 'table', cols: 4, rows: 3, header: ['Variant', 'Price', 'Available', 'SKU'] },
+                ] },
+              ] },
+              { t: 'stack', gap: 2, note: 'Panel sections', subject: true, children: [
+                { t: 'stack', gap: 1, frame: 'card', pad: 2, note: 'Property rows', children: [
+                  { t: 'text', w: 40, size: 'sm', label: 'Status' },
+                  { t: 'input', placeholder: 'Active', icon: 'chevron' },
+                ] },
+                { t: 'stack', gap: 1, frame: 'card', pad: 2, children: [
+                  { t: 'text', w: 60, size: 'sm', label: 'Product organization' },
+                  { t: 'input', label: 'Type', placeholder: 'Shirts' },
+                  { t: 'input', label: 'Vendor', placeholder: 'Nordlys Studio' },
+                  { t: 'row', gap: 1, note: 'Value control', children: [{ t: 'chip', label: 'summer', removable: true }, { t: 'chip', label: 'linen', removable: true }] },
+                ] },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Panel sections', 'Property rows', 'Value control'],
+        do: [
+          'Keep defining content wide and supporting facts narrow',
+          'Give each secondary card a short heading and one topic',
+          'Stack the narrow column under the main one on mobile',
+        ],
+        dont: [
+          'Put the most important content in the secondary column',
+          'Fill the narrow column with long forms',
+          'Duplicate primary fields in secondary cards',
+        ],
+        sourceUrl: 'https://shopify.dev/docs/api/app-home/latest/patterns/templates/details',
+      },
+      {
+        id: 'clickup-task-properties',
+        source: 'clickup',
+        variation: 'Inline properties above content',
+        name: 'Task fields',
+        summary: 'ClickUp: task fields sit under the title in two label-value columns with icons; unset values read Empty, and More reveals hidden fields.',
+        frame: 'component',
+        layout: {
+          t: 'stack', gap: 2, pad: 3, w: '620px', children: [
+            { t: 'text', w: 60, size: 'xl', label: 'Q3 launch checklist' },
+            { t: 'stack', gap: 1, subject: true, children: [
+              { t: 'grid', cols: '1fr 1.6fr 1fr 1.6fr', gap: 1, note: 'Property rows', children: [
+                { t: 'row', gap: 1, align: 'center', note: 'Property label', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Status' }] },
+                { t: 'row', gap: 0, note: 'Value control', children: [{ t: 'badge', label: 'TO DO', tone: 'muted' }] },
+                { t: 'row', gap: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Assignees' }] },
+                { t: 'row', gap: 1, align: 'center', children: [{ t: 'avatar', size: 'sm' }, { t: 'avatar', size: 'sm' }, { t: 'text', w: 40, size: 'sm', label: 'Priya, Sam' }] },
+                { t: 'row', gap: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Dates' }] },
+                { t: 'text', w: 70, size: 'sm', label: 'Jul 1 → Jul 18' },
+                { t: 'row', gap: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Priority' }] },
+                { t: 'text', w: 30, size: 'sm', tone: 'muted', label: 'Empty' },
+                { t: 'row', gap: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Track time' }] },
+                { t: 'text', w: 30, size: 'sm', tone: 'muted', label: 'Start' },
+                { t: 'row', gap: 1, align: 'center', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Tags' }] },
+                { t: 'text', w: 30, size: 'sm', tone: 'muted', label: 'Empty' },
+              ] },
+              { t: 'row', gap: 0, note: 'Hidden fields toggle', children: [{ t: 'button', variant: 'link', label: 'More' }] },
+              { t: 'stack', gap: 1, pad: 1, frame: 'panel', note: 'Panel sections', children: [
+                { t: 'row', gap: 1, align: 'center', children: [{ t: 'text', w: 30, size: 'sm', label: '▾ Fields' }, { t: 'spacer', grow: true }, { t: 'button', variant: 'ghost', label: '+ Add field' }] },
+                { t: 'grid', cols: '1fr 2fr', gap: 1, children: [
+                  { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Budget' }, { t: 'text', w: 30, size: 'sm', label: '$4,200' },
+                  { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Channel' }, { t: 'text', w: 30, size: 'sm', tone: 'muted', label: 'Empty' },
+                ] },
+              ] },
+            ] },
+            { t: 'text', w: 50, size: 'sm', tone: 'muted', label: 'Add description' },
+          ],
+        },
+        anatomy: ['Property rows', 'Property label', 'Value control', 'Hidden fields toggle', 'Panel sections'],
+        do: [
+          'Keep Status, Dates, Assignees and Tags always shown',
+          'Show unset values as a muted Empty',
+          'Group custom fields in a collapsible section',
+          'Edit each value in place with one click',
+        ],
+        dont: [
+          'Push the description down with rarely used fields',
+          'Show fields for ClickApps the space has off',
+          'Give labels and values the same weight',
+        ],
+        sourceUrl: 'https://help.clickup.com/hc/en-us/articles/34958796358039-Task-fields-and-the-task-description',
+      },
+    ],
+  },
+
+  // ───────────────────────────── timeline-activity ─────────────────────────────
+  {
+    slug: 'timeline-activity',
+    name: 'Activity timeline',
+    category: 'data-display',
+    level: 'pattern',
+    domains: ['crm', 'dev-tools', 'project-management', 'enterprise', 'saas'],
+    composedOf: ['filters', 'comments-mentions', 'status-badge'],
+    aliases: ['record timeline', 'activity history', 'event history', 'interaction log', 'pr timeline', 'activity stream'],
+    names: [
+      { source: 'primer', name: 'Timeline', url: 'https://primer.style/product/components/timeline/' },
+      { source: 'ant', name: 'Timeline', url: 'https://ant.design/components/timeline' },
+      { source: 'salesforce', name: 'Activity timeline', url: 'https://admin.salesforce.com/blog/2017/tailor-activity-timeline-lightning-experience-users' },
+      { source: 'hubspot', name: 'Activity timeline', url: 'https://knowledge.hubspot.com/records/filter-activities-on-a-record-timeline' },
+    ],
+    description: 'A dated list of everything that happened to one record, in time order.',
+    beginner: {
+      what: 'A list of events for one thing, in time order, each with an icon, who did it and when.',
+      analogy: 'Like a parcel\'s tracking history.',
+      parts: [
+        { name: 'Composer actions', what: 'Buttons or a box for adding a note, email, call or comment.' },
+        { name: 'Filter bar', what: 'Controls that show only some event types or people.' },
+        { name: 'Date group header', what: 'A heading like "December 2025" splitting the list by period.' },
+        { name: 'Timeline item', what: 'One event: what happened, who did it and when.' },
+        { name: 'Item icon', what: 'A small symbol for the event type, like an envelope.' },
+        { name: 'Connector line', what: 'The thin line joining icons into one sequence.' },
+        { name: 'Expand control', what: 'A toggle that opens an event to show its full details.' },
+      ],
+    },
+    variations: [
+      { name: 'CRM activity timeline', what: 'Typed activities (tasks, calls, emails, meetings) with logging buttons, filters and an upcoming section.', bestFor: 'Sales and service records' },
+      { name: 'Conversation timeline', what: 'Comments are the main content, with small system events (labels, commits, reviews) between them.', bestFor: 'Code reviews and issue threads' },
+      { name: 'Plain event timeline', what: 'A simple vertical list of dots and labels with times.', bestFor: 'Order status, audit summaries and short histories' },
+    ],
+    useWhen: [
+      'Show what happened, in order, before someone acts',
+      'Collect events of many types from people and systems',
+      'Help the next person pick up a hand-over fast',
+    ],
+    avoidWhen: [
+      'Avoid it for compliance trails with old and new values',
+      'Use an activity feed for events across many records',
+      'Skip it when there are only one or two events',
+    ],
+    a11y: [
+      'Mark up as an ordered list; start items with type and time',
+      'Give event icons text names; never rely on colour alone',
+      'Use buttons with aria-expanded for expand controls',
+      'Expose absolute dates on hover and focus for relative times',
+    ],
+    uiSdk: ['timeline', 'collapsible', 'checkbox', 'popover', 'tabs', 'button', 'avatar', 'textarea'],
+    related: ['activity-feed', 'audit-log', 'record-page', 'comments-mentions', 'notifications-inbox'],
+    rules: ['proximity', 'similarity', 'progressive-disclosure', 'recognition-over-recall', 'feedback-and-system-status'],
+    variants: [
+      {
+        id: 'salesforce-activity-timeline',
+        source: 'salesforce',
+        variation: 'CRM activity timeline',
+        name: 'Activity timeline',
+        summary: 'Salesforce: New Task, New Event, Log a Call and Email buttons sit above "Upcoming & Overdue" and month groups, with filters and Expand All.',
+        frame: 'component',
+        layout: {
+          t: 'stack', gap: 2, pad: 2, frame: 'card', subject: true, children: [
+            { t: 'row', gap: 1, note: 'Composer actions', children: [
+              { t: 'button', label: 'New Task', variant: 'secondary' },
+              { t: 'button', label: 'New Event', variant: 'secondary' },
+              { t: 'button', label: 'Log a Call', variant: 'secondary' },
+              { t: 'button', label: 'Email', variant: 'secondary' },
+            ] },
+            { t: 'row', gap: 1, align: 'center', note: 'Filter bar', children: [
+              { t: 'text', w: 60, size: 'xs', tone: 'muted', label: 'Filters: All time • All activities • All types' },
+              { t: 'spacer', grow: true },
+              { t: 'button', label: '⚙', variant: 'icon' },
+            ] },
+            { t: 'row', gap: 1, children: [
+              { t: 'button', label: 'Refresh', variant: 'link' },
+              { t: 'button', label: 'Expand control', variant: 'link' },
+              { t: 'button', label: 'View All', variant: 'link' },
+            ] },
+            { t: 'row', gap: 1, align: 'center', note: 'Date group header', children: [
+              { t: 'text', w: 40, size: 'sm', label: 'Upcoming & Overdue' },
+              { t: 'badge', label: '2' },
+            ] },
+            { t: 'row', gap: 2, note: 'Timeline item', children: [
+              { t: 'stack', gap: 0, align: 'center', note: 'Connector line', children: [{ t: 'icon', size: 'md' }, { t: 'divider', vertical: true }] },
+              { t: 'stack', gap: 0, grow: true, children: [
+                { t: 'row', gap: 1, children: [{ t: 'checkbox' }, { t: 'text', w: 50, size: 'sm', label: 'Send revised quote' }, { t: 'spacer', grow: true }, { t: 'badge', label: 'Overdue · 2 Dec', tone: 'accent' }] },
+                { t: 'text', w: 60, size: 'xs', tone: 'muted', label: 'You have an upcoming task with Lena Ortiz' },
+              ] },
+            ] },
+            { t: 'row', gap: 2, children: [
+              { t: 'row', note: 'Item icon', children: [{ t: 'icon', size: 'md' }] },
+              { t: 'stack', gap: 0, grow: true, children: [
+                { t: 'row', gap: 1, children: [{ t: 'text', w: 50, size: 'sm', label: 'Pricing review call' }, { t: 'spacer', grow: true }, { t: 'text', w: 15, size: 'xs', tone: 'muted', label: '9 Dec' }] },
+                { t: 'text', w: 60, size: 'xs', tone: 'muted', label: 'You have an upcoming event' },
+              ] },
+            ] },
+            { t: 'text', w: 30, size: 'sm', label: 'November · 2025' },
+            { t: 'list', rows: 3, leading: 'icon', trailing: 'chevron', lines: 2 },
+          ],
+        },
+        anatomy: ['Composer actions', 'Filter bar', 'Expand control', 'Date group header', 'Timeline item', 'Item icon', 'Connector line'],
+        do: [
+          'Pin upcoming and overdue items above past activity',
+          'Let tasks be completed with a checkbox in the timeline',
+          'Show active filters as a sentence above the list',
+        ],
+        dont: [
+          'Mix future and past items in one undated list',
+          'Expand every item by default',
+          'Hide the logging buttons inside a menu',
+        ],
+        sourceUrl: 'https://admin.salesforce.com/blog/2017/tailor-activity-timeline-lightning-experience-users',
+      },
+      {
+        id: 'hubspot-record-timeline',
+        source: 'hubspot',
+        variation: 'CRM activity timeline',
+        name: 'Record activity timeline',
+        summary: 'HubSpot: Activities tab has Notes, Emails, Calls, Tasks and Meetings tabs; Activity, assignee and date dropdowns filter the timeline per user.',
+        frame: 'component',
+        layout: {
+          t: 'stack', gap: 2, pad: 2, frame: 'card', subject: true, children: [
+            { t: 'row', gap: 1, align: 'center', note: 'Composer actions', children: [
+              { t: 'input', placeholder: 'Search activities', icon: 'search', grow: true },
+              { t: 'button', label: 'Collapse all', variant: 'link' },
+            ] },
+            { t: 'tabs', items: ['Activity', 'Notes', 'Emails', 'Calls', 'Tasks', 'Meetings'], active: 0, style: 'underline' },
+            { t: 'row', gap: 1, note: 'Filter bar', children: [
+              { t: 'button', label: 'Activity ▾', variant: 'ghost' },
+              { t: 'button', label: 'Activity assigned to ▾', variant: 'ghost' },
+              { t: 'button', label: 'All time ▾', variant: 'ghost' },
+              { t: 'button', label: 'More ▾', variant: 'ghost' },
+            ] },
+            { t: 'row', note: 'Date group header', children: [{ t: 'text', w: 25, size: 'sm', label: 'December 2025' }] },
+            { t: 'stack', gap: 1, frame: 'card', pad: 1, note: 'Timeline item', children: [
+              { t: 'row', gap: 1, align: 'center', children: [
+                { t: 'row', note: 'Item icon', children: [{ t: 'icon', size: 'sm' }] },
+                { t: 'text', w: 40, size: 'sm', label: 'Logged call · Connected' },
+                { t: 'spacer', grow: true },
+                { t: 'text', w: 20, size: 'xs', tone: 'muted', label: 'Dec 11, 3:04 PM' },
+              ] },
+              { t: 'text', w: 90, lines: 2 },
+              { t: 'row', note: 'Expand control', children: [{ t: 'button', label: 'Expand', variant: 'link' }] },
+            ] },
+            { t: 'stack', gap: 1, frame: 'card', pad: 1, children: [
+              { t: 'row', gap: 1, children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 40, size: 'sm', label: 'Email · Re: rollout plan' }, { t: 'spacer', grow: true }, { t: 'text', w: 20, size: 'xs', tone: 'muted', label: 'Dec 9' }] },
+              { t: 'text', w: 80, lines: 1 },
+            ] },
+            { t: 'text', w: 25, size: 'sm', label: 'November 2025' },
+            { t: 'list', rows: 2, leading: 'icon', trailing: 'none', lines: 2 },
+          ],
+        },
+        anatomy: ['Composer actions', 'Filter bar', 'Date group header', 'Timeline item', 'Item icon', 'Expand control'],
+        do: [
+          'Offer one-click type tabs plus a full filter menu',
+          'Offer one menu to expand or collapse every activity',
+          'Remember each person\'s filter, since it is personal',
+        ],
+        dont: [
+          'Let the filter bar scroll away on long timelines',
+          'Give page views and form fills the weight of calls',
+          'Reset filters every time the record opens',
+        ],
+        sourceUrl: 'https://knowledge.hubspot.com/records/filter-activities-on-a-record-timeline',
+      },
+      {
+        id: 'github-pr-conversation',
+        source: 'github',
+        variation: 'Conversation timeline',
+        name: 'Pull request Conversation tab',
+        summary: 'GitHub: Conversation tab shows the description, comment and review boxes, one-line events (commits, labels, review requests) between them, and a closing comment box.',
+        frame: 'desktop',
+        layout: {
+          t: 'row', gap: 3, pad: 2, children: [
+            { t: 'stack', gap: 2, grow: true, subject: true, children: [
+              { t: 'tabs', items: ['Conversation', 'Commits 6', 'Checks 3', 'Files changed 14'], active: 0 },
+              { t: 'stack', gap: 1, frame: 'card', pad: 1, note: 'Timeline item', children: [
+                { t: 'row', gap: 1, children: [{ t: 'avatar', size: 'sm' }, { t: 'text', w: 40, size: 'xs', label: 'mkovac commented 3 days ago' }] },
+                { t: 'text', w: 90, lines: 3 },
+              ] },
+              { t: 'stack', gap: 1, pad: 1, note: 'Connector line', children: [
+                { t: 'row', gap: 1, note: 'Item icon', children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 60, size: 'xs', tone: 'muted', label: 'mkovac added 3 commits 2 days ago' }] },
+                { t: 'row', gap: 1, children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 50, size: 'xs', tone: 'muted', label: 'mkovac requested a review from rtan' }] },
+                { t: 'row', gap: 1, children: [{ t: 'icon', size: 'sm' }, { t: 'text', w: 30, size: 'xs', tone: 'muted', label: 'mkovac added' }, { t: 'chip', label: 'performance' }] },
+              ] },
+              { t: 'stack', gap: 1, frame: 'card', pad: 1, children: [
+                { t: 'row', gap: 1, children: [{ t: 'avatar', size: 'sm' }, { t: 'text', w: 40, size: 'xs', label: 'rtan approved these changes' }] },
+                { t: 'text', w: 70, lines: 1 },
+                { t: 'button', label: 'Show resolved', variant: 'link' },
+              ] },
+              { t: 'stack', gap: 1, frame: 'card', pad: 1, note: 'Composer actions', children: [
+                { t: 'tabs', items: ['Write', 'Preview'], active: 0 },
+                { t: 'input', placeholder: 'Add your comment here…', multiline: true },
+                { t: 'row', gap: 1, children: [{ t: 'spacer', grow: true }, { t: 'button', label: 'Close pull request', variant: 'secondary' }, { t: 'button', label: 'Comment', variant: 'primary' }] },
+              ] },
+            ] },
+            { t: 'stack', gap: 1, w: '24%', note: 'sidebar', children: [
+              { t: 'text', w: 40, size: 'xs', tone: 'muted', label: 'Reviewers' },
+              { t: 'row', gap: 1, children: [{ t: 'avatar', size: 'sm' }, { t: 'text', w: 30, size: 'xs', label: 'rtan' }] },
+              { t: 'divider' },
+              { t: 'text', w: 40, size: 'xs', tone: 'muted', label: 'Labels' },
+              { t: 'chip', label: 'performance' },
+            ] },
+          ],
+        },
+        anatomy: ['Timeline item', 'Connector line', 'Item icon', 'Composer actions'],
+        do: [
+          'Give comments full boxes and system events one muted line',
+          'Collapse resolved review threads but allow reopening',
+          'Put the comment box at the end of the thread',
+        ],
+        dont: [
+          'Give automated events the weight of reviews',
+          'Render hundreds of events at once; fold the middle',
+          'Separate review comments from the main thread entirely',
+        ],
+        sourceUrl: 'https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests',
+      },
+      {
+        id: 'primer-timeline',
+        source: 'primer',
+        variation: 'Conversation timeline',
+        name: 'Timeline',
+        summary: 'Primer: Timeline.Item pairs a Badge with a Body; items can be condensed, the line clipped at either end, and Timeline.Break is decorative.',
+        frame: 'component',
+        layout: {
+          t: 'stack', gap: 1, pad: 2, note: 'Connector line', subject: true, children: [
+            { t: 'row', gap: 2, note: 'Timeline item', children: [
+              { t: 'row', note: 'Item icon', children: [{ t: 'icon', size: 'md' }] },
+              { t: 'text', w: 70, size: 'sm', label: 'octo-ops opened this issue on 4 Dec' },
+            ] },
+            { t: 'row', gap: 2, children: [
+              { t: 'icon', size: 'sm' },
+              { t: 'text', w: 50, size: 'xs', tone: 'muted', label: 'condensed · added the bug label' },
+            ] },
+            { t: 'row', gap: 2, children: [
+              { t: 'icon', size: 'sm' },
+              { t: 'text', w: 50, size: 'xs', tone: 'muted', label: 'condensed · assigned hana-l' },
+            ] },
+            { t: 'row', gap: 2, children: [
+              { t: 'avatar', size: 'sm' },
+              { t: 'stack', gap: 0, grow: true, frame: 'card', pad: 1, children: [
+                { t: 'text', w: 40, size: 'xs', label: 'hana-l commented' },
+                { t: 'text', w: 90, lines: 2 },
+              ] },
+            ] },
+            { t: 'divider' },
+            { t: 'row', gap: 2, children: [
+              { t: 'badge', label: 'Closed', tone: 'accent' },
+              { t: 'text', w: 60, size: 'sm', label: 'hana-l closed this as completed' },
+            ] },
+          ],
+        },
+        anatomy: ['Timeline item', 'Item icon', 'Connector line'],
+        do: [
+          'Use condensed items for small system events',
+          'Clip the line above the first and below the last item',
+          'Make each item\'s text explain its own state',
+        ],
+        dont: [
+          'Use the break to carry meaning; screen readers skip it',
+          'Rely on badge colour as the only type signal',
+          'Mix condensed and full items without a rule',
+        ],
+        sourceUrl: 'https://primer.style/product/components/timeline/',
+      },
+      {
+        id: 'ant-timeline',
+        source: 'ant',
+        variation: 'Plain event timeline',
+        name: 'Timeline',
+        summary: 'Ant Design: vertical dots with title and content; supports alternate sides, reverse order, a loading last item and horizontal layout.',
+        frame: 'component',
+        layout: {
+          t: 'stack', gap: 2, pad: 2, frame: 'card', subject: true, children: [
+            { t: 'row', gap: 1, align: 'center', note: 'Filter bar', children: [
+              { t: 'text', w: 40, size: 'sm', label: 'Order SO-20931' },
+              { t: 'spacer', grow: true },
+              { t: 'switch', label: 'Newest first', on: true },
+            ] },
+            { t: 'stack', gap: 2, note: 'Connector line', children: [
+              { t: 'row', gap: 2, align: 'center', note: 'Timeline item', children: [
+                { t: 'text', w: 20, size: 'xs', tone: 'muted', label: '12 Dec 09:12' },
+                { t: 'row', note: 'Item icon', children: [{ t: 'icon', size: 'sm' }] },
+                { t: 'text', w: 50, size: 'sm', label: 'Delivered to Lyon depot' },
+              ] },
+              { t: 'row', gap: 2, align: 'center', children: [
+                { t: 'text', w: 20, size: 'xs', tone: 'muted', label: '11 Dec 18:40' },
+                { t: 'icon', size: 'sm' },
+                { t: 'text', w: 50, size: 'sm', label: 'Customs cleared' },
+              ] },
+              { t: 'row', gap: 2, align: 'center', children: [
+                { t: 'text', w: 20, size: 'xs', tone: 'muted', label: '10 Dec 07:05' },
+                { t: 'icon', size: 'sm' },
+                { t: 'text', w: 50, size: 'sm', label: 'Address check failed – retried' },
+              ] },
+              { t: 'row', gap: 2, align: 'center', children: [
+                { t: 'text', w: 20, size: 'xs', tone: 'muted', label: '9 Dec 15:30' },
+                { t: 'icon', size: 'sm' },
+                { t: 'text', w: 50, size: 'sm', label: 'Order created' },
+              ] },
+              { t: 'row', gap: 2, align: 'center', children: [
+                { t: 'text', w: 20, size: 'xs', tone: 'muted', label: 'Now' },
+                { t: 'icon', size: 'sm' },
+                { t: 'text', w: 40, size: 'sm', tone: 'muted', label: 'Waiting for courier scan…' },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Filter bar', 'Timeline item', 'Item icon', 'Connector line'],
+        do: [
+          'Use dot colour for state and back it with text',
+          'Add a loading item when more events are expected',
+          'Offer a reverse switch when newest-first matters',
+        ],
+        dont: [
+          'Use alternate left-right mode for dense data',
+          'Stuff long content into nodes; link to details',
+          'Use it for interactive steps; use a stepper',
+        ],
+        sourceUrl: 'https://ant.design/components/timeline',
+      },
+    ],
+  },
+
+  // ───────────────────────────── tree-table ─────────────────────────────
+  {
+    slug: 'tree-table',
+    name: 'Tree table',
+    category: 'data-display',
+    level: 'component',
+    domains: ['enterprise', 'erp', 'project-management', 'dev-tools', 'saas'],
+    composedOf: ['data-table', 'bulk-actions'],
+    aliases: ['tree grid', 'nested table', 'hierarchical table', 'expandable rows', 'sub-tasks table', 'treegrid'],
+    names: [
+      { source: 'fiori', name: 'Tree table', url: 'https://sap.com/design-system/fiori-design-web/v1-38/ui-elements/tree-table/usage' },
+      { source: 'ant', name: 'Table (tree data)', url: 'https://ant.design/components/table' },
+      { source: 'linear', name: 'Nested sub-issues', url: 'https://linear.app/docs/display-options' },
+    ],
+    description: 'A table whose rows contain child rows, opened with a toggle, keeping shared columns.',
+    beginner: {
+      what: 'A table where some rows hold smaller rows inside. Click the arrow to open a row and see its children indented below.',
+      analogy: 'Like folders in a file explorer, shown as a spreadsheet.',
+      parts: [
+        { name: 'Table toolbar', what: 'Buttons above the table, like Expand all or bulk actions.' },
+        { name: 'Expand toggle', what: 'The small arrow that opens or closes a row\'s children.' },
+        { name: 'Parent row', what: 'A row with children; often shows their totals or progress.' },
+        { name: 'Child rows', what: 'Rows that belong to a parent, indented underneath it.' },
+        { name: 'Indented name column', what: 'The first column, stepping right once per level.' },
+        { name: 'Row selection', what: 'Checkboxes to pick rows for a bulk action.' },
+      ],
+    },
+    variations: [
+      { name: 'Hierarchy in rows', what: 'Children are real rows with the same columns, indented under parents.', bestFor: 'BOMs, cost centres, folders' },
+      { name: 'Expandable detail panel', what: 'A row opens a panel of extra content beneath it.', bestFor: 'Row previews, logs, small sub-tables' },
+      { name: 'Nested work items', what: 'Sub-tasks or sub-issues appear under their parent in a list.', bestFor: 'Project and issue tracking' },
+    ],
+    useWhen: [
+      'Show parent-child rows that share the same columns',
+      'Roll up totals or progress at each level',
+      'Keep the hierarchy shallow, about four levels at most',
+    ],
+    avoidWhen: [
+      'Avoid it when children need different columns',
+      'Use a plain tree when columns are few',
+      'Use grouping when the data has no real hierarchy',
+    ],
+    a11y: [
+      'Use role treegrid with aria-level and aria-expanded on rows',
+      'Open rows with Right arrow; close or go up with Left',
+      'Say whether selecting a parent includes its children',
+      'Label toggles like "Expand Packaging, 4 items" at 24px or more',
+    ],
+    uiSdk: ['tree', 'checkbox', 'button', 'menu', 'collapsible', 'tooltip', 'pagination'],
+    related: ['data-table', 'bulk-actions', 'list-view', 'master-detail', 'pivot-table'],
+    rules: ['information-density', 'progressive-disclosure', 'alignment-grid', 'responsive-tables', 'keyboard-first'],
+    variants: [
+      {
+        id: 'ant-tree-data-table',
+        source: 'ant',
+        variation: 'Hierarchy in rows',
+        name: 'Table with tree data',
+        summary: 'Ant Design: rows with a children field render as a tree, indented 15px per level; checkStrictly keeps parent and child selection independent.',
+        frame: 'component',
+        layout: {
+          t: 'stack', gap: 1, pad: 2, frame: 'card', subject: true, children: [
+            { t: 'row', gap: 1, align: 'center', note: 'Table toolbar', children: [
+              { t: 'text', w: 30, size: 'sm', label: 'Org units' },
+              { t: 'spacer', grow: true },
+              { t: 'switch', label: 'checkStrictly', on: true },
+            ] },
+            { t: 'grid', cols: '32px 2fr 1fr 1fr', gap: 1, children: [
+              { t: 'checkbox' }, { t: 'text', w: 40, size: 'xs', tone: 'muted', label: 'Name' }, { t: 'text', w: 40, size: 'xs', tone: 'muted', label: 'Head' }, { t: 'text', w: 40, size: 'xs', tone: 'muted', label: 'Staff' },
+              { t: 'row', note: 'Row selection', children: [{ t: 'checkbox', on: true }] },
+              { t: 'row', gap: 1, note: 'Parent row', children: [{ t: 'button', label: '▾', variant: 'icon' }, { t: 'text', w: 60, size: 'sm', label: 'Engineering' }] },
+              { t: 'text', w: 60, size: 'sm', label: 'R. Okafor' }, { t: 'text', w: 30, size: 'sm', label: '142' },
+              { t: 'checkbox' },
+              { t: 'row', gap: 1, note: 'Indented name column', children: [{ t: 'spacer', h: '1px' }, { t: 'row', note: 'Expand toggle', children: [{ t: 'button', label: '▸', variant: 'icon' }] }, { t: 'text', w: 50, size: 'sm', label: 'Platform' }] },
+              { t: 'text', w: 60, size: 'sm', label: 'J. Mori' }, { t: 'text', w: 30, size: 'sm', label: '38' },
+              { t: 'checkbox' },
+              { t: 'row', gap: 1, note: 'Child rows', children: [{ t: 'spacer', h: '1px' }, { t: 'button', label: '▾', variant: 'icon' }, { t: 'text', w: 50, size: 'sm', label: 'Mobile' }] },
+              { t: 'text', w: 60, size: 'sm', label: 'A. Haddad' }, { t: 'text', w: 30, size: 'sm', label: '21' },
+              { t: 'checkbox' },
+              { t: 'row', gap: 2, children: [{ t: 'spacer', h: '1px' }, { t: 'spacer', h: '1px' }, { t: 'text', w: 50, size: 'sm', label: 'iOS team' }] },
+              { t: 'text', w: 60, size: 'sm', label: 'S. Ng' }, { t: 'text', w: 30, size: 'sm', label: '9' },
+              { t: 'checkbox' },
+              { t: 'row', gap: 1, children: [{ t: 'button', label: '▸', variant: 'icon' }, { t: 'text', w: 60, size: 'sm', label: 'Finance' }] },
+              { t: 'text', w: 60, size: 'sm', label: 'L. Duarte' }, { t: 'text', w: 30, size: 'sm', label: '27' },
+            ] },
+          ],
+        },
+        anatomy: ['Table toolbar', 'Row selection', 'Parent row', 'Expand toggle', 'Indented name column', 'Child rows'],
+        do: [
+          'Decide deliberately whether a parent tick selects its children',
+          'Keep indent small and steady per level',
+          'Limit expand-all to the current page on large data',
+        ],
+        dont: [
+          'Let sorting break children away from their parent',
+          'Nest beyond four levels; switch to drill-down',
+          'Hide the half-checked state on partially selected parents',
+        ],
+        sourceUrl: 'https://ant.design/components/table',
+      },
+      {
+        id: 'fiori-tree-table',
+        source: 'fiori',
+        variation: 'Hierarchy in rows',
+        name: 'Tree table',
+        summary: 'SAP Fiori: hierarchical rows grouped into nodes for desktop; keep about four levels, key items in the top two, with a tree toolbar.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 1, pad: 2, subject: true, children: [
+            { t: 'row', gap: 1, align: 'center', frame: 'bar', note: 'Table toolbar', children: [
+              { t: 'text', w: 30, size: 'sm', label: 'Cost Centers (214)' },
+              { t: 'spacer', grow: true },
+              { t: 'button', label: 'Expand All', variant: 'ghost' },
+              { t: 'button', label: 'Collapse All', variant: 'ghost' },
+              { t: 'button', label: 'Export', variant: 'ghost' },
+              { t: 'button', label: '⚙', variant: 'icon' },
+            ] },
+            { t: 'grid', cols: '32px 2fr 1fr 1fr 1fr', gap: 1, children: [
+              { t: 'checkbox' }, { t: 'text', w: 50, size: 'xs', tone: 'muted', label: 'Cost Center' }, { t: 'text', w: 50, size: 'xs', tone: 'muted', label: 'Plan (EUR)' }, { t: 'text', w: 50, size: 'xs', tone: 'muted', label: 'Actual (EUR)' }, { t: 'text', w: 50, size: 'xs', tone: 'muted', label: 'Variance' },
+              { t: 'row', note: 'Row selection', children: [{ t: 'checkbox' }] },
+              { t: 'row', gap: 1, note: 'Parent row', children: [{ t: 'row', note: 'Expand toggle', children: [{ t: 'button', label: '▾', variant: 'icon' }] }, { t: 'text', w: 60, size: 'sm', label: '1000 Corporate' }] },
+              { t: 'text', w: 60, size: 'sm', label: '4,200,000' }, { t: 'text', w: 60, size: 'sm', label: '4,355,120' }, { t: 'badge', label: '+3.7%', tone: 'accent' },
+              { t: 'checkbox' },
+              { t: 'row', gap: 1, note: 'Indented name column', children: [{ t: 'spacer', h: '1px' }, { t: 'button', label: '▾', variant: 'icon' }, { t: 'text', w: 50, size: 'sm', label: '1100 Sales' }] },
+              { t: 'text', w: 60, size: 'sm', label: '1,800,000' }, { t: 'text', w: 60, size: 'sm', label: '1,712,400' }, { t: 'badge', label: '−4.9%' },
+              { t: 'checkbox' },
+              { t: 'row', gap: 2, note: 'Child rows', children: [{ t: 'spacer', h: '1px' }, { t: 'spacer', h: '1px' }, { t: 'text', w: 50, size: 'sm', label: '1110 Sales DACH' }] },
+              { t: 'text', w: 60, size: 'sm', label: '950,000' }, { t: 'text', w: 60, size: 'sm', label: '902,300' }, { t: 'badge', label: '−5.0%' },
+              { t: 'checkbox' },
+              { t: 'row', gap: 2, children: [{ t: 'spacer', h: '1px' }, { t: 'spacer', h: '1px' }, { t: 'text', w: 50, size: 'sm', label: '1120 Sales Nordics' }] },
+              { t: 'text', w: 60, size: 'sm', label: '850,000' }, { t: 'text', w: 60, size: 'sm', label: '810,100' }, { t: 'badge', label: '−4.7%' },
+              { t: 'checkbox' },
+              { t: 'row', gap: 1, children: [{ t: 'spacer', h: '1px' }, { t: 'button', label: '▸', variant: 'icon' }, { t: 'text', w: 50, size: 'sm', label: '1200 Marketing' }] },
+              { t: 'text', w: 60, size: 'sm', label: '900,000' }, { t: 'text', w: 60, size: 'sm', label: '1,014,800' }, { t: 'badge', label: '+12.8%', tone: 'accent' },
+            ] },
+          ],
+        },
+        anatomy: ['Table toolbar', 'Row selection', 'Parent row', 'Expand toggle', 'Indented name column', 'Child rows'],
+        do: [
+          'Keep about four levels with key items in the top two',
+          'Put expand and collapse actions in the table toolbar',
+          'Provide a separate phone UI for this desktop control',
+        ],
+        dont: [
+          'Force a hierarchy onto data that is not nested',
+          'Use it for picking one item; use a tree or list',
+          'Bury level totals in a separate report',
+        ],
+        sourceUrl: 'https://sap.com/design-system/fiori-design-web/v1-38/ui-elements/tree-table/usage',
+      },
+      {
+        id: 'carbon-expandable-rows',
+        source: 'carbon',
+        variation: 'Expandable detail panel',
+        name: 'Data table with expansion',
+        summary: 'Carbon: a chevron left of the checkbox opens a detail panel under the row; expand-all is optional; batch bar replaces the toolbar on selection.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 0, subject: true, children: [
+            { t: 'row', gap: 1, pad: 1, align: 'center', frame: 'bar', tone: 'accent', note: 'Table toolbar', children: [
+              { t: 'text', w: 20, size: 'sm', label: '2 items selected' },
+              { t: 'spacer', grow: true },
+              { t: 'button', label: 'Restart', variant: 'ghost' },
+              { t: 'button', label: 'Delete', variant: 'ghost' },
+              { t: 'button', label: 'Cancel', variant: 'ghost' },
+            ] },
+            { t: 'grid', cols: '32px 32px 2fr 1fr 1fr 1fr', gap: 1, children: [
+              { t: 'icon', size: 'sm' }, { t: 'checkbox' }, { t: 'text', w: 40, size: 'xs', tone: 'muted', label: 'Name' }, { t: 'text', w: 40, size: 'xs', tone: 'muted', label: 'Status' }, { t: 'text', w: 40, size: 'xs', tone: 'muted', label: 'Region' }, { t: 'text', w: 40, size: 'xs', tone: 'muted', label: 'Uptime' },
+              { t: 'row', note: 'Expand toggle', children: [{ t: 'button', label: '▾', variant: 'icon' }] },
+              { t: 'row', note: 'Row selection', children: [{ t: 'checkbox', on: true }] },
+              { t: 'row', note: 'Parent row', children: [{ t: 'text', w: 60, size: 'sm', label: 'load-balancer-eu-1' }] },
+              { t: 'badge', label: 'Degraded', tone: 'accent' }, { t: 'text', w: 50, size: 'sm', label: 'eu-de' }, { t: 'text', w: 40, size: 'sm', label: '99.1%' },
+            ] },
+            { t: 'stack', gap: 1, pad: 2, frame: 'panel', note: 'Child rows', children: [
+              { t: 'text', w: 30, size: 'xs', tone: 'muted', label: 'Health checks (last 24 h)' },
+              { t: 'table', cols: 3, rows: 3, header: ['Check', 'Result', 'Time'] },
+            ] },
+            { t: 'grid', cols: '32px 32px 2fr 1fr 1fr 1fr', gap: 1, children: [
+              { t: 'button', label: '▸', variant: 'icon' }, { t: 'checkbox', on: true }, { t: 'text', w: 60, size: 'sm', label: 'load-balancer-us-2' }, { t: 'badge', label: 'Active' }, { t: 'text', w: 50, size: 'sm', label: 'us-east' }, { t: 'text', w: 40, size: 'sm', label: '99.99%' },
+              { t: 'button', label: '▸', variant: 'icon' }, { t: 'checkbox' }, { t: 'text', w: 60, size: 'sm', label: 'api-gateway-ap-1' }, { t: 'badge', label: 'Active' }, { t: 'text', w: 50, size: 'sm', label: 'jp-tok' }, { t: 'text', w: 40, size: 'sm', label: '99.97%' },
+              { t: 'button', label: '▸', variant: 'icon' }, { t: 'checkbox' }, { t: 'text', w: 60, size: 'sm', label: 'worker-pool-eu-3' }, { t: 'badge', label: 'Stopped' }, { t: 'text', w: 50, size: 'sm', label: 'eu-gb' }, { t: 'text', w: 40, size: 'sm', label: '—' },
+            ] },
+          ],
+        },
+        anatomy: ['Table toolbar', 'Expand toggle', 'Row selection', 'Parent row', 'Child rows'],
+        do: [
+          'Use the expanded area for supporting or slow-loading detail',
+          'Disable row actions while the batch action bar shows',
+          'Move cramped expanded content to a side panel or page',
+        ],
+        dont: [
+          'Put a full data table inside an expanded row',
+          'Turn on expand-all by default',
+          'Place the expand icon after the selection checkbox',
+        ],
+        sourceUrl: 'https://carbondesignsystem.com/components/data-table/usage/',
+      },
+      {
+        id: 'linear-nested-sub-issues',
+        source: 'linear',
+        variation: 'Nested work items',
+        name: 'Nested sub-issues',
+        summary: 'Linear: in list layout, the Nested sub-issues display option places sub-issues beneath their parent instead of as separate rows.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 0, subject: true, children: [
+            { t: 'row', gap: 2, pad: 1, align: 'center', frame: 'bar', note: 'Table toolbar', children: [
+              { t: 'text', w: 20, size: 'sm', label: 'Active issues' },
+              { t: 'spacer', grow: true },
+              { t: 'button', label: 'Filter', variant: 'ghost' },
+              { t: 'button', label: 'Display', variant: 'ghost' },
+            ] },
+            { t: 'row', gap: 1, pad: 1, align: 'center', frame: 'panel', children: [
+              { t: 'text', w: 20, size: 'xs', label: 'In Progress  4' },
+            ] },
+            { t: 'row', gap: 2, pad: 1, align: 'center', note: 'Parent row', children: [
+              { t: 'row', note: 'Expand toggle', children: [{ t: 'button', label: '▾', variant: 'icon' }] },
+              { t: 'text', w: 10, size: 'xs', tone: 'muted', label: 'ENG-2090' },
+              { t: 'icon', size: 'sm' },
+              { t: 'text', w: 40, size: 'sm', label: 'Offline mode for mobile' },
+              { t: 'badge', label: '2/5' },
+              { t: 'spacer', grow: true },
+              { t: 'chip', label: 'Mobile' },
+              { t: 'avatar', size: 'sm' },
+            ] },
+            { t: 'stack', gap: 0, note: 'Child rows', children: [
+              { t: 'row', gap: 2, pad: 1, align: 'center', note: 'Indented name column', children: [
+                { t: 'spacer', h: '1px' },
+                { t: 'text', w: 10, size: 'xs', tone: 'muted', label: 'ENG-2093' },
+                { t: 'icon', size: 'sm' },
+                { t: 'text', w: 40, size: 'sm', label: 'Queue writes while offline' },
+                { t: 'spacer', grow: true },
+                { t: 'avatar', size: 'sm' },
+              ] },
+              { t: 'row', gap: 2, pad: 1, align: 'center', children: [
+                { t: 'spacer', h: '1px' },
+                { t: 'text', w: 10, size: 'xs', tone: 'muted', label: 'ENG-2094' },
+                { t: 'icon', size: 'sm' },
+                { t: 'text', w: 40, size: 'sm', label: 'Conflict banner on reconnect' },
+                { t: 'spacer', grow: true },
+                { t: 'avatar', size: 'sm' },
+              ] },
+            ] },
+            { t: 'row', gap: 2, pad: 1, align: 'center', children: [
+              { t: 'button', label: '▸', variant: 'icon' },
+              { t: 'text', w: 10, size: 'xs', tone: 'muted', label: 'ENG-2141' },
+              { t: 'icon', size: 'sm' },
+              { t: 'text', w: 40, size: 'sm', label: 'Search results flicker when typing fast' },
+              { t: 'spacer', grow: true },
+              { t: 'avatar', size: 'sm' },
+            ] },
+            { t: 'list', rows: 3, leading: 'icon', trailing: 'badge', lines: 1 },
+          ],
+        },
+        anatomy: ['Table toolbar', 'Parent row', 'Expand toggle', 'Child rows', 'Indented name column'],
+        do: [
+          'Make nesting a display option people can switch off',
+          'Show done/total on the parent while collapsed',
+          'Keep children under their parent when sorting',
+        ],
+        dont: [
+          'Show a sub-issue both nested and flat in one view',
+          'Hide that a filtered-out parent has matching children',
+          'Indent so deeply that titles truncate',
+        ],
+        sourceUrl: 'https://linear.app/docs/display-options',
+      },
+    ],
+  },
+
+  // ───────────────────────────── pivot-table ─────────────────────────────
+  {
+    slug: 'pivot-table',
+    name: 'Pivot table',
+    category: 'data-display',
+    level: 'component',
+    domains: ['analytics', 'enterprise', 'erp', 'crm', 'saas'],
+    composedOf: ['data-table', 'filters'],
+    aliases: ['matrix report', 'crosstab', 'cross tab', 'breakdown table', 'summary table', 'pivot'],
+    names: [
+      { source: 'fiori', name: 'Analytical table', url: 'https://sap.com/design-system/fiori-design-web/v1-71/ui-elements/analytical-table-alv/usage' },
+      { source: 'salesforce', name: 'Matrix report', url: 'https://trailhead.salesforce.com/content/learn/modules/lex_implementation_reports_dashboards/lex_implementation_reports_dashboards_report_formats' },
+      { source: 'google-workspace', name: 'Pivot table', url: 'https://support.google.com/docs/answer/1272900' },
+    ],
+    description: 'A summary grid grouping data down the side and across the top, totalled in cells.',
+    beginner: {
+      what: 'A table that adds things up. Choose what goes down the side, what goes across, and what to total; each cell shows the sum.',
+      analogy: 'Like a school timetable: days across, periods down.',
+      parts: [
+        { name: 'Field wells', what: 'Boxes where you choose what goes in rows, columns, values and filters.' },
+        { name: 'Row headers', what: 'The labels down the left side, one per group.' },
+        { name: 'Column headers', what: 'The labels across the top, one per group.' },
+        { name: 'Value cells', what: 'The numbers where a row and a column meet.' },
+        { name: 'Subtotals', what: 'Sums for each group of rows or columns.' },
+        { name: 'Grand total', what: 'The sum of everything, in the last row or column.' },
+        { name: 'Filters', what: 'Controls that leave some data out of the totals.' },
+      ],
+    },
+    variations: [
+      { name: 'Drag-to-configure pivot', what: 'A side editor or builder where fields are placed into rows, columns and values.', bestFor: 'Spreadsheets and report builders used by analysts' },
+      { name: 'Breakdown table', what: 'A metric split by properties into nested, sortable segments.', bestFor: 'Product analytics' },
+      { name: 'Grouped analytical table', what: 'A large table grouped on several levels with subtotals and grand totals per column.', bestFor: 'ERP data with thousands of rows' },
+    ],
+    useWhen: [
+      'Compare totals across two dimensions, like region by quarter',
+      'Slice the same data many ways without new reports',
+      'Focus on cell values more than single line items',
+    ],
+    avoidWhen: [
+      'Avoid it when people act on individual records',
+      'Use a sorted list or bar chart for one dimension',
+      'Show a KPI or chart when one answer is enough',
+    ],
+    a11y: [
+      'Use th with row and col scope so values read with headers',
+      'Name subtotal and total rows in text, not only bold',
+      'Offer menus to place fields, not drag only',
+      'Keep headers sticky and cells keyboard navigable',
+    ],
+    uiSdk: ['select', 'combobox', 'checkbox', 'menu', 'popover', 'collapsible', 'button', 'scroll-area'],
+    related: ['report-builder', 'data-table', 'dashboard', 'charts-widget', 'tree-table'],
+    rules: ['information-density', 'alignment-grid', 'responsive-tables', 'no-horizontal-scroll', 'recognition-over-recall'],
+    variants: [
+      {
+        id: 'google-sheets-pivot',
+        source: 'google-workspace',
+        variation: 'Drag-to-configure pivot',
+        name: 'Sheets pivot table',
+        summary: 'Google Sheets: a pivot table editor on the right has Rows, Columns, Values and Filters with Add buttons; the grid builds on a new sheet.',
+        frame: 'desktop',
+        layout: {
+          t: 'row', gap: 0, subject: true, children: [
+            { t: 'stack', gap: 0, grow: true, pad: 1, children: [
+              { t: 'grid', cols: '1.4fr 1fr 1fr 1fr 1fr', gap: 0, children: [
+                { t: 'text', w: 80, size: 'xs', tone: 'muted', label: 'SUM of Revenue' }, { t: 'row', note: 'Column headers', children: [{ t: 'text', w: 60, size: 'xs', label: 'Q1' }] }, { t: 'text', w: 60, size: 'xs', label: 'Q2' }, { t: 'text', w: 60, size: 'xs', label: 'Q3' }, { t: 'text', w: 80, size: 'xs', label: 'Grand Total' },
+                { t: 'row', note: 'Row headers', children: [{ t: 'text', w: 60, size: 'sm', label: 'EMEA' }] }, { t: 'row', note: 'Value cells', children: [{ t: 'text', w: 60, size: 'sm', label: '182,400' }] }, { t: 'text', w: 60, size: 'sm', label: '201,950' }, { t: 'text', w: 60, size: 'sm', label: '214,300' }, { t: 'text', w: 60, size: 'sm', label: '598,650' },
+                { t: 'text', w: 60, size: 'sm', label: 'Americas' }, { t: 'text', w: 60, size: 'sm', label: '240,100' }, { t: 'text', w: 60, size: 'sm', label: '255,700' }, { t: 'text', w: 60, size: 'sm', label: '262,040' }, { t: 'text', w: 60, size: 'sm', label: '757,840' },
+                { t: 'text', w: 60, size: 'sm', label: 'APAC' }, { t: 'text', w: 60, size: 'sm', label: '98,300' }, { t: 'text', w: 60, size: 'sm', label: '110,200' }, { t: 'text', w: 60, size: 'sm', label: '121,900' }, { t: 'text', w: 60, size: 'sm', label: '330,400' },
+                { t: 'text', w: 80, size: 'sm', label: 'Grand Total' }, { t: 'text', w: 60, size: 'sm', label: '520,800' }, { t: 'text', w: 60, size: 'sm', label: '567,850' }, { t: 'text', w: 60, size: 'sm', label: '598,240' }, { t: 'text', w: 70, size: 'sm', label: '1,686,890' },
+              ] },
+              { t: 'spacer', grow: true },
+              { t: 'tabs', items: ['Sales data', 'Pivot table 1'], active: 1 },
+            ] },
+            { t: 'stack', gap: 1, pad: 2, w: '30%', frame: 'panel', note: 'Field wells', children: [
+              { t: 'text', w: 60, size: 'sm', label: 'Pivot table editor' },
+              { t: 'input', label: 'Range', placeholder: "'Sales data'!A1:F4210" },
+              { t: 'row', gap: 1, children: [{ t: 'text', w: 30, size: 'xs', label: 'Rows' }, { t: 'spacer', grow: true }, { t: 'button', label: 'Add', variant: 'secondary' }] },
+              { t: 'stack', gap: 1, frame: 'card', pad: 1, children: [
+                { t: 'text', w: 40, size: 'xs', label: 'Region' },
+                { t: 'checkbox', on: true, label: 'Show totals' },
+              ] },
+              { t: 'row', gap: 1, children: [{ t: 'text', w: 30, size: 'xs', label: 'Columns' }, { t: 'spacer', grow: true }, { t: 'button', label: 'Add', variant: 'secondary' }] },
+              { t: 'chip', label: 'Quarter' },
+              { t: 'row', gap: 1, children: [{ t: 'text', w: 30, size: 'xs', label: 'Values' }, { t: 'spacer', grow: true }, { t: 'button', label: 'Add', variant: 'secondary' }] },
+              { t: 'chip', label: 'Revenue · SUM' },
+              { t: 'row', gap: 1, note: 'Filters', children: [{ t: 'text', w: 30, size: 'xs', label: 'Filters' }, { t: 'spacer', grow: true }, { t: 'button', label: 'Add', variant: 'secondary' }] },
+            ] },
+          ],
+        },
+        anatomy: ['Field wells', 'Column headers', 'Row headers', 'Value cells', 'Filters'],
+        do: [
+          'Require a header for every source column',
+          'Put the pivot on its own sheet, away from source data',
+          'Let each row and column field toggle its totals',
+        ],
+        dont: [
+          'Sum a text column silently; warn instead',
+          'Hide which summary function is in use',
+          'Overwrite source cells when the pivot grows',
+        ],
+        sourceUrl: 'https://support.google.com/docs/answer/1272900',
+      },
+      {
+        id: 'salesforce-matrix-report',
+        source: 'salesforce',
+        variation: 'Drag-to-configure pivot',
+        name: 'Matrix report',
+        summary: 'Salesforce: report builder menus offer Group Rows or Group Columns by a field; preview toggles switch Detail Rows, Subtotals and Grand Total.',
+        frame: 'desktop',
+        layout: {
+          t: 'row', gap: 0, subject: true, children: [
+            { t: 'stack', gap: 1, pad: 2, w: '26%', frame: 'panel', note: 'Field wells', children: [
+              { t: 'tabs', items: ['Outline', 'Filters'], active: 0 },
+              { t: 'text', w: 50, size: 'xs', tone: 'muted', label: 'GROUP ROWS' },
+              { t: 'chip', label: 'Opportunity Owner', removable: true },
+              { t: 'text', w: 50, size: 'xs', tone: 'muted', label: 'GROUP COLUMNS' },
+              { t: 'chip', label: 'Close Date (Quarter)', removable: true },
+              { t: 'text', w: 50, size: 'xs', tone: 'muted', label: 'COLUMNS' },
+              { t: 'list', rows: 3, leading: 'icon', trailing: 'none', lines: 1 },
+              { t: 'input', placeholder: 'Add column…', icon: 'search' },
+            ] },
+            { t: 'stack', gap: 1, pad: 2, grow: true, children: [
+              { t: 'row', gap: 1, align: 'center', children: [
+                { t: 'text', w: 40, size: 'md', label: 'Pipeline by Owner and Quarter' },
+                { t: 'spacer', grow: true },
+                { t: 'button', label: 'Save & Run', variant: 'primary' },
+              ] },
+              { t: 'grid', cols: '1.4fr 1fr 1fr 1fr', gap: 1, children: [
+                { t: 'text', w: 60, size: 'xs', tone: 'muted', label: 'Owner ↓ / Quarter →' }, { t: 'row', note: 'Column headers', children: [{ t: 'text', w: 60, size: 'xs', label: 'Q1 FY26' }] }, { t: 'text', w: 60, size: 'xs', label: 'Q2 FY26' }, { t: 'text', w: 40, size: 'xs', label: 'Total' },
+                { t: 'row', note: 'Row headers', children: [{ t: 'text', w: 60, size: 'sm', label: 'Priya Shah (12)' }] }, { t: 'row', note: 'Value cells', children: [{ t: 'text', w: 60, size: 'sm', label: '$410,000' }] }, { t: 'text', w: 60, size: 'sm', label: '$285,500' }, { t: 'row', note: 'Subtotals', children: [{ t: 'text', w: 60, size: 'sm', label: '$695,500' }] },
+                { t: 'text', w: 60, size: 'sm', label: 'Dan Ruiz (9)' }, { t: 'text', w: 60, size: 'sm', label: '$220,000' }, { t: 'text', w: 60, size: 'sm', label: '$310,250' }, { t: 'text', w: 60, size: 'sm', label: '$530,250' },
+                { t: 'text', w: 60, size: 'sm', label: 'Mei Tanaka (7)' }, { t: 'text', w: 60, size: 'sm', label: '$180,900' }, { t: 'text', w: 60, size: 'sm', label: '$140,000' }, { t: 'text', w: 60, size: 'sm', label: '$320,900' },
+                { t: 'text', w: 60, size: 'sm', label: 'Total (28)' }, { t: 'text', w: 60, size: 'sm', label: '$810,900' }, { t: 'text', w: 60, size: 'sm', label: '$735,750' }, { t: 'row', note: 'Grand total', children: [{ t: 'text', w: 70, size: 'sm', label: '$1,546,650' }] },
+              ] },
+              { t: 'spacer', grow: true },
+              { t: 'row', gap: 3, frame: 'bar', pad: 1, note: 'preview toggles', children: [
+                { t: 'switch', label: 'Row Counts', on: true },
+                { t: 'switch', label: 'Detail Rows' },
+                { t: 'switch', label: 'Subtotals', on: true },
+                { t: 'switch', label: 'Grand Total', on: true },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Field wells', 'Column headers', 'Row headers', 'Value cells', 'Subtotals', 'Grand total'],
+        do: [
+          'Turn detail rows off by default in matrix reports',
+          'Let fields move between row and column groups by menu',
+          'Show record counts next to row groups',
+        ],
+        dont: [
+          'Show every record inside each matrix cell',
+          'Make people rebuild a report to swap rows and columns',
+          'Hide the totals toggles away from the preview',
+        ],
+        sourceUrl: 'https://trailhead.salesforce.com/content/learn/modules/lex_implementation_reports_dashboards/lex_implementation_reports_dashboards_report_formats',
+      },
+      {
+        id: 'mixpanel-insights-table',
+        source: 'mixpanel',
+        variation: 'Breakdown table',
+        name: 'Insights table',
+        summary: 'Mixpanel: Insights table view lists breakdown segments as rows with metrics side by side, sortable, in Grouped or Ungrouped view.',
+        frame: 'desktop',
+        layout: {
+          t: 'row', gap: 0, subject: true, children: [
+            { t: 'stack', gap: 1, pad: 2, w: '28%', frame: 'panel', note: 'Field wells', children: [
+              { t: 'text', w: 40, size: 'xs', tone: 'muted', label: 'Metrics' },
+              { t: 'chip', label: 'A  Checkout Completed · Total' },
+              { t: 'chip', label: 'B  Checkout Completed · Uniques' },
+              { t: 'row', note: 'Filters', children: [{ t: 'button', label: '+ Filter', variant: 'ghost' }] },
+              { t: 'text', w: 40, size: 'xs', tone: 'muted', label: 'Breakdown' },
+              { t: 'chip', label: 'Country' },
+              { t: 'chip', label: 'Platform' },
+            ] },
+            { t: 'stack', gap: 1, pad: 2, grow: true, children: [
+              { t: 'row', gap: 1, align: 'center', children: [
+                { t: 'button', label: 'Last 30 days', variant: 'secondary' },
+                { t: 'button', label: 'Compare', variant: 'ghost' },
+                { t: 'spacer', grow: true },
+                { t: 'button', label: 'Table ▾', variant: 'secondary' },
+                { t: 'button', label: 'Grouped ▾', variant: 'ghost' },
+              ] },
+              { t: 'grid', cols: '1fr 1fr 1fr 1fr', gap: 1, children: [
+                { t: 'text', w: 50, size: 'xs', tone: 'muted', label: 'Country ↕' }, { t: 'text', w: 50, size: 'xs', tone: 'muted', label: 'Platform' }, { t: 'row', note: 'Column headers', children: [{ t: 'text', w: 60, size: 'xs', label: 'A · Total ↓' }] }, { t: 'text', w: 60, size: 'xs', label: 'B · Uniques' },
+                { t: 'row', note: 'Row headers', children: [{ t: 'text', w: 60, size: 'sm', label: 'United States' }] }, { t: 'text', w: 50, size: 'sm', label: 'iOS' }, { t: 'row', note: 'Value cells', children: [{ t: 'text', w: 50, size: 'sm', label: '48,210' }] }, { t: 'text', w: 50, size: 'sm', label: '31,904' },
+                { t: 'text', w: 10, size: 'sm', label: '' }, { t: 'text', w: 50, size: 'sm', label: 'Web' }, { t: 'text', w: 50, size: 'sm', label: '22,870' }, { t: 'text', w: 50, size: 'sm', label: '17,330' },
+                { t: 'text', w: 60, size: 'sm', label: 'Germany' }, { t: 'text', w: 50, size: 'sm', label: 'Android' }, { t: 'text', w: 50, size: 'sm', label: '12,442' }, { t: 'text', w: 50, size: 'sm', label: '9,018' },
+                { t: 'text', w: 10, size: 'sm', label: '' }, { t: 'text', w: 50, size: 'sm', label: 'Web' }, { t: 'text', w: 50, size: 'sm', label: '8,105' }, { t: 'text', w: 50, size: 'sm', label: '6,277' },
+                { t: 'text', w: 60, size: 'sm', label: 'Brazil' }, { t: 'text', w: 50, size: 'sm', label: 'Android' }, { t: 'text', w: 50, size: 'sm', label: '7,960' }, { t: 'text', w: 50, size: 'sm', label: '6,511' },
+              ] },
+              { t: 'text', w: 40, size: 'xs', tone: 'muted', label: 'Showing top 12 of 214 segments' },
+            ] },
+          ],
+        },
+        anatomy: ['Field wells', 'Filters', 'Column headers', 'Row headers', 'Value cells'],
+        do: [
+          'Let people pin segments that always stay visible',
+          'Offer grouped and ungrouped views of nested breakdowns',
+          'Say how many segments the display limit hides',
+        ],
+        dont: [
+          'Drop long-tail segments from totals silently',
+          'Repeat the parent segment on every child row',
+          'Sort segments in an order people cannot see',
+        ],
+        sourceUrl: 'https://docs.mixpanel.com/docs/reports/insights',
+      },
+      {
+        id: 'fiori-analytical-table',
+        source: 'fiori',
+        variation: 'Grouped analytical table',
+        name: 'Analytical table',
+        summary: 'SAP Fiori: desktop table for 1,000+ rows with multi-level grouping, group headers, subtotals and grand totals from the analytical binding.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 1, pad: 2, subject: true, children: [
+            { t: 'row', gap: 1, align: 'center', frame: 'bar', note: 'Field wells', children: [
+              { t: 'text', w: 30, size: 'sm', label: 'Sales Orders (12,480)' },
+              { t: 'spacer', grow: true },
+              { t: 'button', label: 'Group', variant: 'ghost' },
+              { t: 'button', label: 'Aggregate', variant: 'ghost' },
+              { t: 'button', label: 'Export to Spreadsheet', variant: 'ghost' },
+              { t: 'button', label: '⚙', variant: 'icon' },
+            ] },
+            { t: 'row', note: 'Filters', children: [{ t: 'chip', label: 'Fiscal Year: 2025', removable: true }, { t: 'chip', label: 'Sales Org: 1010', removable: true }] },
+            { t: 'grid', cols: '2fr 1fr 1fr 1fr', gap: 1, children: [
+              { t: 'text', w: 50, size: 'xs', tone: 'muted', label: 'Customer' }, { t: 'row', note: 'Column headers', children: [{ t: 'text', w: 60, size: 'xs', label: 'Net Amount' }] }, { t: 'text', w: 60, size: 'xs', label: 'Tax' }, { t: 'text', w: 60, size: 'xs', label: 'Orders' },
+              { t: 'row', gap: 1, note: 'Row headers', children: [{ t: 'button', label: '▾', variant: 'icon' }, { t: 'text', w: 70, size: 'sm', label: 'Country: Germany' }] }, { t: 'text', w: 10, size: 'sm', label: '' }, { t: 'text', w: 10, size: 'sm', label: '' }, { t: 'text', w: 10, size: 'sm', label: '' },
+              { t: 'text', w: 60, size: 'sm', label: 'Brenner AG' }, { t: 'row', note: 'Value cells', children: [{ t: 'text', w: 70, size: 'sm', label: '412,300 EUR' }] }, { t: 'text', w: 70, size: 'sm', label: '78,337 EUR' }, { t: 'text', w: 30, size: 'sm', label: '84' },
+              { t: 'text', w: 60, size: 'sm', label: 'Kessler GmbH' }, { t: 'text', w: 70, size: 'sm', label: '198,950 EUR' }, { t: 'text', w: 70, size: 'sm', label: '37,800 EUR' }, { t: 'text', w: 30, size: 'sm', label: '41' },
+              { t: 'text', w: 60, size: 'sm', label: 'Subtotal Germany' }, { t: 'row', note: 'Subtotals', children: [{ t: 'text', w: 70, size: 'sm', label: '611,250 EUR' }] }, { t: 'text', w: 70, size: 'sm', label: '116,137 EUR' }, { t: 'text', w: 30, size: 'sm', label: '125' },
+              { t: 'row', gap: 1, children: [{ t: 'button', label: '▸', variant: 'icon' }, { t: 'text', w: 70, size: 'sm', label: 'Country: France' }] }, { t: 'text', w: 70, size: 'sm', label: '388,040 EUR' }, { t: 'text', w: 70, size: 'sm', label: '77,608 EUR' }, { t: 'text', w: 30, size: 'sm', label: '96' },
+              { t: 'text', w: 60, size: 'sm', label: 'Total' }, { t: 'row', note: 'Grand total', children: [{ t: 'text', w: 70, size: 'sm', label: '2,940,775 EUR' }] }, { t: 'text', w: 70, size: 'sm', label: '558,747 EUR' }, { t: 'text', w: 30, size: 'sm', label: '612' },
+            ] },
+          ],
+        },
+        anatomy: ['Field wells', 'Filters', 'Column headers', 'Row headers', 'Value cells', 'Subtotals', 'Grand total'],
+        do: [
+          'Use it when cells and large row counts matter most',
+          'Show the group value in each group header',
+          'Provide a separate phone UI; it is not responsive',
+        ],
+        dont: [
+          'Use it for selecting line items; use a responsive table',
+          'Use it for true hierarchies; use a tree table',
+          'Group so deeply that totals lose meaning',
+        ],
+        sourceUrl: 'https://sap.com/design-system/fiori-design-web/v1-71/ui-elements/analytical-table-alv/usage',
+      },
+    ],
+  },
+
+  // ───────────────────────────── charts-widget ─────────────────────────────
+  {
+    slug: 'charts-widget',
+    name: 'Chart widget',
+    category: 'data-display',
+    level: 'component',
+    domains: ['analytics', 'saas', 'commerce', 'enterprise', 'dev-tools'],
+    composedOf: ['kpi-card', 'popover-menu', 'date-range-picker', 'tooltip'],
+    aliases: ['chart card', 'dashboard tile', 'report card', 'graph widget', 'analytics card', 'chart panel'],
+    names: [
+      { source: 'fiori', name: 'Analytical card', url: 'https://sap.com/design-system/fiori-design-web/v1-120/ui-elements/analytical-card' },
+      { source: 'mixpanel', name: 'Boards', url: 'https://docs.mixpanel.com/docs/boards' },
+      { source: 'stripe', name: 'Widget', url: 'https://docs.stripe.com/dashboard/basics' },
+    ],
+    description: 'A self-contained dashboard card with one chart, a title, time range and actions.',
+    beginner: {
+      what: 'A box on a dashboard holding one chart, like sales over 30 days, with a title and a small menu.',
+      analogy: 'Like one gauge on a car dashboard.',
+      parts: [
+        { name: 'Card title', what: 'The name of what the chart shows, ideally saying what to notice.' },
+        { name: 'Headline value', what: 'The current total or latest number, shown big above the chart.' },
+        { name: 'Chart area', what: 'The graph itself: lines, bars or areas with axes.' },
+        { name: 'Legend', what: 'The key that says which colour or line means what.' },
+        { name: 'Time range control', what: 'A picker for the period and what to compare with.' },
+        { name: 'Card menu', what: 'A ••• menu with actions like open report, copy, export or remove.' },
+        { name: 'Breakdown list', what: 'A short ranked list beside the chart, like top pages.' },
+      ],
+    },
+    variations: [
+      { name: 'Board report card', what: 'A saved report placed on a board grid, resizable, sharing the board\'s filters.', bestFor: 'Analytics boards built by teams' },
+      { name: 'Metric chart tile', what: 'A big number, a small chart and a comparison, in a grid.', bestFor: 'Home pages and admin overviews' },
+      { name: 'Chart with breakdown panels', what: 'One main chart with ranked panels below that also act as filters.', bestFor: 'Web and product analytics overviews' },
+      { name: 'Standalone chart component', what: 'A chart with its own title, legend, toolbar and tooltip, usable anywhere.', bestFor: 'Design systems and embedded analytics' },
+    ],
+    useWhen: [
+      'Show trends or comparisons better seen as shapes',
+      'Collect independent views people scan together',
+      'Link each view to a deeper report',
+    ],
+    avoidWhen: [
+      'Use a table when exact values for many items matter',
+      'Use a KPI card for a single number without trend',
+      'Avoid charts needing more than about six series',
+    ],
+    a11y: [
+      'Provide a text summary or a View as table option',
+      'Tell series apart with labels or markers, not colour only',
+      'Make tooltips reachable by keyboard, not hover only',
+      'Name the card menu, like "Actions for Revenue chart"',
+    ],
+    uiSdk: ['menu', 'popover', 'date-picker', 'select', 'tooltip', 'segmented-control', 'button', 'tabs'],
+    related: ['dashboard', 'kpi-card', 'report-builder', 'pivot-table', 'date-range-picker'],
+    rules: ['visual-hierarchy', 'contrast-ratio', 'color-not-only', 'information-density', 'realistic-sample-content', 'skeletons-over-spinners'],
+    variants: [
+      {
+        id: 'mixpanel-board-card',
+        source: 'mixpanel',
+        variation: 'Board report card',
+        name: 'Board report card',
+        summary: 'Mixpanel: boards hold up to four cards per row, snapping to twelfths; a board date range and filters apply; each card has gripper and menu.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 2, pad: 2, children: [
+            { t: 'row', gap: 1, align: 'center', note: 'board header', children: [
+              { t: 'text', w: 30, size: 'lg', label: 'Checkout health' },
+              { t: 'spacer', grow: true },
+              { t: 'row', note: 'Time range control', children: [{ t: 'button', label: 'Last 30 days', variant: 'secondary' }] },
+              { t: 'button', label: '+ Add Filter', variant: 'ghost' },
+              { t: 'button', label: 'Share', variant: 'primary' },
+            ] },
+            { t: 'grid', cols: '2fr 1fr', gap: 2, subject: true, children: [
+              { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+                { t: 'row', gap: 1, align: 'center', children: [
+                  { t: 'stack', gap: 0, grow: true, note: 'Card title', children: [
+                    { t: 'text', w: 60, size: 'sm', label: 'Checkout conversion by platform' },
+                    { t: 'text', w: 30, size: 'xs', tone: 'muted', label: 'Funnels' },
+                  ] },
+                  { t: 'button', label: '⠿', variant: 'icon' },
+                  { t: 'row', note: 'Card menu', children: [{ t: 'button', label: '•••', variant: 'icon' }] },
+                ] },
+                { t: 'row', gap: 2, note: 'Legend', children: [{ t: 'chip', label: '● iOS' }, { t: 'chip', label: '● Android' }, { t: 'chip', label: '● Web' }] },
+                { t: 'stack', note: 'Chart area', children: [{ t: 'image', ratio: '16/6' }] },
+              ] },
+              { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+                { t: 'text', w: 60, size: 'sm', label: 'Why this board' },
+                { t: 'text', w: 95, lines: 5 },
+              ] },
+              { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+                { t: 'text', w: 50, size: 'sm', label: 'Orders by country' },
+                { t: 'image', ratio: '16/7' },
+              ] },
+              { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+                { t: 'text', w: 50, size: 'sm', label: 'Payment errors' },
+                { t: 'text', w: 40, size: 'xl', label: '1.8%' },
+                { t: 'image', ratio: '16/6' },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Time range control', 'Card title', 'Card menu', 'Legend', 'Chart area'],
+        do: [
+          'Let a board date range override cards, with a Default option',
+          'Mix text cards between reports to explain them',
+          'Snap card widths to a grid',
+        ],
+        dont: [
+          'Put more than four cards in a row',
+          'Save temporary filters for everyone without asking',
+          'Hide which report type a card comes from',
+        ],
+        sourceUrl: 'https://docs.mixpanel.com/docs/boards',
+      },
+      {
+        id: 'stripe-home-chart',
+        source: 'stripe',
+        variation: 'Metric chart tile',
+        name: 'Home dashboard charts',
+        summary: 'Stripe: Home chart widgets like gross and net volume follow three dropdowns (date range, interval, comparison); Add and Edit reorder widgets.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 2, pad: 2, children: [
+            { t: 'row', gap: 1, align: 'center', note: 'Time range control', children: [
+              { t: 'text', w: 20, size: 'lg', label: 'Your overview' },
+              { t: 'spacer', grow: true },
+              { t: 'button', label: 'Last 7 days ▾', variant: 'secondary' },
+              { t: 'button', label: 'Daily ▾', variant: 'secondary' },
+              { t: 'button', label: 'vs Previous period ▾', variant: 'secondary' },
+              { t: 'button', label: '+ Add', variant: 'ghost' },
+              { t: 'button', label: 'Edit', variant: 'ghost' },
+            ] },
+            { t: 'grid', cols: 2, gap: 2, subject: true, children: [
+              { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+                { t: 'row', gap: 1, children: [
+                  { t: 'row', note: 'Card title', children: [{ t: 'text', w: 40, size: 'sm', label: 'Gross volume' }] },
+                  { t: 'badge', label: '+12.4%' },
+                ] },
+                { t: 'row', gap: 2, note: 'Headline value', children: [
+                  { t: 'text', w: 30, size: 'xl', label: '$84,210.55' },
+                  { t: 'text', w: 30, size: 'sm', tone: 'muted', label: '$74,920.10' },
+                ] },
+                { t: 'stack', note: 'Chart area', children: [{ t: 'image', ratio: '16/6' }] },
+                { t: 'row', gap: 1, children: [{ t: 'text', w: 20, size: 'xs', tone: 'muted', label: 'Dec 5' }, { t: 'spacer', grow: true }, { t: 'text', w: 20, size: 'xs', tone: 'muted', label: 'Dec 11' }] },
+              ] },
+              { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+                { t: 'row', gap: 1, children: [{ t: 'text', w: 40, size: 'sm', label: 'Net volume' }, { t: 'badge', label: '+9.8%' }] },
+                { t: 'text', w: 30, size: 'xl', label: '$79,003.12' },
+                { t: 'image', ratio: '16/6' },
+                { t: 'row', note: 'Card menu', children: [{ t: 'button', label: 'View more', variant: 'link' }] },
+              ] },
+              { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+                { t: 'text', w: 40, size: 'sm', label: 'New customers' },
+                { t: 'text', w: 20, size: 'xl', label: '312' },
+                { t: 'image', ratio: '16/5' },
+              ] },
+              { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+                { t: 'text', w: 40, size: 'sm', label: 'Failed payments' },
+                { t: 'text', w: 20, size: 'xl', label: '27' },
+                { t: 'image', ratio: '16/5' },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Time range control', 'Card title', 'Headline value', 'Chart area', 'Card menu'],
+        do: [
+          'Drive every tile from one shared range and comparison',
+          'Show the comparison value muted beside the current one',
+          'Label home charts as estimates and link exact reports',
+        ],
+        dont: [
+          'Give each tile its own date picker',
+          'Show hourly points on a twelve-month range',
+          'Lock the widget set; let people add or remove',
+        ],
+        sourceUrl: 'https://support.stripe.com/questions/dashboard-home-page-charts-for-business-insights',
+      },
+      {
+        id: 'vercel-web-analytics',
+        source: 'vercel',
+        variation: 'Chart with breakdown panels',
+        name: 'Web Analytics',
+        summary: 'Vercel: Visitors, Page Views and Bounce Rate over one chart; timeframe and environment dropdowns top right; filterable panels below export CSV.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 2, pad: 2, subject: true, children: [
+            { t: 'row', gap: 1, align: 'center', children: [
+              { t: 'text', w: 20, size: 'lg', label: 'Web Analytics' },
+              { t: 'spacer', grow: true },
+              { t: 'row', gap: 1, note: 'Time range control', children: [
+                { t: 'button', label: 'Production ▾', variant: 'secondary' },
+                { t: 'button', label: 'Last 7 Days ▾', variant: 'secondary' },
+              ] },
+              { t: 'row', note: 'Card menu', children: [{ t: 'button', label: '…', variant: 'icon' }] },
+            ] },
+            { t: 'stack', gap: 1, frame: 'card', pad: 2, children: [
+              { t: 'row', gap: 4, note: 'Headline value', children: [
+                { t: 'stack', gap: 0, children: [{ t: 'text', w: 60, size: 'xs', tone: 'muted', label: 'Visitors' }, { t: 'text', w: 60, size: 'xl', label: '18.4K' }, { t: 'badge', label: '+6%' }] },
+                { t: 'stack', gap: 0, children: [{ t: 'text', w: 60, size: 'xs', tone: 'muted', label: 'Page Views' }, { t: 'text', w: 60, size: 'xl', label: '52.9K' }, { t: 'badge', label: '+11%' }] },
+                { t: 'stack', gap: 0, children: [{ t: 'text', w: 60, size: 'xs', tone: 'muted', label: 'Bounce Rate' }, { t: 'text', w: 60, size: 'xl', label: '41%' }, { t: 'badge', label: '−3%' }] },
+              ] },
+              { t: 'stack', note: 'Chart area', children: [{ t: 'image', ratio: '16/4' }] },
+            ] },
+            { t: 'grid', cols: 2, gap: 2, note: 'Breakdown list', children: [
+              { t: 'stack', gap: 1, frame: 'card', pad: 1, children: [
+                { t: 'tabs', items: ['Pages', 'Routes', 'Hostnames'], active: 0 },
+                { t: 'list', rows: 5, leading: 'none', trailing: 'badge', lines: 1 },
+                { t: 'button', label: 'View All', variant: 'link' },
+              ] },
+              { t: 'stack', gap: 1, frame: 'card', pad: 1, children: [
+                { t: 'tabs', items: ['Referrers', 'UTM Parameters'], active: 0 },
+                { t: 'list', rows: 5, leading: 'icon', trailing: 'badge', lines: 1 },
+                { t: 'button', label: 'View All', variant: 'link' },
+              ] },
+              { t: 'stack', gap: 1, frame: 'card', pad: 1, children: [
+                { t: 'tabs', items: ['Countries'], active: 0 },
+                { t: 'list', rows: 4, leading: 'icon', trailing: 'badge', lines: 1 },
+              ] },
+              { t: 'stack', gap: 1, frame: 'card', pad: 1, children: [
+                { t: 'tabs', items: ['Devices', 'Browsers', 'Operating Systems'], active: 0 },
+                { t: 'list', rows: 3, leading: 'icon', trailing: 'badge', lines: 1 },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Time range control', 'Card menu', 'Headline value', 'Chart area', 'Breakdown list'],
+        do: [
+          'Link the metric tabs to the chart they switch',
+          'Make every panel row a filter for the page',
+          'Offer CSV export beyond the visible rows',
+        ],
+        dont: [
+          'Mix environments by default; start on Production',
+          'Show bounce rate under event filters without explanation',
+          'Truncate panel rows without a View All',
+        ],
+        sourceUrl: 'https://vercel.com/docs/analytics',
+      },
+      {
+        id: 'carbon-chart',
+        source: 'carbon',
+        variation: 'Standalone chart component',
+        name: 'Chart anatomy',
+        summary: 'Carbon: chart anatomy is title, axes, ticks, axis titles, legend, toolbar, zoom bar, frame and tooltip; titles state the insight.',
+        frame: 'component',
+        layout: {
+          t: 'stack', gap: 1, pad: 2, frame: 'card', subject: true, children: [
+            { t: 'row', gap: 1, align: 'center', children: [
+              { t: 'row', note: 'Card title', children: [{ t: 'text', w: 60, size: 'md', label: 'Storage use doubled after the October release' }] },
+              { t: 'spacer', grow: true },
+              { t: 'row', gap: 1, note: 'Card menu', children: [
+                { t: 'button', label: '⤢', variant: 'icon' },
+                { t: 'button', label: '⋮', variant: 'icon' },
+              ] },
+            ] },
+            { t: 'row', gap: 2, note: 'Legend', children: [{ t: 'chip', label: '■ Block storage' }, { t: 'chip', label: '■ Object storage' }] },
+            { t: 'row', gap: 1, children: [
+              { t: 'text', w: 10, size: 'xs', tone: 'muted', label: 'TB' },
+              { t: 'stack', grow: true, note: 'Chart area', children: [{ t: 'image', ratio: '16/7' }] },
+            ] },
+            { t: 'row', gap: 1, children: [
+              { t: 'text', w: 15, size: 'xs', tone: 'muted', label: 'Jul' },
+              { t: 'spacer', grow: true },
+              { t: 'text', w: 15, size: 'xs', tone: 'muted', label: 'Dec' },
+            ] },
+            { t: 'row', note: 'Time range control', children: [{ t: 'progress', value: 60 }] },
+          ],
+        },
+        anatomy: ['Card title', 'Card menu', 'Legend', 'Chart area', 'Time range control'],
+        do: [
+          'Write the title as the insight, not the metric name',
+          'Label series directly and keep legends short',
+          'Offer a zoom bar on long time series',
+        ],
+        dont: [
+          'Make the tooltip the only way to read values',
+          'Let gridlines and ticks compete with the data',
+          'Use a legend when direct labels fit',
+        ],
+        sourceUrl: 'https://carbondesignsystem.com/building-blocks/data-visualization/chart-anatomy',
+      },
+      {
+        id: 'fiori-analytical-card',
+        source: 'fiori',
+        variation: 'Board report card',
+        name: 'Analytical card',
+        summary: 'SAP Fiori: overview page card with a header area (standard or KPI header) and a chart area; tapping opens the full analysis.',
+        frame: 'component',
+        layout: {
+          t: 'stack', gap: 1, pad: 2, frame: 'card', w: '360px', subject: true, children: [
+            { t: 'stack', gap: 0, note: 'Card title', children: [
+              { t: 'text', w: 70, size: 'sm', label: 'Open Purchase Orders' },
+              { t: 'text', w: 50, size: 'xs', tone: 'muted', label: 'By supplier · EUR' },
+            ] },
+            { t: 'row', gap: 2, align: 'end', note: 'Headline value', children: [
+              { t: 'text', w: 40, size: 'xl', label: '2.4M ▲' },
+              { t: 'stack', gap: 0, children: [
+                { t: 'text', w: 60, size: 'xs', tone: 'muted', label: 'Target 2.0M' },
+                { t: 'text', w: 60, size: 'xs', tone: 'muted', label: 'Deviation +20%' },
+              ] },
+            ] },
+            { t: 'divider' },
+            { t: 'stack', note: 'Chart area', children: [{ t: 'image', ratio: '4/3' }] },
+            { t: 'row', gap: 2, note: 'Legend', children: [{ t: 'chip', label: '● Overdue' }, { t: 'chip', label: '● On time' }] },
+          ],
+        },
+        anatomy: ['Card title', 'Headline value', 'Chart area', 'Legend'],
+        do: [
+          'Use the KPI header when one number sums up the chart',
+          'Make the whole card a link to the analysis',
+          'Keep one chart per card',
+        ],
+        dont: [
+          'Squeeze interactive filtering into the card',
+          'Let the KPI header and chart cover different periods',
+          'Add a second chart below the first',
+        ],
+        sourceUrl: 'https://sap.com/design-system/fiori-design-web/v1-120/ui-elements/analytical-card',
+      },
+    ],
+  },
+
+  // ───────────────────────────── kpi-card ─────────────────────────────
+  {
+    slug: 'kpi-card',
+    name: 'KPI card',
+    category: 'data-display',
+    level: 'component',
+    domains: ['analytics', 'saas', 'commerce', 'enterprise', 'crm', 'erp'],
+    composedOf: ['tooltip'],
+    aliases: ['stat card', 'metric card', 'statistic', 'scorecard', 'big number', 'kpi tile'],
+    names: [
+      { source: 'ant', name: 'Statistic', url: 'https://ant.design/components/statistic' },
+      { source: 'fiori', name: 'Analytical card', url: 'https://sap.com/design-system/fiori-design-web/v1-120/ui-elements/analytical-card' },
+    ],
+    description: 'A small card with one key number, its label and change versus before.',
+    beginner: {
+      what: 'A box with one important number in big type, plus a small arrow or percentage showing up or down.',
+      analogy: 'Like a scoreboard: one big number you read from afar.',
+      parts: [
+        { name: 'Metric label', what: 'The name of the number, like "Total sales".' },
+        { name: 'Value', what: 'The number itself, in large type.' },
+        { name: 'Change indicator', what: 'An arrow or percentage showing up or down compared with before.' },
+        { name: 'Comparison period', what: 'Small text naming the comparison, like "vs last month".' },
+        { name: 'Sparkline', what: 'A tiny line chart with no axes that shows the recent trend.' },
+        { name: 'Card link', what: 'A way to open the full report behind the number.' },
+      ],
+    },
+    variations: [
+      { name: 'Plain statistic', what: 'Label, value and an optional prefix or suffix, nothing else.', bestFor: 'Summary rows on admin pages' },
+      { name: 'Metric with sparkline', what: 'Value with a percentage change and a small trend chart.', bestFor: 'Commerce and analytics overviews' },
+      { name: 'KPI tabs over a chart', what: 'Several numbers act as tabs that switch the chart below.', bestFor: 'Analytics pages with one main chart' },
+      { name: 'KPI with target', what: 'The value is judged against a target, with deviation and a status colour.', bestFor: 'ERP and finance where goals are set' },
+    ],
+    useWhen: [
+      'One number answers a question people ask every day',
+      'A dashboard needs a top row people can scan in seconds',
+      'There is a meaningful comparison (previous period or target) to show direction',
+    ],
+    avoidWhen: [
+      'Avoid it when the number needs its breakdown to mean anything',
+      'Limit rows to six to eight cards',
+      'Design the empty state first when values start at zero',
+    ],
+    a11y: [
+      'Read the card as one sentence with label, value and change',
+      'Show direction with arrow and sign, not colour only',
+      'Expose full values behind abbreviations like 13.1K',
+      'Make a linked card one focusable element',
+    ],
+    uiSdk: ['tooltip', 'button', 'meter', 'progress', 'hover-card', 'menu'],
+    related: ['dashboard', 'charts-widget', 'report-builder', 'status-badge', 'skeleton-loading'],
+    rules: ['visual-hierarchy', 'type-scale', 'color-not-only', 'von-restorff', 'millers-law', 'realistic-sample-content'],
+    variants: [
+      {
+        id: 'ant-statistic',
+        source: 'ant',
+        variation: 'Plain statistic',
+        name: 'Statistic',
+        summary: 'Ant Design: Statistic shows title and value with prefix or suffix, precision, separators, a loading state and a timer variant.',
+        frame: 'component',
+        layout: {
+          t: 'grid', cols: 3, gap: 2, subject: true, children: [
+            { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+              { t: 'row', note: 'Metric label', children: [{ t: 'text', w: 60, size: 'sm', tone: 'muted', label: 'Active Users' }] },
+              { t: 'row', note: 'Value', children: [{ t: 'text', w: 60, size: 'xl', label: '112,893' }] },
+            ] },
+            { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+              { t: 'text', w: 60, size: 'sm', tone: 'muted', label: 'Feedback' },
+              { t: 'row', gap: 1, children: [{ t: 'icon', size: 'md' }, { t: 'text', w: 40, size: 'xl', label: '1,128' }] },
+            ] },
+            { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+              { t: 'text', w: 60, size: 'sm', tone: 'muted', label: 'Monthly churn' },
+              { t: 'row', note: 'Change indicator', children: [{ t: 'text', w: 50, size: 'xl', label: '▼ 2.3%' }] },
+            ] },
+          ],
+        },
+        anatomy: ['Metric label', 'Value', 'Change indicator'],
+        do: [
+          'Set precision and separators so cards line up',
+          'Put units in prefix or suffix, not the label',
+          'Show the loading state while data arrives',
+        ],
+        dont: [
+          'Rely on colour alone for up and down',
+          'Animate counters on every refresh',
+          'Mix precisions across cards in one row',
+        ],
+        sourceUrl: 'https://ant.design/components/statistic',
+      },
+      {
+        id: 'shopify-analytics-metric',
+        source: 'shopify',
+        variation: 'Metric with sparkline',
+        name: 'Analytics metric card',
+        summary: 'Shopify Admin: metric cards show abbreviated values, % change against the comparison period, a small graph and a View report icon.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 2, pad: 2, children: [
+            { t: 'row', gap: 1, align: 'center', children: [
+              { t: 'text', w: 20, size: 'lg', label: 'Analytics' },
+              { t: 'spacer', grow: true },
+              { t: 'row', gap: 1, note: 'Comparison period', children: [
+                { t: 'button', label: 'Last 90 days', variant: 'secondary' },
+                { t: 'button', label: 'Compare: Previous period', variant: 'secondary' },
+              ] },
+              { t: 'button', label: 'USD $', variant: 'secondary' },
+              { t: 'button', label: 'Edit', variant: 'ghost' },
+            ] },
+            { t: 'grid', cols: 4, gap: 2, subject: true, children: [
+              { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+                { t: 'row', gap: 1, children: [
+                  { t: 'row', note: 'Metric label', children: [{ t: 'text', w: 60, size: 'sm', label: 'Total sales' }] },
+                  { t: 'spacer', grow: true },
+                  { t: 'row', note: 'Card link', children: [{ t: 'button', label: '↗', variant: 'icon' }] },
+                ] },
+                { t: 'row', gap: 1, align: 'center', children: [
+                  { t: 'row', note: 'Value', children: [{ t: 'text', w: 50, size: 'xl', label: '$48.2K' }] },
+                  { t: 'row', note: 'Change indicator', children: [{ t: 'badge', label: '↑ 14%' }] },
+                ] },
+                { t: 'stack', note: 'Sparkline', children: [{ t: 'image', ratio: '16/5' }] },
+              ] },
+              { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+                { t: 'text', w: 60, size: 'sm', label: 'Sessions' },
+                { t: 'row', gap: 1, children: [{ t: 'text', w: 50, size: 'xl', label: '13.1K' }, { t: 'badge', label: '↑ 6%' }] },
+                { t: 'image', ratio: '16/5' },
+              ] },
+              { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+                { t: 'text', w: 60, size: 'sm', label: 'Conversion rate' },
+                { t: 'row', gap: 1, children: [{ t: 'text', w: 50, size: 'xl', label: '2.4%' }, { t: 'badge', label: '↓ 0.3%' }] },
+                { t: 'image', ratio: '16/5' },
+              ] },
+              { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+                { t: 'text', w: 60, size: 'sm', label: 'Orders' },
+                { t: 'row', gap: 1, children: [{ t: 'text', w: 50, size: 'xl', label: '1,207' }, { t: 'badge', label: '↑ 9%' }] },
+                { t: 'image', ratio: '16/5' },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Comparison period', 'Metric label', 'Card link', 'Value', 'Change indicator', 'Sparkline'],
+        do: [
+          'Abbreviate large values and show full figures on hover',
+          'Drive every card\'s percentage from one comparison setting',
+          'Link each card to its report',
+        ],
+        dont: [
+          'Show a percentage without its comparison period',
+          'Force a graph where a trend makes no sense',
+          'Hide the currency used for totals',
+        ],
+        sourceUrl: 'https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/overview-dashboard/using-the-overview-dashboard',
+      },
+      {
+        id: 'stripe-home-metrics',
+        source: 'stripe',
+        variation: 'Metric with sparkline',
+        name: 'Home metrics',
+        summary: 'Stripe: Home\'s Your overview holds metric widgets like net volume; one comparison dropdown drives them, and Add or Edit changes the set.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 2, pad: 2, children: [
+            { t: 'row', gap: 1, align: 'center', children: [
+              { t: 'text', w: 20, size: 'lg', label: 'Your overview' },
+              { t: 'spacer', grow: true },
+              { t: 'row', note: 'Comparison period', children: [{ t: 'button', label: 'vs Previous period ▾', variant: 'secondary' }] },
+              { t: 'button', label: '+ Add', variant: 'ghost' },
+              { t: 'button', label: 'Edit', variant: 'ghost' },
+            ] },
+            { t: 'grid', cols: 3, gap: 2, subject: true, children: [
+              { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+                { t: 'row', note: 'Metric label', children: [{ t: 'text', w: 60, size: 'sm', tone: 'muted', label: 'Net volume' }] },
+                { t: 'row', gap: 1, children: [
+                  { t: 'row', note: 'Value', children: [{ t: 'text', w: 50, size: 'xl', label: '$9,412.80' }] },
+                  { t: 'row', note: 'Change indicator', children: [{ t: 'badge', label: '+18.2%' }] },
+                ] },
+                { t: 'stack', note: 'Sparkline', children: [{ t: 'image', ratio: '16/4' }] },
+                { t: 'row', note: 'Card link', children: [{ t: 'button', label: 'View more', variant: 'link' }] },
+              ] },
+              { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+                { t: 'text', w: 60, size: 'sm', tone: 'muted', label: 'Avg revenue per customer' },
+                { t: 'row', gap: 1, children: [{ t: 'text', w: 40, size: 'xl', label: '$58.10' }, { t: 'badge', label: '−2.1%' }] },
+                { t: 'image', ratio: '16/4' },
+              ] },
+              { t: 'stack', gap: 1, pad: 2, frame: 'card', children: [
+                { t: 'text', w: 60, size: 'sm', tone: 'muted', label: 'Disputes' },
+                { t: 'row', gap: 1, children: [{ t: 'text', w: 20, size: 'xl', label: '3' }, { t: 'badge', label: '2 need response', tone: 'accent' }] },
+                { t: 'image', ratio: '16/4' },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Comparison period', 'Metric label', 'Value', 'Change indicator', 'Sparkline', 'Card link'],
+        do: [
+          'Pair each value with its previous-period delta',
+          'Let people choose which metrics appear',
+          'Turn a metric into an action when it needs a response',
+        ],
+        dont: [
+          'Present estimates as exact accounting numbers',
+          'Colour every increase green; more disputes is bad',
+          'Crowd the row with rarely checked metrics',
+        ],
+        sourceUrl: 'https://docs.stripe.com/dashboard/basics',
+      },
+      {
+        id: 'vercel-analytics-kpis',
+        source: 'vercel',
+        variation: 'KPI tabs over a chart',
+        name: 'Analytics metric tabs',
+        summary: 'Vercel: Visitors, Page Views and Bounce Rate act as selectable tabs with values; the chart below follows the selected one.',
+        frame: 'component',
+        layout: {
+          t: 'stack', gap: 0, frame: 'card', subject: true, children: [
+            { t: 'grid', cols: 3, gap: 0, children: [
+              { t: 'stack', gap: 0, pad: 2, frame: 'panel', note: 'selected tab', children: [
+                { t: 'row', note: 'Metric label', children: [{ t: 'text', w: 50, size: 'xs', tone: 'muted', label: 'Visitors' }] },
+                { t: 'row', gap: 1, align: 'center', children: [
+                  { t: 'row', note: 'Value', children: [{ t: 'text', w: 50, size: 'xl', label: '18.4K' }] },
+                  { t: 'row', note: 'Change indicator', children: [{ t: 'badge', label: '+6%' }] },
+                ] },
+              ] },
+              { t: 'stack', gap: 0, pad: 2, children: [
+                { t: 'text', w: 50, size: 'xs', tone: 'muted', label: 'Page Views' },
+                { t: 'row', gap: 1, children: [{ t: 'text', w: 50, size: 'xl', label: '52.9K' }, { t: 'badge', label: '+11%' }] },
+              ] },
+              { t: 'stack', gap: 0, pad: 2, children: [
+                { t: 'text', w: 50, size: 'xs', tone: 'muted', label: 'Bounce Rate' },
+                { t: 'row', gap: 1, children: [{ t: 'text', w: 50, size: 'xl', label: '41%' }, { t: 'badge', label: '−3%' }] },
+              ] },
+            ] },
+            { t: 'stack', pad: 2, note: 'Sparkline', children: [{ t: 'image', ratio: '16/4' }] },
+            { t: 'row', pad: 1, note: 'Comparison period', children: [{ t: 'text', w: 40, size: 'xs', tone: 'muted', label: 'Last 7 days vs previous 7 days' }] },
+          ],
+        },
+        anatomy: ['Metric label', 'Value', 'Change indicator', 'Sparkline', 'Comparison period'],
+        do: [
+          'Mark the selected KPI clearly',
+          'Explain how each metric is counted in a tooltip',
+          'Keep KPIs and chart on the same timeframe',
+        ],
+        dont: [
+          'Colour by direction; colour by whether change is good',
+          'Show more than four KPI tabs',
+          'Switch the chart without moving the selection mark',
+        ],
+        sourceUrl: 'https://vercel.com/docs/analytics',
+      },
+      {
+        id: 'fiori-kpi-header',
+        source: 'fiori',
+        variation: 'KPI with target',
+        name: 'KPI header on an analytical card',
+        summary: 'SAP Fiori: the analytical card\'s KPI header shows value, unit and trend arrow with target and deviation, coloured by status.',
+        frame: 'component',
+        layout: {
+          t: 'stack', gap: 1, pad: 2, frame: 'card', w: '320px', subject: true, children: [
+            { t: 'row', note: 'Metric label', children: [{ t: 'text', w: 70, size: 'sm', label: 'Days Sales Outstanding' }] },
+            { t: 'text', w: 50, size: 'xs', tone: 'muted', label: 'Company Code 1010 · Days' },
+            { t: 'row', gap: 2, align: 'end', children: [
+              { t: 'row', note: 'Value', children: [{ t: 'text', w: 40, size: 'xl', tone: 'accent', label: '47' }] },
+              { t: 'row', note: 'Change indicator', children: [{ t: 'text', w: 15, size: 'lg', tone: 'accent', label: '▲' }] },
+              { t: 'stack', gap: 0, note: 'Comparison period', children: [
+                { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Target 40' },
+                { t: 'text', w: 70, size: 'xs', tone: 'muted', label: 'Deviation +17.5%' },
+              ] },
+            ] },
+            { t: 'badge', label: 'Critical', tone: 'accent' },
+            { t: 'divider' },
+            { t: 'stack', note: 'Sparkline', children: [{ t: 'image', ratio: '16/7' }] },
+            { t: 'row', note: 'Card link', children: [{ t: 'button', label: 'Open analysis', variant: 'link' }] },
+          ],
+        },
+        anatomy: ['Metric label', 'Value', 'Change indicator', 'Comparison period', 'Sparkline', 'Card link'],
+        do: [
+          'Show target and deviation beside the value',
+          'Colour by status against target, with a text label',
+          'State unit and scope under the title',
+        ],
+        dont: [
+          'Treat an up arrow as good; for DSO up is bad',
+          'Show a KPI without its unit or scale',
+          'Hide the target behind a tooltip',
+        ],
+        sourceUrl: 'https://sap.com/design-system/fiori-design-web/v1-120/ui-elements/analytical-card',
+      },
+    ],
+  },
+  // ───────────────────────────── task-checklist ─────────────────────────────
+  {
+    slug: 'task-checklist',
+    name: 'Task checklist',
+    category: 'data-display',
+    level: 'component',
+    domains: ['saas', 'project-management', 'dev-tools', 'consumer'],
+    composedOf: ['inline-edit', 'assignee-picker'],
+    aliases: ['checklist', 'to-do list', 'subtasks', 'task list', 'action items', 'sub-items'],
+    names: [
+      { source: 'clickup', name: 'Checklists', url: 'https://help.clickup.com/hc/en-us/articles/6309942197783-Use-task-checklists' },
+      { source: 'asana', name: 'Subtasks', url: 'https://help.asana.com/s/article/subtasks?language=en_US' },
+      { source: 'notion', name: 'To-do list', url: 'https://www.notion.com/help/writing-and-editing-basics' },
+      { source: 'github', name: 'Tasklists', url: 'https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/about-tasklists' },
+    ],
+    description: 'Small to-dos inside one item, ticked off with a progress count.',
+    beginner: {
+      what: 'A short list of steps inside a task. You tick each one when done, and a count shows how far along you are.',
+      analogy: 'Like a shopping list clipped to the fridge.',
+      parts: [
+        { name: 'Checklist header', what: 'The list’s name and its menu of bulk actions.' },
+        { name: 'Checklist item', what: 'One step with a box to tick.' },
+        { name: 'Progress count', what: 'Done items out of total, like 2/5.' },
+        { name: 'Add item', what: 'A row to type the next step.' },
+        { name: 'Item assignee', what: 'The one person responsible for that step.' },
+        { name: 'Due date', what: 'When a step must be finished.' },
+      ],
+    },
+    variations: [
+      { name: 'Inline checklist', what: 'Lightweight tick boxes inside the item, checked without opening anything.', bestFor: 'Quick steps, few owners' },
+      { name: 'Subtask list', what: 'Each line is a full task with its own assignee and date.', bestFor: 'Steps split across people' },
+    ],
+    useWhen: [
+      'Break one task into steps that finish together',
+      'Show progress on an item without opening it',
+      'Reuse the same steps for every similar item',
+    ],
+    avoidWhen: [
+      'Use subtasks when steps need their own fields and history',
+      'Avoid long checklists that hide what really blocks the work',
+      'Skip it when steps belong to different projects',
+    ],
+    a11y: [
+      'Use real checkboxes with the step text as label',
+      'Announce the new progress count after each tick',
+      'Let Tab and Shift+Tab indent and outdent items',
+      'Offer keyboard reordering, not only drag and drop',
+    ],
+    uiSdk: ['checkbox', 'input', 'menu', 'avatar', 'progress', 'button', 'date-picker'],
+    related: ['onboarding-checklist', 'record-page', 'list-view', 'inline-edit', 'assignee-picker'],
+    rules: ['goal-gradient', 'zeigarnik-effect', 'feedback-and-system-status', 'chunking', 'recognition-over-recall'],
+    variants: [
+      {
+        id: 'clickup-task-checklist',
+        source: 'clickup',
+        variation: 'Inline checklist',
+        name: 'Task checklists',
+        summary: 'ClickUp: checklists sit in a task section with a done-of-total count; items nest five levels deep, take one assignee each, and convert into subtasks.',
+        frame: 'component',
+        layout: {
+          t: 'stack', gap: 2, pad: 2, w: '520px', children: [
+            { t: 'text', w: 60, size: 'lg', label: 'Leo Brandt – Product engineer' },
+            { t: 'row', gap: 1, align: 'center', children: [{ t: 'text', w: 20, size: 'sm', label: '▾ Checklists' }, { t: 'spacer', grow: true }, { t: 'button', variant: 'icon', label: '+' }] },
+            { t: 'stack', gap: 1, pad: 2, frame: 'card', subject: true, children: [
+              { t: 'row', gap: 1, align: 'center', note: 'Checklist header', children: [
+                { t: 'text', w: 40, size: 'sm', label: 'Onsite prep' },
+                { t: 'row', gap: 0, note: 'Progress count', children: [{ t: 'text', w: 100, size: 'xs', label: '2/5', tone: 'muted' }] },
+                { t: 'spacer', grow: true }, { t: 'button', variant: 'icon', label: '⋯' },
+              ] },
+              { t: 'progress', value: 40 },
+              { t: 'row', gap: 1, align: 'center', note: 'Checklist item', children: [{ t: 'checkbox', on: true, label: 'Send interview schedule' }, { t: 'spacer', grow: true }, { t: 'avatar', size: 'sm' }] },
+              { t: 'row', gap: 1, align: 'center', children: [{ t: 'checkbox', on: true, label: 'Book panel room' }] },
+              { t: 'row', gap: 1, align: 'center', children: [{ t: 'checkbox', label: 'Share take-home brief' }, { t: 'spacer', grow: true }, { t: 'row', gap: 0, note: 'Item assignee', children: [{ t: 'avatar', size: 'sm' }] }] },
+              { t: 'row', gap: 1, pad: 0, align: 'center', note: 'nested item, Tab to indent', children: [{ t: 'spacer', h: '1px' }, { t: 'checkbox', label: 'Confirm laptop setup' }] },
+              { t: 'row', gap: 1, align: 'center', children: [{ t: 'checkbox', label: 'Collect panel scores' }] },
+              { t: 'row', gap: 0, note: 'Add item', children: [{ t: 'input', placeholder: '+ New checklist item' }] },
+            ] },
+          ],
+        },
+        anatomy: ['Checklist header', 'Progress count', 'Checklist item', 'Item assignee', 'Add item'],
+        do: ['Show done-of-total beside the checklist name', 'Let people paste a list to create many items', 'Offer bulk check, uncheck and assign in the header menu', 'Turn an item into a subtask when it grows'],
+        dont: ['Assign one item to several people at once', 'Hide checklist progress from the list view', 'Lose item order when moving between checklists'],
+        sourceUrl: 'https://help.clickup.com/hc/en-us/articles/6309942197783-Use-task-checklists',
+      },
+      {
+        id: 'asana-subtasks',
+        source: 'asana',
+        variation: 'Subtask list',
+        name: 'Subtasks in the task pane',
+        summary: 'Asana: subtasks list inside the task pane, each with assignee and due date; filters by assignee or date and hide completed subtasks.',
+        frame: 'desktop',
+        layout: {
+          t: 'row', gap: 0, children: [
+            { t: 'stack', gap: 1, pad: 2, grow: true, children: [
+              { t: 'text', w: 30, size: 'lg', label: 'Hiring pipeline' },
+              { t: 'tabs', items: ['Overview', 'List', 'Board', 'Timeline'], active: 1, style: 'underline' },
+              { t: 'table', cols: 3, rows: 7, header: ['Task name', 'Assignee', 'Due date'] },
+            ] },
+            { t: 'stack', gap: 2, pad: 2, w: '46%', frame: 'panel', note: 'task pane', children: [
+              { t: 'row', gap: 1, align: 'center', children: [{ t: 'button', variant: 'secondary', label: '✓ Mark complete' }, { t: 'spacer', grow: true }, { t: 'button', variant: 'icon', label: '×' }] },
+              { t: 'text', w: 70, size: 'xl', label: 'Hire senior designer' },
+              { t: 'grid', cols: '1fr 2fr', gap: 1, children: [
+                { t: 'text', w: 60, size: 'xs', label: 'Assignee', tone: 'muted' }, { t: 'row', gap: 1, children: [{ t: 'avatar', size: 'sm' }, { t: 'text', w: 30, size: 'sm', label: 'Ana' }] },
+                { t: 'text', w: 60, size: 'xs', label: 'Due date', tone: 'muted' }, { t: 'text', w: 30, size: 'sm', label: 'Jan 15' },
+              ] },
+              { t: 'stack', gap: 1, subject: true, children: [
+                { t: 'row', gap: 1, align: 'center', note: 'Checklist header', children: [{ t: 'text', w: 20, size: 'sm', label: 'Subtasks' }, { t: 'spacer', grow: true }, { t: 'button', variant: 'ghost', label: 'Filter' }, { t: 'button', variant: 'icon', label: '⋯' }] },
+                { t: 'row', gap: 1, align: 'center', note: 'Checklist item', children: [{ t: 'checkbox', on: true, label: 'Write job description' }, { t: 'spacer', grow: true }, { t: 'text', w: 15, size: 'xs', label: 'Dec 4', tone: 'muted' }, { t: 'avatar', size: 'sm' }] },
+                { t: 'row', gap: 1, align: 'center', children: [{ t: 'checkbox', label: 'Screen 12 applicants' }, { t: 'spacer', grow: true }, { t: 'row', gap: 0, note: 'Due date', children: [{ t: 'text', w: 100, size: 'xs', label: 'Dec 20', tone: 'muted' }] }, { t: 'row', gap: 0, note: 'Item assignee', children: [{ t: 'avatar', size: 'sm' }] }] },
+                { t: 'row', gap: 1, align: 'center', children: [{ t: 'checkbox', label: 'Run panel interviews' }, { t: 'spacer', grow: true }, { t: 'text', w: 15, size: 'xs', label: 'Jan 8', tone: 'muted' }, { t: 'avatar', size: 'sm' }] },
+                { t: 'row', gap: 0, note: 'Add item', children: [{ t: 'button', variant: 'ghost', label: '+ Add subtask' }] },
+              ] },
+              { t: 'input', placeholder: 'Add a comment', multiline: true },
+            ] },
+          ],
+        },
+        anatomy: ['Checklist header', 'Checklist item', 'Due date', 'Item assignee', 'Add item'],
+        do: ['Give each subtask its own assignee and due date', 'Let people hide completed subtasks to cut clutter', 'Filter subtasks by assignee or due date'],
+        dont: ['Assume subtasks inherit the parent’s assignee', 'Complete subtasks when the parent is completed', 'Show subtasks to people who cannot see the parent'],
+        sourceUrl: 'https://help.asana.com/s/article/subtasks?language=en_US',
+      },
+      {
+        id: 'notion-todo-blocks',
+        source: 'notion',
+        variation: 'Inline checklist',
+        name: 'To-do list block',
+        summary: 'Notion: typing [] on a new line makes a to-do block; ticked items strike through, and drag handles nest or reorder them like any block.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 2, pad: 3, children: [
+            { t: 'row', gap: 1, align: 'center', children: [{ t: 'text', w: 30, size: 'xs', label: 'Hiring / Onboarding', tone: 'muted' }, { t: 'spacer', grow: true }, { t: 'button', variant: 'ghost', label: 'Share' }] },
+            { t: 'text', w: 50, size: 'xl', label: 'Week one for Maya' },
+            { t: 'text', lines: 2, size: 'md' },
+            { t: 'stack', gap: 1, subject: true, children: [
+              { t: 'row', gap: 0, note: 'Checklist header', children: [{ t: 'text', w: 100, size: 'lg', label: 'Before day one' }] },
+              { t: 'row', gap: 1, align: 'center', note: 'Checklist item', children: [{ t: 'text', w: 3, size: 'xs', label: '⋮⋮', tone: 'muted' }, { t: 'checkbox', on: true, label: 'Order laptop' }] },
+              { t: 'row', gap: 1, align: 'center', children: [{ t: 'text', w: 3, size: 'xs', label: '⋮⋮', tone: 'muted' }, { t: 'checkbox', on: true, label: 'Create accounts' }] },
+              { t: 'row', gap: 1, align: 'center', children: [{ t: 'text', w: 3, size: 'xs', label: '⋮⋮', tone: 'muted' }, { t: 'checkbox', label: 'Pick an onboarding buddy' }] },
+              { t: 'row', gap: 1, align: 'center', note: 'Add item', children: [{ t: 'text', w: 40, size: 'sm', label: '[] To-do', tone: 'muted' }] },
+            ] },
+            { t: 'text', lines: 3, size: 'md' },
+          ],
+        },
+        anatomy: ['Checklist header', 'Checklist item', 'Add item'],
+        do: ['Offer a typed shortcut that creates a checkbox', 'Let checkboxes live among ordinary text and headings', 'Nest items by dragging or indenting'],
+        dont: ['Force a separate panel for simple to-dos', 'Remove ticked items from view automatically', 'Turn every to-do into a tracked task'],
+        sourceUrl: 'https://www.notion.com/help/writing-and-editing-basics',
+      },
+      {
+        id: 'github-tasklist',
+        source: 'github',
+        variation: 'Inline checklist',
+        name: 'Markdown tasklist',
+        summary: 'GitHub: “- [ ]” lines in an issue render as checkboxes; the issue list shows tasklist progress, and referenced issues tick themselves when closed.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 2, pad: 3, children: [
+            { t: 'row', gap: 1, align: 'center', children: [{ t: 'text', w: 50, size: 'xl', label: 'Launch careers page #412' }, { t: 'spacer', grow: true }, { t: 'button', variant: 'secondary', label: 'Edit' }] },
+            { t: 'row', gap: 1, align: 'center', children: [{ t: 'badge', label: 'Open', tone: 'accent' }, { t: 'text', w: 40, size: 'xs', label: 'Ben opened this issue · 4 comments', tone: 'muted' }, { t: 'row', gap: 0, note: 'Progress count', children: [{ t: 'text', w: 100, size: 'xs', label: '2 of 4 tasks', tone: 'muted' }] }] },
+            { t: 'row', gap: 2, children: [
+              { t: 'stack', gap: 1, pad: 2, frame: 'card', grow: true, subject: true, children: [
+                { t: 'text', lines: 2, size: 'sm' },
+                { t: 'row', gap: 0, note: 'Checklist header', children: [{ t: 'text', w: 100, size: 'md', label: 'Launch tasks' }] },
+                { t: 'row', gap: 1, align: 'center', note: 'Checklist item', children: [{ t: 'checkbox', on: true, label: 'Write role pages' }] },
+                { t: 'row', gap: 1, align: 'center', children: [{ t: 'checkbox', on: true, label: '#409 Add apply form' }, { t: 'badge', label: 'Closed' }] },
+                { t: 'row', gap: 1, align: 'center', children: [{ t: 'checkbox', label: 'Review copy with legal' }] },
+                { t: 'row', gap: 1, align: 'center', children: [{ t: 'checkbox', label: 'Publish and announce' }] },
+              ] },
+              { t: 'stack', gap: 1, w: '220px', children: [
+                { t: 'text', w: 40, size: 'xs', label: 'Assignees', tone: 'muted' }, { t: 'avatar', size: 'sm' },
+                { t: 'text', w: 40, size: 'xs', label: 'Labels', tone: 'muted' }, { t: 'chip', label: 'website' },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Checklist header', 'Checklist item', 'Progress count'],
+        do: ['Let plain text syntax create the checklist', 'Tick items that reference closed issues automatically', 'Show tasklist progress in issue lists'],
+        dont: ['Use a long tasklist where sub-issues fit better', 'Hide which items link to other issues', 'Allow reordering across separate comments'],
+        sourceUrl: 'https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/about-tasklists',
+      },
+    ],
+  },
+]

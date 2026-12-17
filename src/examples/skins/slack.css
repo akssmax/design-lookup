@@ -1,0 +1,51 @@
+/* design-lint-ignore-file approximated product values */
+/* Approximated from the public app, 2026-12-17, not an official token set. No logos, wordmarks or artwork. */
+/* Pattern as seen in Slack: dark neutral tab rail and sidebar . Rail about 70px with labelled tabs;
+   sidebar rows 28px at 15px; unread channels bold; mention badges are pills. */
+[data-skin="slack"] {
+  --paper: light-dark(#f8f8f8, #1a1d21);
+  --surface: light-dark(#ffffff, #1a1d21);
+  --muted: light-dark(#f0f0f0, #222529);
+  --ink: light-dark(#1d1c1d, #d1d2d3);
+  --ink-2: light-dark(#454245, #d1d2d3);
+  --ink-3: light-dark(#616061, #ababad);
+  --line: light-dark(#e2e2e2, #35373b);
+  --line-strong: light-dark(#cfcfcf, #4a4c50);
+  --accent: light-dark(#1264a3, #1d9bd1);
+  --accent-ink: light-dark(#ffffff, #111111); /* brand hue nudged to 4.5:1 both ways */
+  --accent-soft: light-dark(#e8f5fa, #1d2a33);
+  --radius: 8px;
+  --radius-sm: 6px;
+  --font-sans: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --nav-w: 16.25rem;
+  --nav-rail-w: 4.375rem;
+  --nav-row: 1.75rem;
+  --nav-font: 0.9375rem;
+  --nav-label-font: 0.9375rem;
+  --nav-pad: 0.5rem;
+  --nav-bg: #3f0e40; /* Aubergine, the default theme */
+  --nav-ink: rgb(255 255 255 / 0.7);
+  --nav-ink-strong: #ffffff;
+  --nav-ink-muted: rgb(255 255 255 / 0.55);
+  --nav-line: rgb(255 255 255 / 0.1);
+  --nav-hover: #350d36;
+  --nav-sel: #1164a3;
+  --nav-sel-ink: #ffffff;
+  --nav-sel-weight: 700;
+  --nav-item-radius: 6px;
+  --nav-rail-bg: #350d36;
+  --nav-rail-ink: rgb(255 255 255 / 0.8);
+  --nav-rail-sel: rgb(255 255 255 / 0.2);
+  --nav-rail-sel-ink: #ffffff;
+  --nav-pill-w: 2.25rem;
+  --nav-pill-h: 2.25rem;
+  --nav-badge: #cd2553;
+  --nav-badge-ink: #ffffff;
+  --nav-main: light-dark(#ffffff, #1a1d21);
+  /* Search: a type list on the left, filter chips above messages, bold matches on a light tint. */
+  --sr-chip: 2rem;
+  --sr-chip-radius: 8px;
+  --sr-title: 0.9375rem;
+  --sr-tab-sel: light-dark(#e8f5fa, #1d2a33);
+  --sr-mark: light-dark(#fff4c2, #594a14);
+}

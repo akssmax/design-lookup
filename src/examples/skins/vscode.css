@@ -1,0 +1,46 @@
+/* design-lint-ignore-file published theme values */
+/* VS Code default themes. Source: microsoft/vscode (MIT), extensions/theme-defaults/themes/light_modern.json and
+   dark_modern.json, fetched 2026-12-17: activityBar.*, activityBarBadge.*, sideBar.*, editor.*, focusBorder,
+   list.activeSelectionBackground / hoverBackground (light), descriptionForeground, input.border, panel.border.
+   Dark list hover and selection are the workbench defaults the Modern dark theme inherits (#2A2D2E, #37373D).
+   Activity Bar 48px with a 2px marker, 24px icons; side bar rows 22px at 13px; section headers 11px uppercase. */
+[data-skin="vscode"] {
+  --paper: light-dark(#f8f8f8, #181818);
+  --surface: light-dark(#ffffff, #1f1f1f);
+  --muted: light-dark(#e8e8e8, #2a2d2e);
+  --ink: light-dark(#3b3b3b, #cccccc);
+  --ink-2: light-dark(#3b3b3b, #cccccc);
+  --ink-3: light-dark(#676767, #a2a2a2); /* nudged to ≥4.5:1 on every surface (QA R7-11) */
+  --line: light-dark(#e5e5e5, #2b2b2b);
+  --line-strong: light-dark(#cecece, #3c3c3c);
+  --accent: light-dark(#005fb8, #0088f0);
+  --accent-ink: light-dark(#ffffff, #111111); /* brand hue nudged to 4.5:1 both ways */
+  --accent-soft: light-dark(#e4e6f1, #37373d);
+  --radius: 4px;
+  --radius-sm: 2px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Ubuntu", sans-serif;
+  --nav-w: 16.5rem;
+  --nav-rail-w: 3rem;
+  --nav-row: 1.375rem;
+  --nav-font: 0.8125rem;
+  --nav-label-font: 0.6875rem;
+  --nav-label-case: uppercase;
+  --nav-indent: 0.5rem;
+  --nav-pad: 0px;
+  --nav-bg: light-dark(#f8f8f8, #181818);
+  --nav-ink: light-dark(#3b3b3b, #cccccc);
+  --nav-hover: light-dark(#f2f2f2, #2a2d2e);
+  --nav-sel: light-dark(#e8e8e8, #37373d);
+  --nav-sel-ink: light-dark(#000000, #ffffff);
+  --nav-sel-weight: 400;
+  --nav-item-radius: 0px;
+  --nav-rail-bg: light-dark(#f8f8f8, #181818);
+  --nav-rail-ink: light-dark(#616161, #868686);
+  --nav-rail-sel: transparent;
+  --nav-rail-sel-ink: light-dark(#1f1f1f, #d7d7d7);
+  --nav-bar: 2px;
+  --nav-bar-color: light-dark(#005fb8, #0078d4);
+  --nav-badge: light-dark(#005fb8, #0078d4);
+  --nav-badge-ink: #ffffff;
+  --nav-main: light-dark(#ffffff, #1f1f1f);
+}

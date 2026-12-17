@@ -1,0 +1,101 @@
+import { defineExamples } from './types'
+
+const OPEN = ['Open', 'Closed']
+const UNDO = ['Just deleted', 'Recently deleted', 'List']
+
+export default defineExamples({
+  slug: 'confirm-destructive',
+  load: () => import('./confirm-destructive'),
+  examples: [
+    // Variations: neutral skin
+    {
+      id: 'undo-instead-of-confirm',
+      component: 'UndoInsteadOfConfirm',
+      title: 'Undo instead of confirm',
+      caption: 'Delete acts at once; a bar offers Undo (⌘Z) and Recently deleted keeps issues for 30 days, so nothing asks first.',
+      uiSdk: ['button', 'tooltip'],
+      frame: 'desktop',
+      states: UNDO,
+    },
+    {
+      id: 'confirm-dialog',
+      component: 'ConfirmDialog',
+      title: 'Confirm dialog',
+      caption: 'One question names the file and what is lost; Cancel has focus and the red button says Delete file.',
+      uiSdk: ['dialog', 'button'],
+      frame: 'desktop',
+      subject: 'Dialog',
+      states: OPEN,
+    },
+    {
+      id: 'type-to-confirm',
+      component: 'TypeToConfirm',
+      title: 'Type to confirm',
+      caption: 'Deleting a workspace asks for its exact name; the button unlocks only on a match, and pasting works.',
+      uiSdk: ['dialog', 'field', 'input'],
+      frame: 'desktop',
+      subject: 'Dialog',
+      states: OPEN,
+    },
+    {
+      id: 'inline-confirm',
+      component: 'InlineConfirm',
+      title: 'Inline confirm',
+      caption: 'A small bubble over the row’s Delete asks once and says what else changes; the rest of the table stays usable.',
+      uiSdk: ['popover', 'button'],
+      frame: 'desktop',
+      subject: 'Dialog',
+      states: OPEN,
+    },
+    // Variants: system skins
+    {
+      id: 'linear-delete-undo',
+      component: 'LinearDeleteUndo',
+      title: 'Delete, undo or restore',
+      caption: 'Pattern as seen in Linear: ⌘⌫ deletes without asking, ⌘Z undoes, and deleted issues wait 30 days in the archive.',
+      uiSdk: ['button', 'tooltip'],
+      frame: 'desktop',
+      states: UNDO,
+    },
+    {
+      id: 'carbon-danger-modal',
+      component: 'CarbonDangerModal',
+      title: 'Danger modal',
+      caption: 'Pattern as seen in Carbon: the title names bucket and action, and a full-bleed red button repeats the verb.',
+      uiSdk: ['dialog', 'button'],
+      frame: 'desktop',
+      subject: 'Dialog',
+      states: OPEN,
+    },
+    {
+      id: 'github-delete-repository',
+      component: 'GithubDeleteRepository',
+      title: 'Delete repository',
+      caption: 'Pattern as seen in GitHub: the Danger Zone ends settings; two acknowledgements, then the full repository name.',
+      uiSdk: ['dialog', 'field', 'input'],
+      frame: 'desktop',
+      subject: 'Dialog',
+      states: OPEN,
+    },
+    {
+      id: 'vercel-delete-project',
+      component: 'VercelDeleteProject',
+      title: 'Delete project',
+      caption: 'Pattern as seen in Vercel: the last settings section; Continue unlocks once the name and a fixed phrase both match.',
+      uiSdk: ['dialog', 'field', 'input'],
+      frame: 'desktop',
+      subject: 'Dialog',
+      states: OPEN,
+    },
+    {
+      id: 'ant-popconfirm',
+      component: 'AntPopconfirm',
+      title: 'Popconfirm',
+      caption: 'Pattern as seen in Ant Design: a bubble above the row’s Delete link with a warning icon, a description and a danger button.',
+      uiSdk: ['popover', 'button'],
+      frame: 'desktop',
+      subject: 'Dialog',
+      states: OPEN,
+    },
+  ],
+})

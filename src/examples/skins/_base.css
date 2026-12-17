@@ -1,0 +1,379 @@
+/* design-lint-ignore-file skins hold published token values from each design system */
+/*
+ * Skin base. An example root carries data-skin="<system>"; each skin file only assigns role variables.
+ * Core roles (app tokens from src/styles.css): --paper --surface --muted --ink --ink-2 --ink-3 --line --line-strong
+ *   --accent --accent-soft --accent-ink --radius --radius-sm --font-sans --shadow-pop --scrim --focus
+ * Component roles, defaults below: --nav-* (side navigation, incl. --nav-row-compact), --dt-* (data table),
+ *   --ft-* (filters), --sb-* (status badge sizes), --sr-* (search results), --tag-radius,
+ *   --tone-{neutral,success,warning,critical,info,discovery}-{bg,ink,solid,on}, --ui-* (ui-sdk re-points).
+ * Not roles (set at runtime by ui-sdk or the markup): --tree-level --anchor-width --active-tab-left --active-tab-width.
+ * Colours use light-dark() so they follow the page theme. ui-sdk tokens are re-pointed here because :root resolves them once.
+ * :where() keeps these defaults at zero specificity so any skin file overrides them whatever the load order.
+ * [data-live-example] (every example frame) gets them too, so neutral examples without a skin still have tones.
+ */
+:where([data-skin], [data-live-example]) {
+  --nav-w: 16rem;
+  --nav-rail-w: 4.5rem;
+  --nav-row: 2rem;
+  --nav-row-compact: 2.75rem;
+  --nav-pad: 0.5rem;
+  --nav-gap: 1px;
+  --nav-indent: 0.75rem;
+  --nav-font: 0.875rem;
+  --nav-label-font: 0.75rem;
+  --nav-label-case: none;
+  --nav-label-track: 0;
+  --nav-icon: 1rem;
+  --nav-bg: var(--paper);
+  --nav-ink: var(--ink-2);
+  --nav-ink-strong: var(--ink);
+  --nav-ink-muted: var(--ink-3);
+  --nav-line: var(--line);
+  --nav-hover: var(--muted);
+  --nav-sel: var(--muted);
+  --nav-sel-ink: var(--ink);
+  --nav-sel-weight: 500;
+  --nav-bar: 0px;
+  --nav-bar-color: var(--accent);
+  --nav-item-radius: var(--radius-sm);
+  --nav-rail-bg: var(--nav-bg);
+  --nav-rail-ink: var(--nav-ink);
+  --nav-rail-sel: var(--nav-sel);
+  --nav-rail-sel-ink: var(--nav-sel-ink);
+  --nav-pill-w: 3.5rem;
+  --nav-pill-h: 2rem;
+  --nav-badge: var(--accent);
+  --nav-badge-ink: var(--accent-ink);
+  --nav-main: var(--surface);
+  --nav-header-h: 3rem;
+  --nav-bar-bg: var(--surface);
+  --nav-header-ink: var(--ink);
+  --nav-header-muted: var(--ink-3);
+  --nav-header-hover: var(--muted);
+  --nav-header-line: var(--line);
+
+  --ui-background: var(--surface);
+  --ui-foreground: var(--ink);
+  --ui-muted: var(--muted);
+  --ui-muted-foreground: var(--ink-3);
+  --ui-border: var(--line);
+  --ui-input: var(--line-strong);
+  --ui-primary: var(--ink);
+  --ui-primary-foreground: var(--surface);
+  --ui-radius: var(--radius-sm);
+  --ui-font-sans: var(--font-sans);
+
+  font-family: var(--font-sans);
+  font-size: var(--nav-font);
+  background: var(--nav-main);
+  color: var(--ink);
+}
+
+/* SideNav hooks: sizes and the active marker come from the skin's --nav-* tokens. */
+[data-skin] [data-nav-row] {
+  position: relative;
+  min-height: var(--nav-row);
+  border-radius: var(--nav-item-radius);
+  color: var(--nav-ink);
+}
+[data-skin] [data-nav-row]:hover { background: var(--nav-hover); color: var(--nav-ink-strong); }
+[data-skin] [data-nav-row][data-active] {
+  background: var(--nav-sel);
+  color: var(--nav-sel-ink);
+  font-weight: var(--nav-sel-weight);
+}
+[data-skin] [data-nav-row]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--nav-bar);
+  background: var(--nav-bar-color);
+  opacity: 0;
+}
+[data-skin] [data-nav-row][data-active]::before { opacity: 1; }
+[data-skin] [data-nav-label] {
+  min-height: var(--nav-row);
+  font-size: var(--nav-label-font);
+  text-transform: var(--nav-label-case);
+  letter-spacing: var(--nav-label-track);
+  color: var(--nav-ink-muted);
+}
+[data-skin] [data-nav-indent] { padding-inline-start: calc((var(--tree-level, 1) - 1) * var(--nav-indent) + 0.375rem); }
+/* Guide line beside nested rows, centred under the parent's leading icon. */
+[data-skin] [data-nav-guides] { position: relative; }
+[data-skin] [data-nav-guides]::before {
+  content: "";
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-start: calc((var(--tree-level, 1) - 1) * var(--nav-indent) + 0.875rem);
+  width: 1px;
+  background: var(--nav-line);
+}
+/* Inside a guided group, nested rows start right of the line (their highlight never covers it). */
+[data-skin] [data-nav-guides] [data-nav-indent] {
+  margin-inline-start: calc((var(--tree-level, 1) - 1) * var(--nav-indent));
+  padding-inline-start: 0.5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-skin] * { transition-duration: 0s !important; }
+}
+
+/* Phone widths: rows and targets reach 44px (visual-quality §2b). */
+[data-skin][data-mode="compact"] { --nav-row: var(--nav-row-compact); } /* a skin whose rows are taller sets --nav-row-compact */
+
+/* The app's global button rule sets a 44px minimum (a touch target for app chrome); examples size their own buttons. */
+[data-skin] [data-slot="button"] { min-width: 0; }
+
+/* In the components layer: beats ui-sdk's web.css trigger chrome, still loses to Tailwind utilities. */
+@layer components {
+  [data-skin] [data-nav-plain] {
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    white-space: normal;
+    justify-content: flex-start;
+  }
+  /* ui-sdk's layer colours every link with --ui-foreground; inside a skin, links take their container's ink (e.g. Carbon's dark header). */
+  [data-skin] a { color: inherit; text-decoration: none; }
+  /* Toolbars in examples are layout only; ui-sdk's boxed toolbar chrome would draw a white card. */
+  [data-skin] [data-slot="toolbar"] { background: transparent; border: 0; padding: 0; border-radius: 0; box-shadow: none; }
+  /* ui-sdk gives select triggers a 12rem floor; example layouts size them. */
+  [data-skin] [data-slot="select-trigger"] { min-width: 0; }
+}
+
+/* ── DataTable and Filters tokens: every skin can override these. ───────── */
+:where([data-skin], [data-live-example]) {
+  --dt-row: 3rem;
+  --dt-head: 3rem;
+  --dt-font: 0.875rem;
+  --dt-head-font: 0.875rem;
+  --dt-head-weight: 600;
+  --dt-pad: 1rem;
+  --dt-control: 2rem;
+  --dt-toolbar: 3rem;
+  --dt-footer: 3rem;
+  --dt-bg: var(--surface);
+  --dt-cell: var(--surface);
+  --dt-ink: var(--ink-2);
+  --dt-head-bg: var(--surface);
+  --dt-head-ink: var(--ink);
+  --dt-line: var(--line);
+  --dt-hover: var(--muted);
+  --dt-sel: var(--accent-soft);
+  --dt-link: var(--ink);
+  --dt-expanded: var(--paper);
+  --dt-group: var(--paper);
+  --dt-toolbar-bg: var(--surface);
+  --dt-footer-bg: var(--surface);
+  --dt-batch: var(--accent);
+  --dt-batch-ink: var(--accent-ink);
+  --dt-batch-hover: color-mix(in srgb, black 12%, var(--accent));
+  --dt-edited: light-dark(#fdf6d8, #3a3214);
+  --dt-edge-shadow: light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.5));
+  --tag-radius: 999px;
+  --tone-neutral-bg: var(--muted);
+  --tone-neutral-ink: var(--ink-2);
+  --tone-success-bg: light-dark(#dcf5e3, #133a22);
+  --tone-success-ink: light-dark(#14532d, #a7e8bd);
+  --tone-warning-bg: light-dark(#fdf0c8, #3d3010);
+  --tone-warning-ink: light-dark(#713f12, #f5d48a);
+  --tone-critical-bg: light-dark(#fde1e1, #45191b);
+  --tone-critical-ink: light-dark(#8a1c1c, #f8b4b4);
+  --tone-info-bg: light-dark(#dbeafe, #172b4d);
+  --tone-info-ink: light-dark(#1e3a8a, #a9c7fb);
+  --tone-discovery-bg: light-dark(#f1e8fd, #2e1f47);
+  --tone-discovery-ink: light-dark(#5b21b6, #d6c2fb);
+  /* solid fills for bold badges, with the text colour that sits on them */
+  --tone-neutral-solid: light-dark(#525252, #a3a3a3);
+  --tone-neutral-on: light-dark(#ffffff, #111111);
+  --tone-success-solid: light-dark(#15803d, #4ade80);
+  --tone-success-on: light-dark(#ffffff, #052e16);
+  --tone-warning-solid: light-dark(#b45309, #fbbf24);
+  --tone-warning-on: light-dark(#ffffff, #1c1300);
+  --tone-critical-solid: light-dark(#b91c1c, #f87171);
+  --tone-critical-on: light-dark(#ffffff, #2a0505);
+  --tone-info-solid: light-dark(#1d4ed8, #60a5fa);
+  --tone-info-on: light-dark(#ffffff, #0b1730);
+  --tone-discovery-solid: light-dark(#7e22ce, #c084fc);
+  --tone-discovery-on: light-dark(#ffffff, #1e0b33);
+  /* status badge */
+  --sb-h: 1.375rem;
+  --sb-pad: 0.5rem;
+  --sb-font: 0.75rem;
+  --sb-weight: 500;
+  --sb-case: none;
+  --sb-track: normal;
+  --sb-radius: var(--tag-radius);
+  --sb-max: 12.5rem;
+  --sb-dot: 0.5rem;
+  /* search results */
+  --sr-page: var(--surface);
+  --sr-scrim: var(--paper);
+  --sr-panel: var(--surface);
+  --sr-control: 2.25rem;
+  --sr-field-radius: var(--radius-sm);
+  --sr-tab: 2.5rem;
+  --sr-tab-line: var(--accent);
+  --sr-tab-sel: var(--accent-soft);
+  --sr-option: 2rem;
+  --sr-chip: 2rem;
+  --sr-chip-radius: 999px;
+  --sr-chip-on: var(--accent);
+  --sr-chip-on-bg: var(--accent-soft);
+  --sr-link: var(--ink);
+  --sr-title: 0.9375rem;
+  --sr-mark: light-dark(#fff1a8, #5c4b00);
+  --sr-mark-ink: var(--ink);
+  --sr-submit: var(--accent);
+  --sr-submit-ink: var(--accent-ink);
+
+  --ft-page: var(--surface);
+  --ft-bar-bg: var(--surface);
+  --ft-panel-bg: var(--paper);
+  --ft-panel-w: 16rem;
+  --ft-control: 2.25rem;
+  --ft-field-radius: var(--radius-sm);
+  --ft-pill: 2rem;
+  --ft-pill-radius: 999px;
+  --ft-pill-bg: var(--surface);
+  --ft-pill-ink: var(--ink);
+  --ft-pill-line: var(--line-strong);
+  --ft-option: 2.25rem;
+  --ft-hover: var(--muted);
+  --ft-link: var(--accent);
+  --ft-badge: var(--accent);
+  --ft-badge-ink: var(--accent-ink);
+  --ft-tabs: 2.75rem;
+  --ft-tab: 2rem;
+  --ft-tab-sel: var(--muted);
+  --ft-group: var(--paper);
+  --ft-active: var(--accent-soft);
+  --ft-active-ink: var(--ink);
+  --ft-secondary: var(--ink);
+  --ft-secondary-ink: var(--surface);
+  --ft-chip: 2rem;
+  --ft-chip-radius: var(--radius-sm);
+  --ft-chip-line: var(--line-strong);
+  --ft-chip-sel: var(--accent-soft);
+  --ft-chip-sel-ink: var(--ink);
+  --ft-sheet-bg: var(--surface);
+  --ft-sheet-radius: 1rem;
+}
+
+/* Phone widths: rows, controls and chips reach 44px. Tables nested in a skinned page carry data-mode themselves. */
+:is([data-skin][data-mode="compact"], [data-skin] [data-mode="compact"]) {
+  --sr-control: 2.75rem;
+  --sr-tab: 2.75rem;
+  --sr-option: 2.75rem;
+  --sr-chip: 2.75rem;
+  --dt-row: 3rem;
+  --dt-control: 2.75rem;
+  --dt-pad: 0.75rem;
+  --ft-control: 2.75rem;
+  --ft-pill: calc(2.75rem + 2px); /* the 1px border sits outside the 44px buttons */
+  --ft-option: 2.75rem;
+  --ft-chip: 2.75rem;
+  --ft-tab: 2.75rem;
+  --ft-tabs: 3.25rem;
+}
+
+[data-skin] [data-dt-row]:hover > * { background: var(--dt-hover); }
+[data-skin] [data-dt-row][data-selected] > * { background: var(--dt-sel); }
+[data-skin] [data-edited] { background: var(--dt-edited) !important; }
+[data-skin] [data-dt-edge="start"] { box-shadow: inset -1px 0 var(--dt-line), 6px 0 6px -6px var(--dt-edge-shadow); }
+[data-skin] [data-dt-edge="end"] { box-shadow: inset 1px 0 var(--dt-line), -6px 0 6px -6px var(--dt-edge-shadow); }
+[data-skin] [role="gridcell"]:focus-visible,
+[data-skin] [role="gridcell"][data-active]:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+[data-skin] [data-tone] { background: var(--tone-neutral-bg); color: var(--tone-neutral-ink); }
+[data-skin] [data-tone="success"] { background: var(--tone-success-bg); color: var(--tone-success-ink); }
+[data-skin] [data-tone="warning"] { background: var(--tone-warning-bg); color: var(--tone-warning-ink); }
+[data-skin] [data-tone="critical"] { background: var(--tone-critical-bg); color: var(--tone-critical-ink); }
+[data-skin] [data-tone="info"] { background: var(--tone-info-bg); color: var(--tone-info-ink); }
+[data-skin] [data-dt-check] { flex-shrink: 0; }
+:is([data-skin][data-mode="compact"], [data-skin] [data-mode="compact"]) [data-dt-target] { min-width: 2.75rem !important; min-height: 2.75rem !important; }
+:is([data-skin][data-mode="compact"], [data-skin] [data-mode="compact"]) a[data-dt-target] { display: inline-flex; align-items: center; }
+:is([data-skin][data-mode="compact"], [data-skin] [data-mode="compact"]) [data-dt-pencil] { opacity: 1; }
+/* A 44px checkbox on phones: the button grows, a 16px box is drawn in its middle. */
+:is([data-skin][data-mode="compact"], [data-skin] [data-mode="compact"]) [data-dt-check] {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.75rem;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+:is([data-skin][data-mode="compact"], [data-skin] [data-mode="compact"]) [data-dt-check]::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 0.5rem);
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: var(--surface);
+}
+:is([data-skin][data-mode="compact"], [data-skin] [data-mode="compact"]) [data-dt-check]:is([aria-checked="true"], [aria-checked="mixed"])::before { border-color: var(--accent); background: var(--accent); }
+:is([data-skin][data-mode="compact"], [data-skin] [data-mode="compact"]) [data-dt-check] > * { position: relative; z-index: 1; color: var(--accent-ink); }
+
+/* Status badge: data-status picks the tone; the component paints its own layers from these. */
+[data-skin] [data-sb] { --sb-bg: var(--tone-neutral-bg); --sb-ink: var(--tone-neutral-ink); --sb-solid: var(--tone-neutral-solid); --sb-on: var(--tone-neutral-on); }
+[data-skin] [data-sb][data-status="success"] { --sb-bg: var(--tone-success-bg); --sb-ink: var(--tone-success-ink); --sb-solid: var(--tone-success-solid); --sb-on: var(--tone-success-on); }
+[data-skin] [data-sb][data-status="warning"] { --sb-bg: var(--tone-warning-bg); --sb-ink: var(--tone-warning-ink); --sb-solid: var(--tone-warning-solid); --sb-on: var(--tone-warning-on); }
+[data-skin] [data-sb][data-status="critical"] { --sb-bg: var(--tone-critical-bg); --sb-ink: var(--tone-critical-ink); --sb-solid: var(--tone-critical-solid); --sb-on: var(--tone-critical-on); }
+[data-skin] [data-sb][data-status="info"] { --sb-bg: var(--tone-info-bg); --sb-ink: var(--tone-info-ink); --sb-solid: var(--tone-info-solid); --sb-on: var(--tone-info-on); }
+[data-skin] [data-sb][data-status="discovery"] { --sb-bg: var(--tone-discovery-bg); --sb-ink: var(--tone-discovery-ink); --sb-solid: var(--tone-discovery-solid); --sb-on: var(--tone-discovery-on); }
+
+/*
+ * Avatar (Ava in _kit): one box per size, initials at 0.42 of the box, optically centred, and one tone set.
+ * Skins re-point --ava-{0..4}-{bg,ink}; the defaults reuse the soft feedback tones, whose inks pass 4.5:1.
+ * In the components layer, so a className on one avatar still wins.
+ */
+:where([data-skin], [data-live-example]) {
+  --ava-0-bg: var(--tone-info-bg);      --ava-0-ink: var(--tone-info-ink);
+  --ava-1-bg: var(--tone-success-bg);   --ava-1-ink: var(--tone-success-ink);
+  --ava-2-bg: var(--tone-discovery-bg); --ava-2-ink: var(--tone-discovery-ink);
+  --ava-3-bg: var(--tone-warning-bg);   --ava-3-ink: var(--tone-warning-ink);
+  --ava-4-bg: var(--tone-neutral-bg);   --ava-4-ink: var(--tone-neutral-ink);
+}
+@layer components {
+  [data-ava][data-ava] {
+    width: var(--ava);
+    height: var(--ava);
+    font-size: calc(var(--ava) * 0.42);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+  [data-ava="xs"] { --ava: 1.25rem; }
+  [data-ava="sm"] { --ava: 1.5rem; }
+  [data-ava="md"] { --ava: 2rem; }
+  [data-ava="lg"] { --ava: 2.5rem; }
+  [data-ava] [data-slot="avatar-fallback"] {
+    line-height: 1;
+    text-box: trim-both cap alphabetic; /* centres the capitals, not the line box */
+  }
+  [data-ava-tone="0"][data-ava-tone] { background: var(--ava-0-bg); color: var(--ava-0-ink); }
+  [data-ava-tone="1"][data-ava-tone] { background: var(--ava-1-bg); color: var(--ava-1-ink); }
+  [data-ava-tone="2"][data-ava-tone] { background: var(--ava-2-bg); color: var(--ava-2-ink); }
+  [data-ava-tone="3"][data-ava-tone] { background: var(--ava-3-bg); color: var(--ava-3-ink); }
+  [data-ava-tone="4"][data-ava-tone] { background: var(--ava-4-bg); color: var(--ava-4-ink); }
+}
+
+/* ui-sdk sizes an icon-only button at 2rem with `[aria-label]:has(> svg:only-child)`. :only-child ignores text, so a
+   labelled button with an icon *and* words ("Schedule", "Balanced") matched too and shrank to 32px. Kit text buttons
+   (btn(), Btn) size to their content; a width utility on the caller (w-full, size-8) still wins from the utilities layer. */
+@layer components {
+  .kit-btn.kit-btn.kit-btn.kit-btn {
+    width: auto;
+  }
+
+  /* ui-sdk's Listbox is a fixed 16rem card; in examples it fills whatever holds it. */
+  :is([data-skin], [data-live-example]) [data-slot="listbox"] {
+    width: auto;
+  }
+}

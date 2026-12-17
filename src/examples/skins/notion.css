@@ -1,0 +1,38 @@
+/* design-lint-ignore-file approximated product values */
+/* Approximated from the public app, 2026-12-17, not an official token set. No logos, wordmarks or artwork. */
+/* Pattern as seen in Notion: warm-grey sidebar 240px, rows 30px at 14px, 12px section labels, emoji or doc icons,
+   hover reveals + and ... on each page row. */
+[data-skin="notion"] {
+  --paper: light-dark(#f8f8f7, #202020);
+  --surface: light-dark(#ffffff, #191919);
+  --muted: light-dark(#efefed, #2c2c2c);
+  --ink: light-dark(#32302c, #e3e2e0);
+  --ink-2: light-dark(#5f5e5b, #c4c3c0);
+  --ink-3: light-dark(#6b6b69, #959491); /* nudged to ≥4.5:1 on every surface (QA R7-11) */
+  --line: light-dark(#ebebea, #2f2f2f);
+  --line-strong: light-dark(#dcdcda, #3a3a3a);
+  --accent: light-dark(#1c78d2, #2383e2);
+  --accent-ink: light-dark(#ffffff, #111111); /* brand hue nudged to 4.5:1 both ways */
+  --accent-soft: light-dark(#e7f3f8, #143a4e);
+  --radius: 8px;
+  --radius-sm: 6px;
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, sans-serif;
+  --nav-w: 15rem;
+  --nav-row: 1.875rem;
+  --nav-font: 0.875rem;
+  --nav-label-font: 0.75rem;
+  --nav-indent: 0.625rem;
+  --nav-bg: light-dark(#f8f8f7, #202020);
+  --nav-ink: light-dark(#5f5e5b, #c4c3c0);
+  --nav-hover: light-dark(#efefed, #2c2c2c);
+  --nav-sel: light-dark(#efefed, #2c2c2c);
+  --nav-sel-ink: light-dark(#32302c, #f0efed);
+  --nav-sel-weight: 500;
+  --nav-main: light-dark(#ffffff, #191919);
+  /* Search window: soft yellow match, quiet chips, 16px query. */
+  --sr-page: var(--paper);
+  --sr-scrim: light-dark(#f7f7f5, #191919);
+  --sr-chip: 1.75rem;
+  --sr-chip-radius: 999px;
+  --sr-mark: light-dark(#fbf3db, #56451d);
+}

@@ -1,0 +1,43 @@
+/* design-lint-ignore-file approximated product values */
+/* Approximated from the public app, 2026-12-17, not an official token set. No logos, wordmarks or artwork. */
+/* Pattern as seen in the Stripe Dashboard invoices list: greys with the purple accent. Status tabs with counts, dashed
+   "+ filter" chips, Edit columns and Export above, 40px rows at 14px, quiet status badges, an overflow menu on every row
+   and a "Viewing 1–20 of N results" footer with Previous and Next. */
+[data-skin="stripe"] {
+  --paper: light-dark(#f6f8fa, #0d1117);
+  --surface: light-dark(#ffffff, #161b22);
+  --muted: light-dark(#f2f4f7, #21262d);
+  --ink: light-dark(#1a1f36, #e6edf3);
+  --ink-2: light-dark(#3c4257, #c9d1d9);
+  --ink-3: light-dark(#5e6478, #9ba3ae);
+  --line: light-dark(#e3e8ee, #30363d);
+  --line-strong: light-dark(#c1c9d2, #484f58);
+  --accent: light-dark(#635bff, #7c76ff);
+  --accent-ink: light-dark(#ffffff, #111111); /* brand hue nudged to 4.5:1 both ways */
+  --accent-soft: light-dark(#f2f1ff, #2b2a52);
+  --radius: 8px;
+  --radius-sm: 6px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Ubuntu, sans-serif;
+  --nav-main: light-dark(#ffffff, #161b22);
+
+  --dt-row: 2.5rem;
+  --dt-head: 2.25rem;
+  --dt-font: 0.875rem;
+  --dt-head-font: 0.75rem;
+  --dt-head-weight: 600;
+  --dt-pad: 0.75rem;
+  --dt-control: 1.75rem;
+  --dt-head-ink: light-dark(#5e6478, #9ba3ae);
+  --dt-hover: light-dark(#f6f8fa, #1c2128);
+  --dt-sel: light-dark(#f2f4f7, #21262d);
+  --dt-ink: light-dark(#3c4257, #c9d1d9);
+  --tag-radius: 4px;
+  --tone-success-bg: light-dark(#d7f7c2, #11351c);
+  --tone-success-ink: light-dark(#05690d, #8fe39e);
+  --tone-info-bg: light-dark(#e3ecfa, #172a45);
+  --tone-info-ink: light-dark(#1d4f91, #a9c7fb);
+  --tone-warning-bg: light-dark(#fcedb9, #3b2e0c);
+  --tone-warning-ink: light-dark(#a82c00, #f4c770);
+  --tone-critical-bg: light-dark(#ffe7f2, #43172a);
+  --tone-critical-ink: light-dark(#b3093c, #f7a5c3);
+}

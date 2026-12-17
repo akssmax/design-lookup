@@ -1,0 +1,44 @@
+/* design-lint-ignore-file approximated product values */
+/* Approximated from the public app, 2026-12-17, not an official token set. No logos, wordmarks or artwork. */
+/* Pattern as seen in Discord: neutral greys. Server rail 72px with 48px round icons and a white pill at the left edge
+   (8px unread, 40px selected); channel list 240px, rows 32px at 16px; categories 12px uppercase; user panel 52px. */
+[data-skin="discord"] {
+  --paper: light-dark(#f2f3f5, #2b2d31);
+  --surface: light-dark(#ffffff, #313338);
+  --muted: light-dark(#e3e5e8, #404249);
+  --ink: light-dark(#060607, #f2f3f5);
+  --ink-2: light-dark(#313338, #dbdee1);
+  --ink-3: light-dark(#5c5e66, #949ba4);
+  --line: light-dark(#e1e2e4, #1f2023);
+  --line-strong: light-dark(#d4d7dc, #3f4147);
+  --accent: light-dark(#5865f2, #8a93f6);
+  --accent-ink: light-dark(#ffffff, #111111); /* brand hue nudged to 4.5:1 both ways */
+  --accent-soft: light-dark(#e6e8fd, #3c4270);
+  --radius: 8px;
+  --radius-sm: 4px;
+  --font-sans: "gg sans", "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --nav-w: 15rem;
+  --nav-rail-w: 4.5rem;
+  --nav-row: 2rem;
+  --nav-font: 1rem;
+  --nav-label-font: 0.75rem;
+  --nav-label-case: uppercase;
+  --nav-label-track: 0.02em;
+  --nav-pad: 0.5rem;
+  --nav-bg: light-dark(#f2f3f5, #2b2d31);
+  --nav-ink: light-dark(#5c5e66, #949ba4);
+  --nav-ink-strong: light-dark(#060607, #f2f3f5);
+  --nav-hover: light-dark(#e3e5e8, #35373c);
+  --nav-sel: light-dark(#d7d9dc, #404249);
+  --nav-sel-ink: light-dark(#060607, #ffffff);
+  --nav-sel-weight: 500;
+  --nav-item-radius: 4px;
+  --nav-rail-bg: light-dark(#e3e5e8, #1e1f22);
+  --nav-rail-ink: light-dark(#313338, #dbdee1);
+  --nav-rail-sel: light-dark(#ffffff, #313338);
+  --nav-pill-w: 3rem;
+  --nav-pill-h: 3rem;
+  --nav-badge: light-dark(#d83c3e, #f23f43);
+  --nav-badge-ink: #ffffff;
+  --nav-main: light-dark(#ffffff, #313338);
+}

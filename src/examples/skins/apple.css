@@ -1,0 +1,24 @@
+/* design-lint-ignore-file approximated product values */
+/* iOS tab bar: approximated from the public app and Apple's Human Interface Guidelines, 2026-12-17, not an official
+   token set (Apple publishes none). A few labelled tabs floating at the bottom, small labels, the selected tab tinted.
+   Neutrals follow the iOS grouped backgrounds and labels. No Apple fonts, symbols, logos or artwork. */
+[data-skin="apple"] {
+  --paper: light-dark(#f2f2f7, #000000);
+  --surface: light-dark(#ffffff, #1c1c1e);
+  --muted: light-dark(#e5e5ea, #2c2c2e);
+  --ink: light-dark(#000000, #ffffff);
+  --ink-2: light-dark(#3c3c43, #ebebf5);
+  --ink-3: light-dark(#656568, #949499); /* nudged to ≥4.5:1 on every surface (QA R7-11) */
+  --line: light-dark(#d1d1d6, #38383a);
+  --line-strong: light-dark(#c7c7cc, #48484a);
+  --accent: light-dark(#0062cc, #56aaff); /* iOS systemBlue, deepened/lightened to reach 4.5:1 as text (QA R7-11) */
+  --accent-ink: #ffffff;
+  --accent-soft: light-dark(#e5f1ff, #0a2a4d);
+  --radius: 26px;
+  --radius-sm: 10px;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --nav-font: 1.0625rem;
+  --nav-main: light-dark(#f2f2f7, #000000);
+  --nav-badge: light-dark(#ff3b30, #ff453a);
+  --nav-badge-ink: #ffffff;
+}

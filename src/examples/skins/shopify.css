@@ -1,0 +1,85 @@
+/* design-lint-ignore-file approximated product values */
+/* Shopify admin: approximated from the public app, 2026-12-17, not an official token set. Values chosen by eye, not
+   taken from @shopify/polaris-tokens or any other package. No logos or artwork.
+   The look: grey page and navigation, white cards with 12px corners, near-black primary buttons, 13px text,
+   navigation rows about 28px, table rows about 40px under a light grey header, soft rounded badges, blue links. */
+[data-skin="shopify"] {
+  --paper: light-dark(#f1f1f1, #1a1a1a);
+  --surface: light-dark(#ffffff, #2b2b2b);
+  --muted: light-dark(#ebebeb, #333333);
+  --ink: light-dark(#303030, #e6e6e6);
+  --ink-2: light-dark(#3d3d3d, #d4d4d4);
+  --ink-3: light-dark(#666666, #a8a8a8);
+  --line: light-dark(#e3e3e3, #3a3a3a);
+  --line-strong: light-dark(#c9c9c9, #4d4d4d);
+  --accent: light-dark(#303030, #e6e6e6);
+  --accent-ink: light-dark(#ffffff, #1a1a1a);
+  --accent-soft: light-dark(#f2f2f2, #333333);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Navigation: grey sidebar about 240px, 28px rows at 13px, the current row a raised white tile. */
+  --nav-w: 15rem;
+  --nav-row: 1.75rem;
+  --nav-font: 0.8125rem;
+  --nav-label-font: 0.75rem;
+  --nav-bg: light-dark(#ebebeb, #1a1a1a);
+  --nav-ink: light-dark(#303030, #e6e6e6);
+  --nav-hover: light-dark(#f2f2f2, #262626);
+  --nav-sel: light-dark(#fafafa, #333333);
+  --nav-sel-ink: light-dark(#303030, #ffffff);
+  --nav-sel-weight: 650;
+  --nav-badge: light-dark(#e3e3e3, #3a3a3a);
+  --nav-badge-ink: light-dark(#303030, #e6e6e6);
+  --nav-main: light-dark(#f1f1f1, #1a1a1a);
+
+  /* Index tables: 13px text, rows about 40px, a light grey header with smaller semibold labels, blue record links. */
+  --dt-row: 2.5rem;
+  --dt-head: 2.25rem;
+  --dt-font: 0.8125rem;
+  --dt-head-font: 0.75rem;
+  --dt-head-weight: 600;
+  --dt-pad: 0.75rem;
+  --dt-control: 2rem;
+  --dt-toolbar: 2.75rem;
+  --dt-footer: 2.75rem;
+  --dt-head-bg: light-dark(#f7f7f7, #262626);
+  --dt-head-ink: light-dark(#5c5c5c, #b0b0b0);
+  --dt-hover: light-dark(#f7f7f7, #303030);
+  --dt-sel: light-dark(#f2f2f2, #333333);
+  --dt-ink: light-dark(#303030, #e6e6e6);
+  --dt-footer-bg: light-dark(#f7f7f7, #262626);
+  --dt-link: light-dark(#0b5cd5, #7fb0ff);
+
+  /* Badges: soft fills with dark text, 8px corners. */
+  --tag-radius: 0.5rem;
+  --tone-neutral-bg: light-dark(#e6e6e6, #3a3a3a);
+  --tone-neutral-ink: light-dark(#303030, #e6e6e6);
+  --tone-success-bg: light-dark(#cff5d9, #123d26);
+  --tone-success-ink: light-dark(#0d4a2b, #b9f0cb);
+  --tone-info-bg: light-dark(#d6eaff, #0f2f4d);
+  --tone-info-ink: light-dark(#0a3d63, #c4e1ff);
+  --tone-warning-bg: light-dark(#ffe9a8, #45340a);
+  --tone-warning-ink: light-dark(#5a4100, #ffe39a);
+  --tone-critical-bg: light-dark(#fdd6d9, #4c1518);
+  --tone-critical-ink: light-dark(#86141f, #ffd0d4);
+  --sb-h: 1.25rem;
+  --sb-pad: 0.5rem;
+  --sb-font: 0.75rem;
+  --sb-weight: 550;
+  --sb-radius: 0.5rem;
+
+  /* Index filters: saved-view tabs, then search with removable pills. */
+  --ft-page: light-dark(#f1f1f1, #1a1a1a);
+  --ft-control: 2rem;
+  --ft-field-radius: 8px;
+  --ft-pill: 1.75rem;
+  --ft-pill-radius: 8px;
+  --ft-pill-line: light-dark(#c9c9c9, #4d4d4d);
+  --ft-hover: light-dark(#f2f2f2, #303030);
+  --ft-link: light-dark(#0b5cd5, #7fb0ff);
+  --ft-tabs: 2.75rem;
+  --ft-tab: 1.75rem;
+  --ft-tab-sel: light-dark(#e3e3e3, #3a3a3a);
+}

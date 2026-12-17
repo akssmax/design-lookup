@@ -1,0 +1,550 @@
+import type { Pattern } from '#/lib/types'
+
+export const aiPatterns: Pattern[] = [
+  // ───────────────────────────── ai-assistant-panel ─────────────────────────────
+  {
+    slug: 'ai-assistant-panel',
+    name: 'AI assistant panel',
+    category: 'ai',
+    level: 'pattern',
+    domains: ['ai', 'saas', 'enterprise', 'dev-tools', 'project-management', 'crm'],
+    composedOf: ['drawer', 'ai-prompt-input', 'chat-history-sidebar', 'ai-generated-content-review'],
+    aliases: ['copilot', 'AI chat', 'assistant sidebar', 'ask AI', 'chat panel', 'AI agent'],
+    names: [
+      { source: 'carbon', name: 'Carbon AI Chat', url: 'https://chat.carbondesignsystem.com/tag/latest/docs/documents/Overview.html' },
+      { source: 'github', name: 'Copilot Chat', url: 'https://docs.github.com/en/copilot/concepts/chat' },
+      { source: 'notion', name: 'Notion Agent', url: 'https://www.notion.com/help/notion-agent' },
+      { source: 'intercom', name: 'Fin AI Agent', url: 'https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained' },
+    ],
+    description: 'A chat surface beside the work where an AI explains, drafts or acts.',
+    beginner: {
+      what: 'A chat window inside an app. You ask the AI something, it answers, and you decide whether to use what it made.',
+      analogy: 'Like a helpful colleague who asks before touching anything.',
+      parts: [
+        { name: 'Conversation thread', what: 'Your messages and the AI\'s replies, in order.' },
+        { name: 'Prompt box', what: 'Where you type your question or instruction.' },
+        { name: 'Context chips', what: 'Tags showing what the AI can see, like this page.' },
+        { name: 'Response actions', what: 'Buttons under an answer: copy, retry, thumbs up or down.' },
+        { name: 'Sources and citations', what: 'Links showing where an answer came from.' },
+        { name: 'Action preview', what: 'Changes the AI made or wants, waiting for your review.' },
+        { name: 'Suggested prompts', what: 'Starter actions shown when the chat is empty.' },
+      ],
+    },
+    variations: [
+      { name: 'Full-page chat', what: 'The conversation fills the screen, with a history sidebar.', bestFor: 'Chat-first assistants' },
+      { name: 'Docked side panel', what: 'A panel beside the current page that uses it as context.', bestFor: 'Help with the item in view' },
+      { name: 'Floating messenger', what: 'A small chat window opens from a corner launcher.', bestFor: 'Customer support, help widgets' },
+      { name: 'Agent with approvals', what: 'The AI changes files or records; you keep or undo each change.', bestFor: 'Edits to code, data, records' },
+    ],
+    useWhen: [
+      'Help with whatever is on screen right now',
+      'Answer open-ended questions a fixed menu cannot cover',
+      'Draft or summarise when people can check the result',
+    ],
+    avoidWhen: [
+      'Use a button when one click does the job',
+      'Avoid unreviewed answers in legal, medical or financial decisions',
+      'Skip it if it only makes the product look "AI-powered"',
+    ],
+    a11y: [
+      'Announce when a response finishes, not every streamed token',
+      'Keep a keyboard-reachable Stop button while a response streams',
+      'Return focus to the trigger when Escape closes the panel',
+      'Label feedback buttons as toggles with text',
+    ],
+    uiSdk: ['drawer', 'textarea', 'button', 'scroll-area', 'tooltip', 'menu', 'toast', 'resizable'],
+    related: ['ai-prompt-input', 'chat-history-sidebar', 'ai-generated-content-review', 'ai-suggestions-inline', 'command-palette'],
+    rules: ['generic-ai-ui-tells', 'feedback-and-system-status', 'undo-over-confirm', 'tools-open-mid-use', 'designed-empty-first-run', 'doherty-threshold'],
+    variants: [
+      {
+        id: 'chatgpt-full-page',
+        source: 'chatgpt',
+        variation: 'Full-page chat',
+        name: 'ChatGPT web app',
+        summary: 'ChatGPT: a sidebar with search, projects and Space; the model name in the message box opens a reasoning slider; Tab accepts a suggested next message.',
+        frame: 'desktop',
+        layout: {
+          t: 'row', children: [
+            { t: 'stack', w: '240px', gap: 1, pad: 2, frame: 'panel', note: 'sidebar', children: [
+              { t: 'button', label: 'New chat', variant: 'ghost' },
+              { t: 'input', placeholder: 'Search', icon: 'search' },
+              { t: 'text', size: 'sm', label: 'Space', w: 40 },
+              { t: 'text', size: 'xs', tone: 'muted', label: 'Projects', w: 40 },
+              { t: 'list', rows: 3, leading: 'icon' },
+              { t: 'text', size: 'xs', tone: 'muted', label: 'Chats', w: 30 },
+              { t: 'list', rows: 6, leading: 'none' },
+            ] },
+            { t: 'stack', grow: true, gap: 2, pad: 3, subject: true, children: [
+              { t: 'stack', gap: 2, grow: true, note: 'Conversation thread', children: [
+                { t: 'row', justify: 'end', children: [ { t: 'stack', frame: 'panel', pad: 2, w: '60%', children: [ { t: 'text', size: 'sm', label: 'Compare our Q1 churn by plan and explain the spike in March.', w: 100 } ] } ] },
+                { t: 'text', size: 'sm', lines: 4, label: 'Churn rose mainly on the Starter plan in March, after the price change on 1 March.' },
+                { t: 'table', cols: 3, rows: 3, header: ['Plan', 'Feb', 'Mar'] },
+                { t: 'row', gap: 1, note: 'Response actions', children: [ { t: 'button', label: '⧉', variant: 'icon' }, { t: 'button', label: '👍', variant: 'icon' }, { t: 'button', label: '👎', variant: 'icon' }, { t: 'button', label: '↻', variant: 'icon' } ] },
+              ] },
+              { t: 'row', note: 'Suggested prompts', children: [ { t: 'chip', label: 'Break it down by region · Tab' } ] },
+              { t: 'stack', gap: 1, frame: 'card', pad: 2, note: 'Prompt box', children: [
+                { t: 'input', placeholder: 'Ask anything', multiline: true },
+                { t: 'row', gap: 1, align: 'center', children: [
+                  { t: 'button', label: '+', variant: 'icon' },
+                  { t: 'row', note: 'Context chips', children: [ { t: 'chip', label: 'churn_q1.csv', removable: true } ] },
+                  { t: 'spacer', grow: true },
+                  { t: 'button', label: 'Instant ▾', variant: 'ghost' },
+                  { t: 'button', label: '〰', variant: 'icon' },
+                  { t: 'button', label: '↑', variant: 'primary' },
+                ] },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Conversation thread', 'Response actions', 'Suggested prompts', 'Prompt box', 'Context chips'],
+        do: ['Keep the model choice inside the message box', 'Let people add saved files without re-uploading', 'Offer a next message people can accept with Tab'],
+        dont: ['Split one conversation into separate modes', 'Hide remaining usage; show it in settings', 'Bury search for past chats'],
+        sourceUrl: 'https://help.openai.com/en/articles/6825453-chatgpt-release-notes',
+      },
+      {
+        id: 'notion-agent-panel',
+        source: 'notion',
+        variation: 'Docked side panel',
+        name: 'Notion Agent chat',
+        summary: 'Notion: a face icon opens the agent as a sidebar or floating window, using the current page plus @, All sources and Auto model.',
+        frame: 'desktop',
+        layout: {
+          t: 'row', children: [
+            { t: 'stack', grow: true, gap: 2, pad: 3, note: 'page used as default context', children: [
+              { t: 'text', size: 'xl', label: 'Q3 launch plan', w: 40 },
+              { t: 'text', size: 'sm', lines: 4, label: 'We ship the new onboarding to all workspaces on 12 September, after a two-week beta with 60 customers.' },
+              { t: 'table', cols: 4, rows: 4, header: ['Task', 'Owner', 'Status', 'Due'] },
+            ] },
+            { t: 'stack', w: '340px', gap: 2, pad: 2, frame: 'panel', note: 'Sidebar mode; Switch chat mode toggles Floating', subject: true, children: [
+              { t: 'row', justify: 'between', children: [ { t: 'text', size: 'sm', label: 'Notion Agent', w: 50 }, { t: 'button', label: 'Switch chat mode', variant: 'ghost' } ] },
+              { t: 'stack', gap: 1, note: 'Suggested prompts', children: [
+                { t: 'chip', label: 'Generate action items from this page' },
+                { t: 'chip', label: 'Make this more concise' },
+                { t: 'chip', label: 'Translate this page' },
+              ] },
+              { t: 'stack', gap: 1, grow: true, note: 'Conversation thread', children: [
+                { t: 'text', size: 'sm', lines: 2, label: 'Created 6 tasks in Launch tasks with owners from the plan.' },
+                { t: 'table', cols: 3, rows: 3, header: ['Task', 'Owner', 'Due'] },
+                { t: 'row', gap: 1, note: 'Response actions', children: [ { t: 'button', label: '👍', variant: 'icon' }, { t: 'button', label: '👎', variant: 'icon' } ] },
+              ] },
+              { t: 'stack', gap: 1, frame: 'card', pad: 1, note: 'Prompt box', children: [
+                { t: 'row', gap: 1, note: 'Context chips', children: [ { t: 'button', label: '@', variant: 'icon' }, { t: 'chip', label: 'Q3 launch plan' }, { t: 'button', label: 'All sources ▾', variant: 'ghost' } ] },
+                { t: 'input', placeholder: 'Ask, search, or make anything…', multiline: true },
+                { t: 'row', gap: 1, children: [ { t: 'button', label: '📎', variant: 'icon' }, { t: 'button', label: 'Auto ▾', variant: 'ghost' }, { t: 'spacer', grow: true }, { t: 'button', label: '↑', variant: 'primary' } ] },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Suggested prompts', 'Conversation thread', 'Response actions', 'Prompt box', 'Context chips'],
+        do: ['Use the current page as default context', 'Narrow context to selected blocks when present', 'Ask before write actions like sending email'],
+        dont: ['Let the agent exceed the user\'s own permissions', 'Hide which sources the answer searched', 'Lock the panel to one position'],
+        sourceUrl: 'https://www.notion.com/help/notion-agent',
+      },
+      {
+        id: 'clickup-ai-mode-split',
+        source: 'clickup',
+        variation: 'Docked side panel',
+        name: 'AI split panel',
+        summary: 'ClickUp: the AI sidebar opens beside a List or Doc, keeping the page usable; quick actions fill the empty chat; tabs switch Ask, Research, Create.',
+        frame: 'desktop',
+        layout: {
+          t: 'row', children: [
+            { t: 'stack', grow: true, gap: 2, pad: 3, note: 'page stays usable on the left', children: [
+              { t: 'text', size: 'xs', tone: 'muted', w: 30, label: 'Marketing / Website refresh' },
+              { t: 'tabs', items: ['List', 'Board', 'Calendar'], active: 0, style: 'underline' },
+              { t: 'table', cols: 4, rows: 9, header: ['Name', 'Assignee', 'Due date', 'Priority'] },
+            ] },
+            { t: 'stack', w: '360px', gap: 2, pad: 2, frame: 'panel', note: 'split panel, not an overlay', subject: true, children: [
+              { t: 'row', gap: 1, align: 'center', children: [
+                { t: 'button', label: 'New chat ▾', variant: 'ghost' },
+                { t: 'spacer', grow: true },
+                { t: 'button', label: '⤢', variant: 'icon' },
+                { t: 'button', label: '✕', variant: 'icon' },
+              ] },
+              { t: 'spacer', grow: true },
+              { t: 'text', size: 'md', w: 70, label: 'What should we work on?' },
+              { t: 'row', gap: 1, wrap: true, note: 'Suggested prompts', children: [
+                { t: 'chip', label: 'Search' },
+                { t: 'chip', label: 'Task' },
+                { t: 'chip', label: 'Image' },
+                { t: 'chip', label: 'Slides' },
+              ] },
+              { t: 'stack', gap: 1, frame: 'card', pad: 2, note: 'Prompt box', children: [
+                { t: 'tabs', items: ['Ask', 'Research', 'Create'], active: 0, style: 'pill' },
+                { t: 'input', placeholder: 'Ask anything, @ to mention', multiline: true },
+                { t: 'row', gap: 1, align: 'center', children: [
+                  { t: 'button', label: '+', variant: 'icon' },
+                  { t: 'row', note: 'Context chips', children: [{ t: 'chip', label: 'Website refresh', removable: true }] },
+                  { t: 'spacer', grow: true },
+                  { t: 'button', label: 'Skills', variant: 'ghost' },
+                  { t: 'button', label: 'Brain ▾', variant: 'ghost' },
+                  { t: 'button', label: '↑', variant: 'primary' },
+                ] },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Suggested prompts', 'Prompt box', 'Context chips'],
+        do: [
+          'Split the screen so the page stays editable beside chat',
+          'Default the context to the List or Doc in view',
+          'Offer a few typed quick actions in the empty state',
+        ],
+        dont: [
+          'Cover the page with a scrim for a side chat',
+          'Lose the open chat when people navigate pages',
+          'Bury the model picker outside the prompt box',
+        ],
+        sourceUrl: 'https://help.clickup.com/hc/en-us/articles/20658787666071-Collaborate-with-ClickUp-Brain-anywhere-in-your-Workspace',
+      },
+      {
+        id: 'intercom-fin-messenger',
+        source: 'intercom',
+        variation: 'Floating messenger',
+        name: 'Fin in the Messenger',
+        summary: 'Intercom: Fin answers in the Messenger from your support content, asks clarifying questions, and hands off to a person with context.',
+        frame: 'desktop',
+        layout: {
+          t: 'row', pad: 2, children: [
+            { t: 'stack', grow: true, gap: 2, note: 'customer site behind the Messenger', children: [
+              { t: 'text', size: 'xl', label: 'Billing settings', w: 30 },
+              { t: 'grid', cols: 2, gap: 2, children: [ { t: 'stack', frame: 'card', pad: 2, children: [ { t: 'text', size: 'sm', label: 'Plan: Growth · 12 seats', w: 70 } ] }, { t: 'stack', frame: 'card', pad: 2, children: [ { t: 'text', size: 'sm', label: 'Next invoice: 1 April', w: 70 } ] } ] },
+            ] },
+            { t: 'overlay', place: 'bottom-right', scrim: false, size: 'floating', note: 'Messenger opened from the launcher, bottom-right', children: [
+              { t: 'stack', gap: 2, pad: 2, frame: 'card', w: '340px', subject: true, children: [
+                { t: 'row', gap: 1, align: 'center', note: 'header shows who is handling the conversation', children: [ { t: 'avatar', size: 'sm' }, { t: 'text', size: 'sm', label: 'Fin · AI Agent', w: 50 } ] },
+                { t: 'stack', gap: 1, note: 'Conversation thread', children: [
+                  { t: 'row', justify: 'end', children: [ { t: 'text', size: 'sm', label: 'Can I remove two seats mid-cycle?', w: 70 } ] },
+                  { t: 'text', size: 'sm', lines: 3, label: 'Yes. Removed seats are credited on your next invoice. Do you want to remove them now or at renewal?' },
+                  { t: 'row', note: 'Sources and citations', children: [ { t: 'chip', label: 'Article: Changing your seat count' } ] },
+                  { t: 'row', gap: 1, note: 'Response actions', children: [ { t: 'button', label: 'Talk to a person', variant: 'secondary' } ] },
+                ] },
+                { t: 'row', note: 'Prompt box', children: [ { t: 'input', placeholder: 'Message…', grow: true } ] },
+              ] },
+              { t: 'row', justify: 'end', note: 'launcher', children: [ { t: 'badge', label: '1', tone: 'accent' } ] },
+            ] },
+          ],
+        },
+        anatomy: ['Conversation thread', 'Sources and citations', 'Response actions', 'Prompt box'],
+        do: ['Show clearly when a person takes over', 'Ask a clarifying question before guessing', 'Hand off automatically on high-risk topics'],
+        dont: ['Answer from content outside the approved sources', 'Trap customers in AI with no human route', 'Hide that the agent is an AI'],
+        sourceUrl: 'https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained',
+      },
+      {
+        id: 'carbon-ai-chat',
+        source: 'carbon',
+        variation: 'Floating messenger',
+        name: 'Carbon AI Chat',
+        summary: 'Carbon: a float layout opens from a lower-corner launcher; a home screen offers starters; history, disclaimer and custom panels open over the chat.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', children: [
+            { t: 'row', justify: 'between', align: 'center', frame: 'bar', tone: 'inverse', pad: 1, note: '48px UI shell header', children: [ { t: 'text', size: 'sm', tone: 'inverse', label: 'Cloud console', w: 20 }, { t: 'button', label: '⚙', variant: 'icon' } ] },
+            { t: 'row', pad: 2, children: [
+              { t: 'stack', grow: true, gap: 2, children: [
+                { t: 'text', size: 'lg', label: 'Virtual servers', w: 30 },
+                { t: 'table', cols: 4, rows: 6, header: ['Name', 'Zone', 'Status', 'Profile'] },
+              ] },
+              { t: 'overlay', place: 'bottom-right', scrim: false, size: 'floating', note: 'float layout above the launcher, lower-right', children: [
+                { t: 'stack', gap: 2, pad: 2, frame: 'card', w: '340px', subject: true, children: [
+                  { t: 'row', justify: 'between', align: 'center', note: 'chat header with history and close', children: [ { t: 'button', label: '☰', variant: 'icon' }, { t: 'text', size: 'sm', label: 'Assistant', w: 50 }, { t: 'badge', label: 'AI', tone: 'accent' }, { t: 'button', label: '×', variant: 'icon' } ] },
+                  { t: 'stack', gap: 1, note: 'Suggested prompts', children: [
+                    { t: 'text', size: 'md', label: 'Hi Dana, how can I help?', w: 70 },
+                    { t: 'chip', label: 'Why is vsi-prod-02 stopped?' },
+                    { t: 'chip', label: 'Resize a server' },
+                    { t: 'chip', label: 'Open a support case' },
+                  ] },
+                  { t: 'row', note: 'Conversation thread', children: [ { t: 'text', size: 'xs', tone: 'muted', label: 'Disclaimer shown before the first message', w: 80 } ] },
+                  { t: 'row', note: 'Prompt box', children: [ { t: 'input', placeholder: 'Type something…', grow: true } ] },
+                ] },
+                { t: 'row', justify: 'end', note: 'launcher (built-in or your own)', children: [ { t: 'button', label: '💬', variant: 'primary' } ] },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Suggested prompts', 'Conversation thread', 'Prompt box'],
+        do: ['Mark AI-generated content with the AI label', 'Offer starter buttons on the home screen', 'Use the container layout for a docked sidebar'],
+        dont: ['Restart the chat when config changes', 'Cover the page header with the floating window', 'Hide the history panel behind settings'],
+        sourceUrl: 'https://chat.carbondesignsystem.com/tag/latest/docs/documents/Overview.html',
+      },
+      {
+        id: 'vscode-agent-review',
+        source: 'vscode',
+        variation: 'Agent with approvals',
+        name: 'Chat edits with Keep and Undo',
+        summary: 'VS Code: agent edits land as pending changes; the Chat view lists changed files, each edit gets Keep or Undo, and checkpoints restore files.',
+        frame: 'desktop',
+        layout: {
+          t: 'row', children: [
+            { t: 'stack', grow: true, gap: 1, pad: 2, note: 'editor with pending edits', children: [
+              { t: 'text', size: 'xs', tone: 'muted', label: 'src/billing/invoice.ts', w: 30 },
+              { t: 'text', size: 'xs', label: '- const total = items.reduce(sum)', w: 50 },
+              { t: 'text', size: 'xs', tone: 'accent', label: '+ const total = roundCurrency(items.reduce(sum))', w: 70 },
+              { t: 'row', gap: 1, frame: 'card', pad: 1, note: 'Action preview', children: [ { t: 'button', label: 'Keep', variant: 'primary' }, { t: 'button', label: 'Undo', variant: 'secondary' }, { t: 'text', size: 'xs', tone: 'muted', label: '2 of 5 · ↑ ↓', w: 20 } ] },
+            ] },
+            { t: 'stack', w: '340px', gap: 2, pad: 2, frame: 'panel', note: 'Chat view', subject: true, children: [
+              { t: 'stack', gap: 1, note: 'Conversation thread', children: [
+                { t: 'text', size: 'sm', label: 'Round invoice totals to cents and add tests.', w: 90 },
+                { t: 'text', size: 'sm', lines: 2, label: 'Updated 3 files and added invoice.test.ts. Run the tests to confirm.' },
+                { t: 'row', note: 'Response actions', children: [ { t: 'button', label: 'Restore Checkpoint', variant: 'link' } ] },
+              ] },
+              { t: 'stack', gap: 1, frame: 'card', pad: 1, note: 'changed files', children: [
+                { t: 'row', justify: 'between', children: [ { t: 'text', size: 'xs', label: '3 files changed', w: 40 }, { t: 'row', gap: 1, children: [ { t: 'button', label: 'Keep', variant: 'secondary' }, { t: 'button', label: 'Undo', variant: 'ghost' } ] } ] },
+                { t: 'list', rows: 3, leading: 'icon', trailing: 'badge' },
+              ] },
+              { t: 'stack', gap: 1, frame: 'card', pad: 1, note: 'Prompt box', children: [
+                { t: 'row', note: 'Context chips', children: [ { t: 'chip', label: 'invoice.ts' } ] },
+                { t: 'input', placeholder: 'Describe the change…', multiline: true },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Action preview', 'Conversation thread', 'Response actions', 'Prompt box', 'Context chips'],
+        do: ['Offer Keep and Undo per edit, file and all', 'Let people step through edits with up and down', 'Warn that checkpoints do not undo terminal commands'],
+        dont: ['Treat Keep as a commit', 'Auto-accept edits without a visible countdown', 'Rewind the conversation when one edit is undone'],
+        sourceUrl: 'https://code.visualstudio.com/docs/agents/run/review-code-edits',
+      },
+    ],
+  },
+
+  // ───────────────────────────── ai-prompt-input ─────────────────────────────
+  {
+    slug: 'ai-prompt-input',
+    name: 'AI prompt input',
+    category: 'ai',
+    level: 'component',
+    domains: ['ai', 'saas', 'dev-tools', 'consumer', 'enterprise'],
+    composedOf: ['file-upload', 'popover-menu', 'mentions-autocomplete'],
+    aliases: ['prompt box', 'chat input', 'composer', 'ask bar', 'AI input', 'sender'],
+    names: [
+      { source: 'ant', name: 'Sender', url: 'https://x.ant.design/components/sender' },
+      { source: 'vercel', name: 'Prompt Input', url: 'https://elements.ai-sdk.dev/components/prompt-input' },
+    ],
+    description: 'The box for instructions to an AI, with attachments, context, model choice and send.',
+    beginner: {
+      what: 'The box where you tell the AI what to do. It grows as you type, takes files, and becomes Stop while answering.',
+      analogy: 'Like an order slip at a print shop.',
+      parts: [
+        { name: 'Text area', what: 'The space you type into; it grows with your text.' },
+        { name: 'Attach button', what: 'Adds a file, image or other context.' },
+        { name: 'Attachment chips', what: 'Tags for attached files, each with a remove button.' },
+        { name: 'Mode or model picker', what: 'Chooses a faster or more careful model.' },
+        { name: 'Send / Stop button', what: 'Sends the message; becomes Stop while answering.' },
+        { name: 'Context mention', what: 'Typing @ to point the AI at a page or file.' },
+      ],
+    },
+    variations: [
+      { name: 'Chat composer', what: 'A large box pinned under a conversation.', bestFor: 'Chat-first assistants' },
+      { name: 'Inline prompt', what: 'A small prompt in place, over a selection in a document.', bestFor: 'Editing inside documents' },
+      { name: 'Hero prompt', what: 'A big centred prompt on an empty page that starts a project.', bestFor: 'Generators, app builders' },
+      { name: 'Command bar prompt', what: 'The prompt lives in a launcher next to ordinary commands.', bestFor: 'Keyboard-heavy desktop tools' },
+    ],
+    useWhen: [
+      'Let people describe what they want in their own words',
+      'Attach files, screenshots or pages as extra material',
+      'Combine free text with a few structured options',
+    ],
+    avoidWhen: [
+      'Offer buttons or a form for a small, known set of requests',
+      'Add examples when people do not know what to ask',
+      'Avoid prompts for actions that need exact parameters',
+    ],
+    a11y: [
+      'Give the text area a real label, not only a placeholder',
+      'Show the send key, and ignore Enter during IME composition',
+      'Announce the switch between Send and Stop',
+      'Label remove buttons on attachment chips, e.g. "Remove report.pdf"',
+    ],
+    uiSdk: ['textarea', 'button', 'file-input', 'menu', 'select', 'combobox', 'tooltip'],
+    related: ['ai-assistant-panel', 'command-palette', 'file-upload', 'mentions-autocomplete', 'ai-suggestions-inline'],
+    rules: ['generic-ai-ui-tells', 'input-font-size', 'keyboard-first', 'recognition-over-recall', 'feedback-and-system-status', 'fitts-law'],
+    variants: [
+      {
+        id: 'chatgpt-composer',
+        source: 'chatgpt',
+        variation: 'Chat composer',
+        name: 'Message box',
+        summary: 'ChatGPT: a + menu adds uploads or library files; the model name opens a reasoning slider; long pastes become attachments; dictation shows live text.',
+        frame: 'component',
+        layout: {
+          t: 'stack', gap: 1, pad: 2, frame: 'card', w: '640px', subject: true, children: [
+            { t: 'row', gap: 1, note: 'Attachment chips', children: [ { t: 'chip', label: 'Q1-board-deck.pdf', removable: true }, { t: 'chip', label: 'Pasted text · 14k chars', removable: true } ] },
+            { t: 'row', note: 'Text area', children: [ { t: 'input', placeholder: 'Ask anything', multiline: true, grow: true } ] },
+            { t: 'row', gap: 1, align: 'center', children: [
+              { t: 'row', note: 'Attach button', children: [ { t: 'button', label: '+', variant: 'icon' } ] },
+              { t: 'row', note: 'Context mention', children: [ { t: 'chip', label: '@Data' } ] },
+              { t: 'spacer', grow: true },
+              { t: 'row', note: 'Mode or model picker', children: [ { t: 'button', label: 'Instant ▾', variant: 'ghost' } ] },
+              { t: 'button', label: '〰', variant: 'icon' },
+              { t: 'row', note: 'Send / Stop button', children: [ { t: 'button', label: '↑', variant: 'primary' } ] },
+            ] },
+          ],
+        },
+        anatomy: ['Attachment chips', 'Text area', 'Attach button', 'Context mention', 'Mode or model picker', 'Send / Stop button'],
+        do: ['Turn very long pastes into a removable attachment', 'Keep the model picker inside the box', 'Let @mentions call tools and connected files'],
+        dont: ['Drop attachments when the model changes', 'Hide dictated text until the end', 'Put the send button far from the text'],
+        sourceUrl: 'https://help.openai.com/en/articles/6825453-chatgpt-release-notes',
+      },
+      {
+        id: 'ant-x-sender',
+        source: 'ant',
+        variation: 'Chat composer',
+        name: 'Sender (Ant Design X)',
+        summary: 'Ant Design X: input with an optional header for attachments, prefix and action suffix (send, clear, loading, speech), and a slot mode for templates.',
+        frame: 'component',
+        layout: {
+          t: 'stack', gap: 1, pad: 2, frame: 'card', w: '600px', subject: true, children: [
+            { t: 'stack', gap: 1, frame: 'panel', pad: 1, note: 'Sender.Header with Attachments', children: [
+              { t: 'row', justify: 'between', children: [ { t: 'text', size: 'xs', label: 'Attachments', w: 30 }, { t: 'button', label: '×', variant: 'icon' } ] },
+              { t: 'row', gap: 1, note: 'Attachment chips', children: [ { t: 'chip', label: 'contract-v3.docx', removable: true }, { t: 'chip', label: 'pricing.xlsx', removable: true } ] },
+            ] },
+            { t: 'row', gap: 1, align: 'center', children: [
+              { t: 'row', note: 'Attach button', children: [ { t: 'button', label: '📎', variant: 'icon' } ] },
+              { t: 'row', note: 'Context mention', children: [ { t: 'chip', label: 'Skill: Contract review', removable: true } ] },
+              { t: 'row', grow: true, note: 'Text area', children: [ { t: 'input', placeholder: 'Flag clauses that differ from our standard terms', grow: true } ] },
+              { t: 'button', label: '🎙', variant: 'icon' },
+              { t: 'row', note: 'Send / Stop button', children: [ { t: 'button', label: 'Send', variant: 'primary' } ] },
+            ] },
+            { t: 'text', size: 'xs', tone: 'muted', label: 'submitType: enter or shiftEnter · onCancel stops loading', w: 80 },
+          ],
+        },
+        anatomy: ['Attachment chips', 'Attach button', 'Context mention', 'Text area', 'Send / Stop button'],
+        do: ['Put attachments in the collapsible header', 'Set the submit key explicitly', 'Accept pasted files directly'],
+        dont: ['Control slot values through state', 'Turn on speech without asking for the microphone', 'Remove all actions without another send route'],
+        sourceUrl: 'https://x.ant.design/components/sender',
+      },
+      {
+        id: 'notion-inline-ai',
+        source: 'notion',
+        variation: 'Inline prompt',
+        name: 'Edit with AI',
+        summary: 'Notion: select text and choose Edit with AI, or press space on a new line; results can be accepted, discarded or retried.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 2, pad: 3, children: [
+            { t: 'text', size: 'xl', label: 'Release notes: March', w: 40 },
+            { t: 'row', frame: 'panel', pad: 1, note: 'selected blocks', children: [ { t: 'text', size: 'sm', lines: 2, label: 'we fixed a bunch of stuff with exports and also made the sidebar faster for big workspaces' } ] },
+            { t: 'overlay', place: 'bottom-left', scrim: false, size: 'floating', note: 'floats just under the selection without covering it', children: [
+              { t: 'stack', gap: 1, frame: 'card', pad: 2, w: '520px', note: 'prompt anchored under the selection', subject: true, children: [
+                { t: 'row', note: 'Text area', children: [ { t: 'input', placeholder: 'Ask AI to edit or generate…', grow: true } ] },
+                { t: 'row', gap: 1, note: 'Context mention', children: [ { t: 'chip', label: '@Style guide' } ] },
+                { t: 'list', rows: 4, leading: 'icon' },
+              ] },
+              { t: 'row', gap: 1, frame: 'card', pad: 1, w: '520px', note: 'Send / Stop button', children: [
+                { t: 'button', label: 'Accept', variant: 'primary' }, { t: 'button', label: 'Discard', variant: 'ghost' }, { t: 'button', label: 'Try again', variant: 'ghost' },
+              ] },
+            ] },
+          ],
+        },
+        anatomy: ['Text area', 'Context mention', 'Send / Stop button'],
+        do: ['Anchor the prompt to the selection it changes', 'Let @mentions bring in a style guide or page', 'Offer accept, discard and try again'],
+        dont: ['Apply edits without a chance to discard', 'Cover the selected text with the prompt', 'Trigger AI on space in non-empty blocks'],
+        sourceUrl: 'https://www.notion.com/help/notion-ai-faqs',
+      },
+      {
+        id: 'vercel-v0-prompt',
+        source: 'vercel',
+        variation: 'Hero prompt',
+        name: 'v0 prompt bar',
+        summary: 'v0 (Vercel): a large prompt bar with + upload, microphone dictation and model choice; up to 10 prompts can queue during generation.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 3, pad: 4, align: 'center', note: 'empty start page; heading text is sample copy', children: [
+            { t: 'text', size: 'xl', label: 'What should we build?', w: 40 },
+            { t: 'stack', gap: 1, frame: 'card', pad: 2, w: '640px', subject: true, children: [
+              { t: 'row', note: 'Text area', children: [ { t: 'input', placeholder: 'A support ticket dashboard with agent queues and SLA timers', multiline: true, grow: true } ] },
+              { t: 'row', gap: 1, align: 'center', children: [
+                { t: 'row', note: 'Attach button', children: [ { t: 'button', label: '+', variant: 'icon' } ] },
+                { t: 'row', note: 'Attachment chips', children: [ { t: 'chip', label: 'mockup.png', removable: true } ] },
+                { t: 'spacer', grow: true },
+                { t: 'row', note: 'Mode or model picker', children: [ { t: 'button', label: 'Model ▾', variant: 'ghost' } ] },
+                { t: 'button', label: '🎙', variant: 'icon' },
+                { t: 'row', note: 'Send / Stop button', children: [ { t: 'button', label: '↑', variant: 'primary' } ] },
+              ] },
+            ] },
+            { t: 'row', gap: 1, wrap: true, note: 'example prompts', children: [ { t: 'chip', label: 'Landing page' }, { t: 'chip', label: 'CRUD admin' }, { t: 'chip', label: 'Dashboard widget' } ] },
+          ],
+        },
+        anatomy: ['Text area', 'Attach button', 'Attachment chips', 'Mode or model picker', 'Send / Stop button'],
+        do: ['Let people review dictated text before sending', 'Accept screenshots and mockups as input', 'Allow queued prompts to be reordered or removed'],
+        dont: ['Block new prompts while one is generating', 'Leave the empty page without example prompts', 'Send voice input without a review step'],
+        sourceUrl: 'https://v0.app/docs/text-prompting',
+      },
+      {
+        id: 'clickup-ai-home',
+        source: 'clickup',
+        variation: 'Hero prompt',
+        name: 'AI Hub composer',
+        summary: 'ClickUp: the AI Hub opens on a large rounded composer with Ask and Agents tabs, + context, Skills, model picker and mic, then starter cards.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 3, pad: 4, align: 'center', children: [
+            { t: 'row', justify: 'end', children: [{ t: 'button', label: 'Memory', variant: 'ghost' }] },
+            { t: 'text', size: 'xl', w: 40, label: 'How can I help today?' },
+            { t: 'stack', gap: 1, frame: 'card', pad: 2, w: '680px', note: '16px radius, soft gradient ring', subject: true, children: [
+              { t: 'tabs', items: ['Ask', 'Agents'], active: 0, style: 'pill' },
+              { t: 'row', note: 'Text area', children: [{ t: 'input', placeholder: 'Ask, @ to mention, or drop a file', multiline: true, grow: true }] },
+              { t: 'row', gap: 1, align: 'center', children: [
+                { t: 'row', note: 'Attach button', children: [{ t: 'button', label: '+', variant: 'icon' }] },
+                { t: 'button', label: 'Skills', variant: 'ghost' },
+                { t: 'spacer', grow: true },
+                { t: 'row', note: 'Mode or model picker', children: [{ t: 'button', label: 'Brain ▾', variant: 'ghost' }] },
+                { t: 'button', label: '🎙', variant: 'icon' },
+                { t: 'row', note: 'Send / Stop button', children: [{ t: 'button', label: '↑', variant: 'primary' }] },
+              ] },
+            ] },
+            { t: 'grid', cols: 3, gap: 2, note: 'starter cards', children: [
+              { t: 'stack', gap: 1, frame: 'card', pad: 2, children: [{ t: 'icon', size: 'sm' }, { t: 'text', size: 'sm', w: 80, label: 'Summarize my week' }, { t: 'text', size: 'xs', tone: 'muted', w: 90, label: 'Tasks closed, slipped and due next' }] },
+              { t: 'stack', gap: 1, frame: 'card', pad: 2, children: [{ t: 'icon', size: 'sm' }, { t: 'text', size: 'sm', w: 80, label: 'Draft a project brief' }, { t: 'text', size: 'xs', tone: 'muted', w: 90, label: 'From the Q3 launch checklist' }] },
+              { t: 'stack', gap: 1, frame: 'card', pad: 2, children: [{ t: 'icon', size: 'sm' }, { t: 'text', size: 'sm', w: 80, label: 'Find overdue tasks' }, { t: 'text', size: 'xs', tone: 'muted', w: 90, label: 'Across every Space I follow' }] },
+            ] },
+            { t: 'stack', gap: 1, w: '680px', children: [
+              { t: 'text', size: 'xs', tone: 'muted', w: 30, label: 'Recent chats' },
+              { t: 'list', rows: 3, leading: 'icon', trailing: 'none', lines: 1 },
+            ] },
+          ],
+        },
+        anatomy: ['Text area', 'Attach button', 'Mode or model picker', 'Send / Stop button'],
+        do: [
+          'Put Ask and Agents tabs on the composer, not elsewhere',
+          'Keep context, skills and model inside the box',
+          'Show starter cards and recent chats below the prompt',
+        ],
+        dont: [
+          'Fill the page with marketing copy above the prompt',
+          'Offer more than a few starter cards at once',
+          'Hide voice input behind a menu',
+        ],
+        sourceUrl: 'https://help.clickup.com/hc/en-us/articles/28401383762455-Chat-with-Brain',
+      },
+      {
+        id: 'raycast-quick-ai',
+        source: 'raycast',
+        variation: 'Command bar prompt',
+        name: 'Quick AI from Root Search',
+        summary: 'Raycast: type in Root Search and press Tab to ask Quick AI; Add Context or @ attaches the focused window; Cmd+J continues in AI Chat.',
+        frame: 'desktop',
+        layout: {
+          t: 'stack', gap: 1, pad: 2, frame: 'card', w: '680px', note: 'launcher window', subject: true, children: [
+            { t: 'row', gap: 1, align: 'center', children: [
+              { t: 'row', note: 'Attach button', children: [ { t: 'button', label: '＋ Add Context', variant: 'ghost' } ] },
+              { t: 'row', grow: true, note: 'Text area', children: [ { t: 'input', placeholder: 'Ask AI anything…', grow: true } ] },
+              { t: 'row', note: 'Mode or model picker', children: [ { t: 'chip', label: 'Auto · Balanced' } ] },
+            ] },
+            { t: 'row', note: 'Attachment chips', children: [ { t: 'chip', label: 'Focused Window: Xcode', removable: true } ] },
+            { t: 'divider' },
+            { t: 'text', size: 'sm', lines: 4, label: 'The build fails because the Swift package pins an older SDK. Update the platform version in Package.swift.' },
+            { t: 'row', justify: 'between', frame: 'bar', pad: 1, note: 'Send / Stop button', children: [
+              { t: 'text', size: 'xs', tone: 'muted', label: '↵ Paste to app', w: 30 },
+              { t: 'text', size: 'xs', tone: 'muted', label: '⌘J Continue in Chat · ⌘K Actions', w: 50 },
+            ] },
+          ],
+        },
+        anatomy: ['Attach button', 'Text area', 'Mode or model picker', 'Attachment chips', 'Send / Stop button'],
+        do: ['Turn typed launcher text into a prompt with one key', 'Scope screen context to the message it was sent with', 'Offer a one-key move to a full chat'],
+        dont: ['Append new questions to stale chats; start fresh after idle', 'Hide the Tab hint without another cue', 'Paste answers without showing them first'],
+        sourceUrl: 'https://manual.raycast.com/ai/quick-ai',
+      },
+    ],
+  },
+]

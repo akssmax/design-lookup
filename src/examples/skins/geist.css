@@ -1,0 +1,22 @@
+/* design-lint-ignore-file approximated product values */
+/* Approximated from the public app, 2026-12-17, not an official token set. No logos, wordmarks or artwork. */
+/* Pattern as seen in Geist (Vercel): neutral greys, a compact deployment list, a 10px status dot before a plain word,
+   the dot pulsing while Queued or Building. Vercel publishes no Geist token package; the near-black accent matches the app's primary buttons. */
+[data-skin="geist"] {
+  --paper: light-dark(#fafafa, #0a0a0a);
+  --surface: light-dark(#ffffff, #111111);
+  --muted: light-dark(#f2f2f2, #1f1f1f);
+  --ink: light-dark(#171717, #ededed);
+  --ink-2: light-dark(#4d4d4d, #a1a1a1);
+  --ink-3: light-dark(#666666, #8f8f8f);
+  --line: light-dark(#ebebeb, #2e2e2e);
+  --line-strong: light-dark(#c9c9c9, #454545);
+  --accent: light-dark(#171717, #ededed);
+  --accent-ink: light-dark(#ffffff, #0a0a0a);
+  --accent-soft: light-dark(#f2f2f2, #1f1f1f);
+  --radius: 8px;
+  --radius-sm: 6px;
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --tone-neutral-solid: light-dark(#8f8f8f, #7c7c7c);
+  --sb-dot: 0.625rem;
+}

@@ -1,0 +1,55 @@
+/* design-lint-ignore-file published token values */
+/* Material 3 baseline scheme. Source: https://unpkg.com/@material/web@2.5.0/tokens/versions/latest/sass/_md-sys-color.scss and
+   _md-sys-color__dark.scss resolved through _md-ref-palette.scss; shape from _md-sys-shape.scss (full, large 16px).
+   Rail: 80dp collapsed with a 56x32 pill behind the icon and the label below; expanded 220-360dp; FAB at the top. */
+[data-skin="material"] {
+  --nav-row-compact: 3.5rem;
+  --paper: light-dark(#fef7ff, #141218);
+  --surface: light-dark(#fef7ff, #141218);
+  --muted: light-dark(#f3edf7, #211f26);
+  --ink: light-dark(#1d1b20, #e6e0e9);
+  --ink-2: light-dark(#49454f, #cac4d0);
+  --ink-3: light-dark(#49454f, #cac4d0);
+  --line: light-dark(#cac4d0, #49454f);
+  --line-strong: light-dark(#79747e, #938f99);
+  --accent: light-dark(#6750a4, #d0bcff);
+  --accent-ink: light-dark(#ffffff, #381e72);
+  --accent-soft: light-dark(#e8def8, #4a4458);
+  --radius: 16px;
+  --radius-sm: 12px;
+  --font-sans: "Roboto", "Helvetica Neue", Arial, sans-serif;
+  --nav-w: 22.5rem;
+  --nav-rail-w: 6rem;
+  --nav-row: 3.5rem;
+  --nav-font: 0.875rem;
+  --nav-label-font: 0.875rem;
+  --nav-pad: 0.75rem;
+  --nav-bg: light-dark(#fef7ff, #141218);
+  --nav-ink: light-dark(#49454f, #cac4d0);
+  --nav-hover: light-dark(#f3edf7, #211f26);
+  --nav-sel: light-dark(#e8def8, #4a4458);
+  --nav-sel-ink: light-dark(#4a4458, #e8def8);
+  --nav-sel-weight: 600;
+  --nav-item-radius: 9999px;
+  --nav-pill-w: 3.5rem;
+  --nav-pill-h: 2rem;
+  --nav-badge: light-dark(#b3261e, #f2b8b5);
+  --nav-badge-ink: light-dark(#ffffff, #601410);
+  --nav-main: light-dark(#f7f2fa, #1d1b20);
+
+  /* Filter chips: 32dp, 8dp corners, outline; selected on secondary-container with a leading check.
+     Modal bottom sheet: surface-container-low, 28dp top corners, drag handle, max half the screen when it opens. */
+  --ft-page: light-dark(#fef7ff, #141218);
+  --ft-bar-bg: light-dark(#fef7ff, #141218);
+  --ft-control: 3.5rem;
+  --ft-field-radius: 28px;
+  --ft-chip: 2rem;
+  --ft-chip-radius: 8px;
+  --ft-chip-line: light-dark(#79747e, #938f99);
+  --ft-chip-sel: light-dark(#e8def8, #4a4458);
+  --ft-chip-sel-ink: light-dark(#1d192b, #e8def8);
+  --ft-sheet-bg: light-dark(#f7f2fa, #1d1b20);
+  --ft-sheet-radius: 28px;
+  --ft-link: light-dark(#6750a4, #d0bcff);
+  --ft-hover: light-dark(#f3edf7, #211f26);
+}

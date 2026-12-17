@@ -1,0 +1,39 @@
+/* design-lint-ignore-file measured product values */
+/* ClickUp pass 3 parts: status colours as a per-element variable, so a pill, a dot, a column wash and a chip share one
+   colour. Set data-cu-c="<name>" and use .cu-solid / .cu-wash / .cu-chip / .cu-ink. Values come from clickup.css; green
+   and orange use their darker measured text tones so white text keeps 4.5:1. */
+[data-skin="clickup"] [data-cu-c] { --cu-c: var(--cu-status-grey); }
+[data-skin="clickup"] [data-cu-c="open"] { --cu-c: var(--cu-status-open); }
+[data-skin="clickup"] [data-cu-c="blue"] { --cu-c: var(--cu-status-blue); }
+[data-skin="clickup"] [data-cu-c="azure"] { --cu-c: light-dark(#0b68cb, #3b8ff0); }
+[data-skin="clickup"] [data-cu-c="purple"] { --cu-c: var(--cu-status-purple); }
+[data-skin="clickup"] [data-cu-c="violet"] { --cu-c: var(--cu-status-violet); }
+[data-skin="clickup"] [data-cu-c="pink"] { --cu-c: var(--cu-status-pink); }
+[data-skin="clickup"] [data-cu-c="red"] { --cu-c: var(--cu-status-red); }
+[data-skin="clickup"] [data-cu-c="orange"] { --cu-c: light-dark(#bd4b00, #ed5f00); }
+[data-skin="clickup"] [data-cu-c="teal"] { --cu-c: var(--cu-status-teal); }
+[data-skin="clickup"] [data-cu-c="green"] { --cu-c: light-dark(#18794e, #299764); }
+[data-skin="clickup"] [data-cu-c="brown"] { --cu-c: light-dark(#7d5e51, #a18072); }
+
+/* solid pill: white label on the status colour; "open" is grey text on the neutral fill */
+[data-skin="clickup"] .cu-solid { background: var(--cu-c); color: #ffffff; }
+[data-skin="clickup"] .cu-solid[data-cu-c="open"] { background: var(--cu-fill); color: var(--ink-2); }
+/* light wash behind a board column or group, ~8% of the status colour */
+[data-skin="clickup"] .cu-wash { background: color-mix(in oklab, var(--cu-c) 8%, var(--surface)); }
+/* tinted label chip: soft fill, coloured text */
+[data-skin="clickup"] .cu-chip { background: color-mix(in oklab, var(--cu-c) 14%, var(--surface)); color: color-mix(in oklab, var(--cu-c) 80%, var(--ink)); }
+[data-skin="clickup"] .cu-ink { color: var(--cu-c); }
+[data-skin="clickup"] .cu-ring { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--cu-c) 45%, transparent); }
+/* overdue dates: danger text */
+[data-skin="clickup"] .cu-late { color: var(--tone-critical-ink); }
+/* the dark floating bulk bar */
+[data-skin="clickup"] .cu-inverse { background: var(--cu-inverse); color: light-dark(#ffffff, #202020); }
+[data-skin="clickup"] .cu-inverse-hover:hover { background: light-dark(rgb(255 255 255 / 0.12), rgb(0 0 0 / 0.08)); }
+[data-skin="clickup"] .cu-shell { background: var(--cu-shell); }
+[data-skin="clickup"] .cu-e1 { box-shadow: var(--cu-e1); }
+[data-skin="clickup"] .cu-e3 { box-shadow: var(--cu-e3), var(--cu-ring); }
+/* weekend shading and the today line in timelines */
+[data-skin="clickup"] .cu-weekend { background: var(--cu-subtle); }
+[data-skin="clickup"] .cu-today-line { background: var(--tone-critical-solid); }
+[data-skin="clickup"] .cu-today-bubble { background: var(--tone-critical-solid); color: #ffffff; }
+[data-skin="clickup"] .cu-star { color: light-dark(#d69a00, #ffc53d); }

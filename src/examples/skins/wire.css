@@ -1,0 +1,233 @@
+/*
+ * Wire skin: Wireframe mode renders the live example inside <div data-skin="wire">.
+ * The example's own root keeps its system skin, so every rule is scoped to the inner skin too
+ * ([data-skin="wire"] [data-skin][data-skin] outranks a skin's single attribute and its compact rules).
+ * Greyscale only; the accent marks active and selected states. No shadows; 1px lines in --line.
+ * Hints: data-wire="content" marks a content area whose text becomes bars, data-wire="bar" turns any text into a bar, data-wire="keep" keeps text and icons as they are,
+ * data-wire="circle" turns an element into a plain circle.
+ */
+
+[data-skin="wire"],
+[data-skin="wire"] [data-skin][data-skin] {
+  /* greys */
+  --wire-paper: light-dark(#fafafa, #161616);
+  --wire-surface: light-dark(#ffffff, #1e1e1e);
+  --wire-muted: light-dark(#f0f0f0, #262626);
+  --wire-fill: light-dark(#d9d9d9, #3d3d3d);
+  --wire-icon: light-dark(#c2c2c2, #4d4d4d);
+  --wire-line: light-dark(#d4d4d4, #3a3a3a);
+  --wire-line-strong: light-dark(#a3a3a3, #5c5c5c);
+  --wire-ink: light-dark(#262626, #e5e5e5);
+  --wire-ink-2: light-dark(#525252, #b8b8b8);
+  --wire-ink-3: light-dark(#737373, #8f8f8f);
+  /* the one colour: active and selected */
+  --wire-accent: light-dark(#3b6fd8, #7aa2f7);
+  --wire-accent-ink: light-dark(#ffffff, #0f172a);
+  --wire-sel: light-dark(#e8eefb, #1f2a44);
+
+  /* app tokens */
+  --paper: var(--wire-paper);
+  --surface: var(--wire-surface);
+  --muted: var(--wire-muted);
+  --ink: var(--wire-ink);
+  --ink-2: var(--wire-ink-2);
+  --ink-3: var(--wire-ink-3);
+  --line: var(--wire-line);
+  --line-strong: var(--wire-line-strong);
+  --accent: var(--wire-accent);
+  --accent-ink: var(--wire-accent-ink);
+  --accent-soft: var(--wire-sel);
+  --shadow-pop: none;
+  --radius: 6px;
+  --radius-sm: 4px;
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+
+  /* ui-sdk */
+  --ui-background: var(--wire-surface);
+  --ui-foreground: var(--wire-ink);
+  --ui-border: var(--wire-line);
+  --ui-input: var(--wire-line-strong);
+  --ui-muted: var(--wire-muted);
+  --ui-muted-foreground: var(--wire-ink-3);
+  --ui-primary: var(--wire-accent);
+  --ui-primary-foreground: var(--wire-accent-ink);
+  --ui-radius: 4px;
+  --ui-font-sans: var(--font-sans);
+
+  /* side navigation */
+  --nav-bg: var(--wire-surface);
+  --nav-main: var(--wire-paper);
+  --nav-ink: var(--wire-ink-2);
+  --nav-ink-muted: var(--wire-ink-3);
+  --nav-ink-strong: var(--wire-ink);
+  --nav-icon: var(--wire-ink-3);
+  --nav-hover: var(--wire-muted);
+  --nav-sel: var(--wire-sel);
+  --nav-sel-ink: var(--wire-accent);
+  --nav-bar-color: var(--wire-accent);
+  --nav-bar-bg: var(--wire-surface);
+  --nav-badge: var(--wire-fill);
+  --nav-badge-ink: var(--wire-ink);
+  --nav-line: var(--wire-line);
+  --nav-rail-bg: var(--wire-surface);
+  --nav-rail-ink: var(--wire-ink-2);
+  --nav-rail-sel: var(--wire-sel);
+  --nav-rail-sel-ink: var(--wire-accent);
+  --nav-header-hover: var(--wire-muted);
+  --nav-header-ink: var(--wire-ink);
+  --nav-header-line: var(--wire-line);
+  --nav-header-muted: var(--wire-ink-3);
+  --nav-item-radius: 4px;
+  --nav-font: var(--font-sans);
+  --nav-label-font: var(--font-sans);
+
+  /* data table */
+  --dt-bg: var(--wire-surface);
+  --dt-cell: var(--wire-surface);
+  --dt-ink: var(--wire-ink);
+  --dt-head-bg: var(--wire-muted);
+  --dt-head-ink: var(--wire-ink-2);
+  --dt-line: var(--wire-line);
+  --dt-hover: var(--wire-muted);
+  --dt-sel: var(--wire-sel);
+  --dt-link: var(--wire-ink);
+  --dt-expanded: var(--wire-paper);
+  --dt-group: var(--wire-muted);
+  --dt-toolbar-bg: var(--wire-surface);
+  --dt-footer-bg: var(--wire-surface);
+  --dt-batch: var(--wire-accent);
+  --dt-batch-ink: var(--wire-accent-ink);
+  --dt-batch-hover: var(--wire-accent);
+  --dt-edited: var(--wire-muted);
+  --dt-edge-shadow: none;
+
+  /* filters */
+  --ft-page: var(--wire-paper);
+  --ft-bar-bg: var(--wire-surface);
+  --ft-panel-bg: var(--wire-surface);
+  --ft-pill-bg: var(--wire-surface);
+  --ft-pill-ink: var(--wire-ink);
+  --ft-pill-line: var(--wire-line-strong);
+  --ft-pill-radius: 4px;
+  --ft-hover: var(--wire-muted);
+  --ft-link: var(--wire-ink);
+  --ft-badge: var(--wire-accent);
+  --ft-badge-ink: var(--wire-accent-ink);
+  --ft-tabs: var(--wire-surface);
+  --ft-tab: var(--wire-ink-2);
+  --ft-tab-sel: var(--wire-sel);
+  --ft-group: var(--wire-paper);
+  --ft-active: var(--wire-sel);
+  --ft-active-ink: var(--wire-accent);
+  --ft-secondary: var(--wire-muted);
+  --ft-secondary-ink: var(--wire-ink);
+  --ft-chip: var(--wire-surface);
+  --ft-chip-line: var(--wire-line-strong);
+  --ft-chip-sel: var(--wire-sel);
+  --ft-chip-sel-ink: var(--wire-accent);
+  --ft-chip-radius: 4px;
+  --ft-field-radius: 4px;
+  --ft-sheet-bg: var(--wire-surface);
+  --ft-sheet-radius: 12px;
+
+  /* status tags: all grey */
+  --tag-radius: 999px;
+  --tone-neutral-bg: var(--wire-muted);
+  --tone-success-bg: var(--wire-muted);
+  --tone-warning-bg: var(--wire-muted);
+  --tone-critical-bg: var(--wire-muted);
+  --tone-info-bg: var(--wire-muted);
+  --tone-neutral-ink: var(--wire-ink-2);
+  --tone-success-ink: var(--wire-ink-2);
+  --tone-warning-ink: var(--wire-ink-2);
+  --tone-critical-ink: var(--wire-ink-2);
+  --tone-info-ink: var(--wire-ink-2);
+  --tone-discovery-bg: var(--wire-muted);
+  --tone-discovery-ink: var(--wire-ink-2);
+  --tone-neutral-solid: var(--wire-ink-2);
+  --tone-neutral-on: var(--wire-surface);
+  --tone-success-solid: var(--wire-ink-2);
+  --tone-success-on: var(--wire-surface);
+  --tone-warning-solid: var(--wire-ink-2);
+  --tone-warning-on: var(--wire-surface);
+  --tone-critical-solid: var(--wire-ink-2);
+  --tone-critical-on: var(--wire-surface);
+  --tone-info-solid: var(--wire-ink-2);
+  --tone-info-on: var(--wire-surface);
+  --tone-discovery-solid: var(--wire-ink-2);
+  /* search results */
+  --sr-page: var(--wire-surface);
+  --sr-scrim: var(--wire-paper);
+  --sr-panel: var(--wire-muted);
+  --sr-link: var(--wire-ink);
+  --sr-mark: var(--wire-fill);
+  --sr-mark-ink: var(--wire-ink);
+  --sr-submit: var(--wire-ink-2);
+  --sr-submit-ink: var(--wire-surface);
+  --sr-tab-line: var(--wire-accent);
+  --sr-tab-sel: var(--wire-sel);
+  --sr-chip-on: var(--wire-accent);
+  --sr-chip-on-bg: var(--wire-sel);
+  --tone-discovery-on: var(--wire-surface);
+
+  font-family: var(--font-sans);
+}
+
+/* No shadows anywhere (focus rings stay). */
+[data-skin="wire"] *:not(:focus-visible) {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* Overlays read as wireframe boxes. */
+[data-skin="wire"] :is([data-slot="popover-content"], [data-slot="menu-content"], [data-slot="select-content"], [role="dialog"]) {
+  border: 1px dashed var(--wire-line-strong) !important;
+}
+
+/* Primary buttons go dark grey, so the accent only marks what is active or selected. */
+[data-skin="wire"] :is(button, a, [role="button"])[class*="bg-(--accent)"] {
+  background-color: var(--wire-ink) !important;
+  color: var(--wire-surface) !important;
+  border-color: var(--wire-ink) !important;
+}
+
+/* Icons become rounded squares; check marks in checkboxes, radios and item indicators stay. */
+[data-skin="wire"] svg:not(:is([data-wire="keep"], [role="checkbox"], [role="radio"], [role="menuitemcheckbox"], [role="menuitemradio"], [data-slot*="indicator"]) svg) {
+  border-radius: 25%;
+  background-color: var(--wire-icon);
+}
+[data-skin="wire"] svg:not(:is([data-wire="keep"], [role="checkbox"], [role="radio"], [role="menuitemcheckbox"], [role="menuitemradio"], [data-slot*="indicator"]) svg) * {
+  visibility: hidden;
+}
+
+/*
+ * Body text becomes bars: leaf text in content areas (the side-nav main pane, table bodies, result lists,
+ * expanded rows) plus anything marked data-wire="bar". Nav labels, headings, headers, buttons, tabs,
+ * fields and controls are left as text.
+ */
+[data-skin="wire"] [data-wire="bar"],
+[data-skin="wire"]
+  :is([data-nav-main], tbody, [data-part^="Results"], [data-part="Expanded row"], [data-wire="content"])
+  :is(p, span, a, li, small, time, dd, dt, strong, em, code, div):not(:has(*)):not(:empty):not(
+    :is(h1, h2, h3, h4, h5, h6, button, label, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [data-wire="keep"], .sr-only)
+  ):not(:is(button, label, [role="button"], [role="tab"], h1, h2, h3, h4, h5, h6, th, [data-wire="keep"]) *) {
+  width: fit-content;
+  max-width: min(100%, 28rem); /* long snippets stay a line, not a wall */
+  overflow: hidden;
+  color: transparent !important;
+  background-image: linear-gradient(var(--wire-fill), var(--wire-fill));
+  background-size: 100% 0.6em;
+  background-position: 0 55%;
+  background-repeat: no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  text-decoration: none !important;
+}
+
+/* Avatars and other round text blobs become plain circles. */
+[data-skin="wire"] [data-wire="circle"],
+[data-skin="wire"] :is([data-nav-main], tbody, [data-part^="Results"], [data-wire="content"]) [class*="rounded-full"]:not(:has(*)):not(:empty):not(:is(button, [data-wire="keep"])) {
+  color: transparent !important;
+  background-image: none;
+  background-color: var(--wire-fill) !important;
+}

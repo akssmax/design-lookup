@@ -1,0 +1,129 @@
+/* design-lint-ignore-file measured product values */
+/* Measured from the public app, 2026-12-17, not an official token set. No logos, mascot or wordmarks.
+   Light values are measured (coordinator's product-clickup.md); dark values are derived, ClickUp's dark theme was not
+   measured. Accent is ClickUp's default theme purple; workspaces can pick another theme colour.
+   Layout: the content sits in a white card (radius 8, 1px border, e1 shadow) on the #f9f9f9 shell: use --cu-shell as
+   the root background and --surface + --cu-e1 + --radius on the content card. */
+[data-skin="clickup"] {
+  /* system stack, as measured; 12px/500 is most UI text, 14px/400 body, 10px/600 micro labels, 16px/600 headings */
+  --font-sans: -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", sans-serif;
+  --cu-ui-font: 0.75rem;
+  --cu-ui-weight: 500;
+  --cu-micro-font: 0.625rem;
+
+  --paper: light-dark(#ffffff, #1e1e21);
+  --surface: light-dark(#ffffff, #242427);
+  --muted: light-dark(#f0f0f0, #2e2e32); /* strong hover */
+  --cu-shell: light-dark(#f9f9f9, #19191b);
+  --cu-subtle: light-dark(#fcfcfc, #212124);
+  --cu-hover: light-dark(rgb(0 0 0 / 0.024), rgb(255 255 255 / 0.04));
+  --cu-fill: light-dark(rgb(0 0 0 / 0.059), rgb(255 255 255 / 0.08));
+  --cu-fill-hover: light-dark(rgb(0 0 0 / 0.09), rgb(255 255 255 / 0.11));
+  --cu-fill-pressed: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.14));
+  --cu-inverse: light-dark(#202020, #ececee);
+  --cu-theme-black: #2a2a2a; /* the Black theme colour: stays dark in both modes */
+
+  --ink: light-dark(#202020, #ececee);
+  --ink-2: light-dark(#646464, #b4b4ba);
+  /* measured tertiary is #838383 (3.9:1 on white); kept at 4.5:1 for QA R7-11 */
+  --ink-3: light-dark(#727272, #98989f);
+  --cu-placeholder: light-dark(#8d8d8d, #7c7c82);
+  --cu-link: light-dark(#0b68cb, #6cb4ff);
+  --line: light-dark(#e8e8e8, #323236);
+  --line-strong: light-dark(#d4d4d4, #3e3e43);
+
+  /* default theme purple #7b68ee (dark #5f48ea, light #d3cdf9); light fill nudged to 4.5:1 with white text */
+  --accent: light-dark(#735fed, #8f80f2);
+  --accent-ink: light-dark(#ffffff, #111111);
+  --accent-soft: light-dark(#f0eefe, #2e2a4f);
+  --cu-theme: #7b68ee;
+  --cu-theme-dark: #5f48ea;
+  --cu-theme-light: #d3cdf9;
+  --cu-rail-bg: light-dark(#5f48ea, #3d2fa3); /* saturated labelled-icon rail */
+  --cu-rail-ink: #ffffff;
+
+  /* ui-sdk tokens, so every data-slot part's base look is ClickUp's: purple solid, 13px, 6px corners */
+  --ui-primary: var(--accent);
+  --ui-primary-foreground: var(--accent-ink);
+  --ui-ring: var(--accent);
+  --ui-radius: var(--radius-sm);
+  --ui-font-size: 0.8125rem;
+  --ui-font-sans: var(--font-sans);
+  --ui-muted-foreground: var(--ink-2);
+
+  /* avatars: solid colours with white initials (each passes 4.5:1), as in the product */
+  --ava-0-bg: #3451b2; --ava-0-ink: #ffffff;
+  --ava-1-bg: #9c2bad; --ava-1-ink: #ffffff;
+  --ava-2-bg: #067a6f; --ava-2-ink: #ffffff;
+  --ava-3-bg: #cb1d63; --ava-3-ink: #ffffff;
+  --ava-4-bg: #5a43d6; --ava-4-ink: #ffffff;
+
+  --radius: 8px; /* cards, content frame */
+  --radius-sm: 6px; /* most controls */
+  --cu-radius-xl: 16px; /* large AI composer */
+  --cu-e1: 0 1px 2px #0000000e;
+  --cu-e2: 0 1px 3px #0000001b, 0 1px 2px -1px #0000001b;
+  --cu-e3: 0 4px 6px -1px #0000001b, 0 2px 4px -2px #0000001b;
+  --cu-e4: 0 10px 15px -3px #0000001b, 0 4px 6px -4px #0000001b;
+  --cu-ring: 0 0 1px rgb(0 0 0 / 0.27);
+  --shadow-pop: var(--cu-e4), var(--cu-ring);
+
+  /* feedback tones */
+  --tone-success-solid: #30a46c;
+  --tone-success-bg: light-dark(#e9f9ee, #133a22);
+  --tone-success-ink: light-dark(#18794e, #7ddba5);
+  --tone-warning-solid: #ffc53d;
+  --tone-warning-bg: light-dark(#fff3d0, #3a2f10);
+  --tone-warning-ink: light-dark(#915930, #ffd77a);
+  --tone-critical-solid: #c62a2f; /* white text on it passes 4.5:1 */
+  --tone-critical-on: #ffffff;
+  --tone-critical-bg: light-dark(#ffefef, #3d1416);
+  --tone-critical-ink: light-dark(#c62a2f, #ff9a9d);
+
+  /* task status colours (solid pills, white text); "open" is grey text on --cu-fill */
+  --cu-status-red: #c62a2f;
+  --cu-status-pink: #cb1d63;
+  --cu-status-violet: #9c2bad;
+  --cu-status-purple: #5a43d6;
+  --cu-status-blue: #3451b2;
+  --cu-status-azure: #0880ea;
+  --cu-status-teal: #067a6f;
+  --cu-status-mint: #00b499;
+  --cu-status-green: #299764;
+  --cu-status-yellow: #ffc53d;
+  --cu-status-orange: #ed5f00;
+  --cu-status-brown: #a18072;
+  --cu-status-grey: #646464;
+  --cu-status-open: #8d8d8d;
+  --cu-status-on: #ffffff; /* text on a solid status pill */
+  --cu-status-on-light: #202020; /* text on yellow */
+  /* pill fills that keep white text at 4.5:1 (measured azure-pressed and success-text tones) */
+  --cu-pill-azure: light-dark(#0b68cb, #1f6fd1);
+  --cu-pill-green: light-dark(#18794e, #1d7a50);
+
+  /* Home sidebar flyout: about 260px, 32px rows */
+  --nav-w: 16.25rem;
+  --nav-row: 2rem;
+  --nav-font: 0.875rem;
+  --nav-label-font: 0.75rem;
+  --nav-bg: var(--cu-shell);
+  --nav-hover: var(--cu-fill);
+  --nav-sel: var(--accent-soft);
+  --nav-sel-ink: light-dark(#5b4bd4, #b9aefb);
+  --nav-sel-weight: 600;
+  --nav-main: var(--surface);
+
+  /* status pills: solid, uppercase, 10–11px/600 */
+  --sb-h: 1.375rem;
+  --sb-pad: 0.5rem;
+  --sb-font: 0.6875rem;
+  --sb-weight: 600;
+  --sb-case: uppercase;
+  --sb-track: 0.02em;
+  --sb-radius: 4px;
+}
+
+/* The rail scrolls in short frames, without a visible bar. */
+[data-skin="clickup"] .cu-rail-scroll {
+  scrollbar-width: none;
+}

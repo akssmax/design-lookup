@@ -1,0 +1,54 @@
+/* design-lint-ignore-file published token values */
+/* Atlassian Design System. Source: @atlaskit/tokens@20.16.0, dist/esm/artifacts/themes/atlassian-light.js and
+   atlassian-dark.js. Used: surface, surface-sunken, text, text-subtle, text-subtlest, text-inverse,
+   text-warning-inverse, border, border-bold, background-neutral, background-selected, background-brand-bold and
+   the semantic backgrounds and texts (information, success, warning, danger, discovery, subtle and bold).
+   Lozenge: about 20px tall, 12px bold, 4px horizontal padding, small radius, sentence case, truncates at 200px. */
+[data-skin="atlassian"] {
+  --paper: light-dark(#f8f8f8, #18191a);
+  --surface: light-dark(#ffffff, #1f1f21);
+  --muted: light-dark(#0515240f, #ceced912);
+  --ink: light-dark(#292a2e, #cecfd2);
+  --ink-2: light-dark(#505258, #a9abaf);
+  --ink-3: light-dark(#6b6e76, #96999e);
+  --line: light-dark(#0b120e24, #e3e4f21f);
+  --line-strong: light-dark(#7d818a, #7e8188);
+  --accent: light-dark(#1868db, #669df1);
+  --accent-ink: light-dark(#ffffff, #1f1f21);
+  --accent-soft: light-dark(#e9f2fe, #1c2b42);
+  --radius: 6px;
+  --radius-sm: 4px;
+  --font-sans: "Atlassian Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --tone-neutral-bg: light-dark(#0515240f, #ceced912);
+  --tone-neutral-ink: light-dark(#505258, #a9abaf);
+  --tone-info-bg: light-dark(#e9f2fe, #1c2b42);
+  --tone-info-ink: light-dark(#1558bc, #8fb8f6);
+  --tone-success-bg: light-dark(#efffd6, #28311b);
+  --tone-success-ink: light-dark(#4c6b1f, #b3df72);
+  --tone-warning-bg: light-dark(#fff5db, #3a2c1f);
+  --tone-warning-ink: light-dark(#9e4c00, #fbc828);
+  --tone-critical-bg: light-dark(#ffeceb, #42221f);
+  --tone-critical-ink: light-dark(#ae2e24, #fd9891);
+  --tone-discovery-bg: light-dark(#f8eefe, #35243f);
+  --tone-discovery-ink: light-dark(#803fa5, #d8a0f7);
+  --tone-neutral-solid: light-dark(#292a2e, #cecfd2);
+  --tone-neutral-on: light-dark(#ffffff, #1f1f21);
+  --tone-info-solid: light-dark(#1868db, #669df1);
+  --tone-info-on: light-dark(#ffffff, #1f1f21);
+  --tone-success-solid: light-dark(#5b7f24, #94c748);
+  --tone-success-on: light-dark(#ffffff, #1f1f21);
+  --tone-warning-solid: light-dark(#fbc828, #fbc828);
+  --tone-warning-on: light-dark(#292a2e, #1f1f21);
+  --tone-critical-solid: light-dark(#c9372c, #f87168);
+  --tone-critical-on: light-dark(#ffffff, #1f1f21);
+  --tone-discovery-solid: light-dark(#964ac0, #c97cf4);
+  --tone-discovery-on: light-dark(#ffffff, #1f1f21);
+
+  --sb-h: 1.25rem;
+  --sb-pad: 0.25rem;
+  --sb-font: 0.75rem;
+  --sb-weight: 700;
+  --sb-radius: 3px;
+  --sb-max: 12.5rem;
+}

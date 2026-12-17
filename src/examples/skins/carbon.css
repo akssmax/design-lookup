@@ -1,0 +1,97 @@
+/* design-lint-ignore-file published token values */
+/* IBM Carbon, g10 (light) and g100 (dark). Source: https://unpkg.com/@carbon/themes@11.88.0/js/generated/themes/g10.js and g100.js
+   (background, layer01, layerHover01, layerSelected01, textPrimary, textSecondary, borderSubtle01, interactive).
+   UI shell: header 48px, side nav 256px, rail 48px, item 32px, 3px left marker on the current item; square corners. */
+[data-skin="carbon"] {
+  --paper: light-dark(#f4f4f4, #161616);
+  --surface: light-dark(#ffffff, #262626);
+  --muted: light-dark(#e0e0e0, #393939);
+  --ink: light-dark(#161616, #f4f4f4);
+  --ink-2: light-dark(#161616, #f4f4f4);
+  --ink-3: light-dark(#525252, #c6c6c6);
+  --line: light-dark(#e0e0e0, #525252);
+  --line-strong: light-dark(#8d8d8d, #6f6f6f);
+  --accent: light-dark(#0f62fe, #4589ff);
+  --accent-ink: #ffffff;
+  --accent-soft: light-dark(#d0e2ff, #001d6c);
+  --radius: 0px;
+  --radius-sm: 0px;
+  --font-sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --nav-w: 16rem;
+  --nav-rail-w: 3rem;
+  --nav-row: 2rem;
+  --nav-font: 0.875rem;
+  --nav-header-h: 3rem;
+  --nav-pad: 0px;
+  --nav-indent: 1rem;
+  --nav-bg: light-dark(#ffffff, #161616);
+  --nav-ink: light-dark(#525252, #c6c6c6);
+  --nav-ink-strong: light-dark(#161616, #f4f4f4);
+  --nav-hover: light-dark(#e8e8e8, #333333);
+  --nav-sel: light-dark(#e0e0e0, #393939);
+  --nav-sel-ink: light-dark(#161616, #f4f4f4);
+  --nav-sel-weight: 600;
+  --nav-bar: 3px;
+  --nav-bar-color: light-dark(#0f62fe, #4589ff);
+  --nav-item-radius: 0px;
+  --nav-bar-bg: #161616;
+  --nav-header-ink: #f4f4f4;
+  --nav-header-muted: #c6c6c6;
+  --nav-header-hover: #333333;
+  --nav-header-line: #393939;
+  --nav-main: light-dark(#f4f4f4, #161616);
+
+  /* Data table (lg rows 48px), toolbar and pagination on layer01; header on layer-accent01; batch bar on background-brand.
+     Filter panel: Reset on button-secondary, Apply on button-primary. Tags: green/red/blue/gray-20 (dark: -80 fills). */
+  --dt-row: 3rem;
+  --dt-head: 3rem;
+  --dt-pad: 1rem;
+  --dt-control: 3rem;
+  --dt-toolbar: 3rem;
+  --dt-footer: 2.5rem;
+  --dt-bg: light-dark(#ffffff, #262626);
+  --dt-cell: light-dark(#ffffff, #262626);
+  --dt-head-bg: light-dark(#e0e0e0, #393939);
+  --dt-head-ink: light-dark(#161616, #f4f4f4);
+  --dt-ink: light-dark(#525252, #c6c6c6);
+  --dt-line: light-dark(#e0e0e0, #393939);
+  --dt-hover: light-dark(#e8e8e8, #333333);
+  --dt-sel: light-dark(#e0e0e0, #393939);
+  --dt-toolbar-bg: light-dark(#ffffff, #262626);
+  --dt-footer-bg: light-dark(#ffffff, #262626);
+  --dt-expanded: light-dark(#ffffff, #262626);
+  --dt-batch: #0f62fe;
+  --dt-batch-ink: #ffffff;
+  --dt-batch-hover: #0353e9;
+  --tag-radius: 999px;
+  --tone-neutral-bg: light-dark(#e0e0e0, #525252);
+  --tone-neutral-ink: light-dark(#161616, #f4f4f4);
+  --tone-success-bg: light-dark(#a7f0ba, #044317);
+  --tone-success-ink: light-dark(#044317, #a7f0ba);
+  --tone-critical-bg: light-dark(#ffd7d9, #750e13);
+  --tone-critical-ink: light-dark(#750e13, #ffd7d9);
+  --tone-critical-solid: #da1e28;
+  --tone-critical-on: #ffffff;
+  --tone-info-bg: light-dark(#d0e2ff, #002d9c);
+  --tone-info-ink: light-dark(#002d9c, #d0e2ff);
+  --tone-warning-bg: light-dark(#fcf4d6, #483700);
+  --tone-warning-ink: light-dark(#483700, #fcf4d6);
+  --ft-page: light-dark(#f4f4f4, #161616);
+  --ft-bar-bg: light-dark(#ffffff, #262626);
+  --ft-panel-bg: light-dark(#ffffff, #262626);
+  --ft-control: 2.5rem;
+  --ft-field-radius: 0px;
+  --ft-hover: light-dark(#e8e8e8, #333333);
+  --ft-link: light-dark(#0f62fe, #78a9ff);
+  --ft-badge: light-dark(#0f62fe, #4589ff);
+  --ft-secondary: light-dark(#393939, #6f6f6f);
+  --ft-secondary-ink: #ffffff;
+}
+
+/* Carbon fields: flat field-01 fill with a bottom rule, square corners. */
+[data-skin="carbon"] input[type="search"] {
+  border: 0;
+  border-bottom: 1px solid light-dark(#8d8d8d, #6f6f6f);
+  border-radius: 0;
+  background: light-dark(#f4f4f4, #393939);
+}

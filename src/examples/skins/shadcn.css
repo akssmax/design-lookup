@@ -1,0 +1,31 @@
+/* design-lint-ignore-file published token values */
+/* shadcn/ui new-york-v4, neutral base colour. Source: https://ui.shadcn.com/r/colors/neutral.json (cssVarsV4),
+   sidebar sizes from https://ui.shadcn.com/r/styles/new-york-v4/sidebar.json: width 16rem, icon 3rem, menu button h-8 text-sm, group label h-8 text-xs. */
+[data-skin="shadcn"] {
+  --paper: light-dark(oklch(0.985 0 0), oklch(0.205 0 0));
+  --surface: light-dark(oklch(1 0 0), oklch(0.145 0 0));
+  --muted: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
+  --ink: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
+  --ink-2: light-dark(oklch(0.205 0 0), oklch(0.985 0 0));
+  --ink-3: light-dark(oklch(0.556 0 0), oklch(0.708 0 0));
+  --line: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%));
+  --line-strong: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 15%));
+  --accent: light-dark(oklch(0.205 0 0), oklch(0.488 0.243 264.376));
+  --accent-ink: oklch(0.985 0 0);
+  --accent-soft: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
+  --radius: 0.625rem;
+  --radius-sm: calc(0.625rem - 4px);
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nav-w: 16rem;
+  --nav-rail-w: 3rem;
+  --nav-row: 2rem;
+  --nav-font: 0.875rem;
+  --nav-label-font: 0.75rem;
+  --nav-indent: 1.25rem;
+  --nav-ink: var(--ink);
+  --nav-ink-muted: color-mix(in oklab, var(--ink) 70%, transparent);
+  --nav-sel: var(--muted);
+  --nav-sel-weight: 500;
+  --nav-badge: var(--muted);
+  --nav-badge-ink: var(--ink);
+}

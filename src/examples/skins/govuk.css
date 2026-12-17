@@ -1,0 +1,32 @@
+/* design-lint-ignore-file published token values */
+/* GOV.UK Design System. Source: govuk-frontend@6.6.0, dist/govuk/settings/_colours-palette--internal.scss and
+   _colours-functional.scss. Used: text (black), secondary-text (black tint-25), link (blue shade-10), link-hover
+   (blue shade-50), border (black tint-80), input-border (black), focus (yellow), success (green), surface-background
+   (blue tint-95). GOV.UK has no dark theme; dark values here come from the same palette's tints and shades.
+   Site search: a labelled box with a green Search button, filters in a "Filter and sort" expander, a plain document
+   list with type and date, and next/previous links. Square corners, 19px body links. */
+[data-skin="govuk"] {
+  --paper: light-dark(#ffffff, #0b0c0c);
+  --surface: light-dark(#ffffff, #0b0c0c);
+  --muted: light-dark(#f3f3f3, #1c1d1d);
+  --ink: light-dark(#0b0c0c, #f3f3f3);
+  --ink-2: light-dark(#484949, #cecece);
+  --ink-3: light-dark(#484949, #cecece);
+  --line: light-dark(#cecece, #484949);
+  --line-strong: light-dark(#0b0c0c, #cecece);
+  --accent: light-dark(#1a65a6, #8eb8dc);
+  --accent-ink: light-dark(#ffffff, #0b0c0c);
+  --accent-soft: light-dark(#f4f8fb, #0f385c);
+  --radius: 0px;
+  --radius-sm: 0px;
+  --font-sans: Arial, Helvetica, sans-serif;
+  --sr-link: light-dark(#1a65a6, #8eb8dc);
+  --sr-title: 1.1875rem;
+  --sr-control: 2.5rem;
+  --sr-field-radius: 0px;
+  --sr-panel: light-dark(#f4f8fb, #0f385c);
+  --sr-submit: light-dark(#0f7a52, #4b9b7d);
+  --sr-submit-ink: light-dark(#ffffff, #0b0c0c);
+  --sr-mark: transparent;
+  --sr-mark-ink: inherit;
+}
