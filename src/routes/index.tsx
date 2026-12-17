@@ -1,18 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { Toggle, ToggleGroup } from '@ui-sdk/react/toggle'
-import { patterns, sourcesById } from '#/data'
+import { patterns } from '#/data/slim'
+import { sourcesById } from '#/data/sources'
+import { withThumb, type SlimPattern, type SlimVariant } from '#/lib/slim'
+import { getCategoryCovers, searchLibrary } from '#/lib/server-fns'
 import { Thumb, thumbExampleKey } from '#/components/ui/Thumb'
 import { liveSources } from '#/components/ui/liveSources'
-import { searchAll } from '#/lib/search'
 import {
   CATEGORY_LABELS,
   RULE_CATEGORY_LABELS,
   type Category,
   type DesignRule,
-  type Pattern,
   type PatternLevel,
-  type PatternVariant,
   type SourceKind,
 } from '#/lib/types'
 import { SearchInput } from '#/components/ui/Input'
@@ -45,6 +45,11 @@ export const Route = createFileRoute('/')({
     level: LEVEL_VALUES.includes(s.level as PatternLevel) ? (s.level as PatternLevel) : undefined,
     kind: s.kind === 'system' || s.kind === 'product' ? s.kind : undefined,
   }),
+  loaderDeps: ({ search }) => ({ q: search.q ?? '', cat: search.cat, kind: search.kind, level: search.level }),
+  loader: async ({ deps }) => {
+    if (!deps.q && !deps.cat && !deps.kind && !deps.level) return { results: undefined, covers: await getCategoryCovers() }
+    return { results: await searchLibrary({ data: deps }), covers: undefined }
+  },
   head: () => ({ meta: [{ title: 'Design Lookup: search UI patterns' }] }),
   component: Home,
 })
@@ -81,13 +86,8 @@ function Home() {
   }, [])
 
   const q = search.q ?? ''
-  const results = useMemo(() => {
-    const r = searchAll(q, { category: search.cat, sourceKind: search.kind })
-    return {
-      patterns: search.level ? r.patterns.filter((h) => h.pattern.level === search.level) : r.patterns,
-      rules: r.rules,
-    }
-  }, [q, search.cat, search.kind, search.level])
+  const loaded = Route.useLoaderData()
+  const results = loaded.results ?? { patterns: [], rules: [] }
 
   const browsing = !q && !search.cat && !search.level && !search.kind
   const filtered = !!(search.cat || search.level || search.kind)
@@ -126,7 +126,7 @@ function Home() {
 
       {browsing ? (
         <div className="mt-12">
-          <Browse onPick={(cat) => set({ cat })} />
+          <Browse covers={loaded.covers} onPick={(cat) => set({ cat })} />
         </div>
       ) : (
         <>
@@ -266,7 +266,7 @@ function Filters({ search, set }: { search: HomeSearch; set: (p: Partial<HomeSea
   )
 }
 
-function PatternRow({ pattern, variants, matchedName }: { pattern: Pattern; variants: PatternVariant[]; matchedName?: string }) {
+function PatternRow({ pattern, variants, matchedName }: { pattern: SlimPattern; variants: SlimVariant[]; matchedName?: string }) {
   return (
     <li className="result-row">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -289,7 +289,7 @@ function PatternRow({ pattern, variants, matchedName }: { pattern: Pattern; vari
   )
 }
 
-function RuleItem({ rule }: { rule: DesignRule; compact?: boolean }) {
+function RuleItem({ rule }: { rule: Pick<DesignRule, 'slug' | 'title' | 'category'>; compact?: boolean }) {
   return (
     <Link to="/rules/$slug" params={{ slug: rule.slug }} className="card rule-item is-compact">
       <span className="font-semibold text-ink">{rule.title}</span>
@@ -298,12 +298,12 @@ function RuleItem({ rule }: { rule: DesignRule; compact?: boolean }) {
   )
 }
 
-function CatThumb({ pattern }: { pattern: Pattern }) {
+function CatThumb({ pattern }: { pattern: SlimPattern }) {
   const v = pattern.variants[0]
   return <Thumb variant={v} exampleKey={thumbExampleKey(pattern, v)} className="cat-thumb" />
 }
 
-function Browse({ onPick }: { onPick: (c: Category) => void }) {
+function Browse({ covers, onPick }: { covers?: Awaited<ReturnType<typeof getCategoryCovers>>; onPick: (c: Category) => void }) {
   const cats = CATEGORIES.map((c) => ({
     c,
     items: patterns.filter((p) => p.category === c),
@@ -319,7 +319,7 @@ function Browse({ onPick }: { onPick: (c: Category) => void }) {
           {cats.map(({ c, items }) => (
             <li key={c}>
               <Button className="card cat-card" onClick={() => onPick(c)}>
-                <CatThumb pattern={items.reduce((a, b) => (b.variants.length > a.variants.length ? b : a))} />
+                <CatThumb pattern={((p) => withThumb(p, covers?.thumbs[p.slug]))(items.find((p) => p.slug === covers?.covers[c]) ?? items[0])} />
                 <span className="cat-card-body">
                   <span className="font-semibold text-ink">{CATEGORY_LABELS[c]}</span>
                   <span className="text-xs tabular-nums text-ink-3">{items.length}</span>

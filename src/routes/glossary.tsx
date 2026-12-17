@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { patterns } from '#/data'
+import { patterns as slimPatterns } from '#/data/slim'
 import { Button } from '#/components/ui/Button'
 import { EmptyState } from '#/components/ui/EmptyState'
 import { IndexLayout, IndexSection, matchesQuery } from '#/components/ui/IndexLayout'
@@ -14,6 +14,7 @@ export const Route = createFileRoute('/glossary')({
 
 function Glossary() {
   const [q, setQ] = useState('')
+  const patterns = slimPatterns
   const groups = LEVELS.map((l) => ({
     ...l,
     items: patterns

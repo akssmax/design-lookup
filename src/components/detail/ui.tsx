@@ -8,7 +8,8 @@ import { Tooltip } from '#/components/ui/Tooltip'
 import { Button } from '#/components/ui/Button'
 import { toast } from '#/components/ui/Toast'
 import { SourceTag as BaseSourceTag } from '#/components/ui/SourceTag'
-import { getBlueprint, getPattern, getRule, sourcesById } from '#/data'
+import { sourcesById } from '#/data/sources'
+import { blueprintsBySlug, patternsBySlug, rulesBySlug } from '#/data/slim'
 import { RULE_CATEGORY_LABELS, type DesignRule } from '#/lib/types'
 import { collectKey, useCollect } from '#/lib/collect'
 import { DETAIL_CSS } from './styles'
@@ -193,7 +194,7 @@ const humanize = (slug: string) => slug.replace(/-/g, ' ').replace(/^\w/, (c) =>
 
 /** Links to a pattern when it exists; otherwise a quiet, dashed "not written yet" chip. */
 export function PatternChip({ slug }: { slug: string }) {
-  const p = getPattern(slug)
+  const p = patternsBySlug[slug]
   if (!p)
     return (
       <span className="chip dl-missing" title="Not in the library yet">
@@ -208,7 +209,7 @@ export function PatternChip({ slug }: { slug: string }) {
 }
 
 export function RuleChip({ slug }: { slug: string }) {
-  const r = getRule(slug)
+  const r = rulesBySlug[slug]
   if (!r)
     return (
       <span className="chip dl-missing" title="Not in the library yet">
@@ -223,7 +224,7 @@ export function RuleChip({ slug }: { slug: string }) {
 }
 
 export function BlueprintChip({ slug }: { slug: string }) {
-  const b = getBlueprint(slug)
+  const b = blueprintsBySlug[slug]
   if (!b) return <span className="chip dl-missing">{humanize(slug)}</span>
   return (
     <Link to="/blueprints/$slug" params={{ slug }} className="chip">

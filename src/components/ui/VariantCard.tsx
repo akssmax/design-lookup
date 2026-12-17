@@ -1,10 +1,10 @@
 import { Link } from '@tanstack/react-router'
-import type { Pattern, PatternVariant } from '#/lib/types'
+import type { SlimPattern, SlimVariant } from '#/lib/slim'
 import { Thumb, thumbExampleKey } from './Thumb'
 import { CollectToggle } from '#/components/collect/CollectToggle'
 import { SourceTag } from './SourceTag'
 
-export function VariantCard({ pattern, variant, showPattern }: { pattern: Pattern; variant: PatternVariant; showPattern?: boolean }) {
+export function VariantCard({ pattern, variant, showPattern }: { pattern: SlimPattern; variant: SlimVariant; showPattern?: boolean }) {
   return (
     <article className="variant-card card">
       <Thumb variant={variant} exampleKey={thumbExampleKey(pattern, variant)} className="variant-thumb" />

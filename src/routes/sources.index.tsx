@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { products, systems, variantsBySource } from '#/data'
+import { products, systems } from '#/data/sources'
+import { sourceCount } from '#/data/slim'
 import type { Source } from '#/lib/types'
 import { Button } from '#/components/ui/Button'
 import { EmptyState } from '#/components/ui/EmptyState'
@@ -60,7 +61,7 @@ function SourceGrid({ items }: { items: Source[] }) {
   return (
     <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((s) => {
-        const n = variantsBySource(s.id).length
+        const n = sourceCount(s.id)
         return (
           <li key={s.id}>
             <Link to="/sources/$id" params={{ id: s.id }} className="card glance-card is-row">

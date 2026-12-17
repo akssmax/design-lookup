@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
 import { useRouter } from '@tanstack/react-router'
-import { createAgent, registerTools } from '@ui-sdk/react/agent'
+import type { createAgent } from '@ui-sdk/react/agent'
 import { CATEGORY_LABELS } from '#/lib/types'
 import type { Category, SourceKind } from '#/lib/types'
-import { searchAll } from '#/lib/search'
-import { sourcesById } from '#/data'
+import { searchLibrary } from '#/lib/server-fns'
+import { sourcesById } from '#/data/sources'
 
 type Agent = ReturnType<typeof createAgent>
 
@@ -22,18 +22,18 @@ interface ModelContext {
   unregisterTool?: (name: string) => void
 }
 
-let agent: Agent | undefined
+let agent: Promise<{ bridge: Agent; registerTools: typeof import('@ui-sdk/react/agent').registerTools }> | undefined
 
-/** One bridge per page, created on first use in the browser, never during SSR. */
-function getAgent(): Agent | undefined {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return undefined
-  agent ??= createAgent({
-    allow: (step) => (step.confirm ? window.confirm(`An agent wants to: ${step.confirm}. Allow it?`) : true),
-  })
+/** One bridge per page, loaded after the page is interactive (it isn't needed to show anything), never during SSR. */
+function getAgent() {
+  agent ??= import('@ui-sdk/react/agent').then(({ createAgent, registerTools }) => ({
+    bridge: createAgent({
+      allow: (step) => (step.confirm ? window.confirm(`An agent wants to: ${step.confirm}. Allow it?`) : true),
+    }),
+    registerTools,
+  }))
   return agent
 }
-
-getAgent()
 
 function modelContext(): ModelContext | undefined {
   const fromDocument = (document as unknown as { modelContext?: ModelContext }).modelContext
@@ -72,7 +72,7 @@ function siteTools(navigate: (path: string) => void): ModelContextTool[] {
         const source = typeof input.source === 'string' && sourcesById[input.source] ? input.source : undefined
         const kind = input.kind === 'system' || input.kind === 'product' ? (input.kind as SourceKind) : undefined
         const limit = typeof input.limit === 'number' ? Math.max(1, Math.min(30, input.limit)) : 8
-        const r = searchAll(query, { category, source, sourceKind: kind, limit })
+        const r = await searchLibrary({ data: { q: query, cat: category, source, kind, limit } })
         const lines = r.patterns.map(
           (h) =>
             `- ${h.pattern.name} — /patterns/${h.pattern.slug} — ${h.pattern.description} Variants: ${h.variants.map((v) => `${sourcesById[v.source]?.name ?? v.source}: ${v.name}`).join('; ')}`,
@@ -107,12 +107,21 @@ export function AgentBridge() {
   const router = useRouter()
 
   useEffect(() => {
-    const bridge = getAgent()
-    if (!bridge) return
-    ;(window as unknown as { designLookupAgent?: Agent }).designLookupAgent = bridge
+    let cleanup = () => {}
+    let live = true
+    getAgent().then(({ bridge, registerTools }) => {
+      ;(window as unknown as { designLookupAgent?: Agent }).designLookupAgent = bridge
+      if (live) cleanup = connect(bridge, registerTools)
+    })
+    return () => {
+      live = false
+      cleanup()
+    }
+  }, [router])
 
+  function connect(bridge: Agent, registerTools: typeof import('@ui-sdk/react/agent').registerTools) {
     const mc = modelContext()
-    if (!mc) return
+    if (!mc) return () => {}
 
     // WebMCP is still a draft: a browser whose API differs must never take the page down with it.
     let unregisterUiTools = () => {}
@@ -146,7 +155,7 @@ export function AgentBridge() {
         } catch {}
       }
     }
-  }, [router])
+  }
 
   return null
 }

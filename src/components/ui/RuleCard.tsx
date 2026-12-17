@@ -1,20 +1,32 @@
+import { useRef } from 'react'
 import { Link } from '@tanstack/react-router'
 import type { DesignRule } from '#/lib/types'
 import { Wireframe } from '#/components/wireframe/Wireframe'
 import { Icon } from './Icon'
+import { useLazyLayout, useNear } from './lazy-thumb'
 
-/** Glanceable rule card: good/bad thumbnail, title, one line; a meta chip only where the page mixes categories. */
-export function RuleCard({ rule, meta }: { rule: DesignRule; meta?: string }) {
+type CardRule = Pick<DesignRule, 'slug' | 'title' | 'principle'> & { example?: DesignRule['example']; hasExample?: boolean }
+
+/**
+ * Glanceable rule card: good/bad thumbnail, title, one line; a meta chip only where the page mixes categories.
+ * Pass `example`, or `hasExample` to fetch it once the card nears the viewport. The thumbnail box keeps its size meanwhile.
+ */
+export function RuleCard({ rule, meta }: { rule: CardRule; meta?: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const withExample = !!rule.example || !!rule.hasExample
+  const near = useNear(ref, withExample)
+  const fetched = useLazyLayout('rules', !rule.example && rule.hasExample ? rule.slug : undefined, near)
+  const example = rule.example ?? fetched
   return (
     <Link to="/rules/$slug" params={{ slug: rule.slug }} className="card glance-card">
-      {rule.example ? (
-        <div className="rule-thumb" aria-hidden="true">
+      {withExample ? (
+        <div ref={ref} className="rule-thumb" aria-hidden="true">
           <figure className="rule-thumb-half" data-kind="good">
-            <Wireframe node={rule.example.good} size="sm" frame="component" />
+            {near && example ? <Wireframe node={example.good} size="sm" frame="component" /> : null}
             <figcaption>Do</figcaption>
           </figure>
           <figure className="rule-thumb-half" data-kind="bad">
-            <Wireframe node={rule.example.bad} size="sm" frame="component" />
+            {near && example ? <Wireframe node={example.bad} size="sm" frame="component" /> : null}
             <figcaption>Avoid</figcaption>
           </figure>
         </div>

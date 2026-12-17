@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
-import { RULE_CATEGORY_LABELS, type DesignRule, type Pattern } from '#/lib/types'
-import { getPattern, getRule, rules } from '#/data'
-import { ruleToMarkdown } from '#/lib/agent-spec'
+import { RULE_CATEGORY_LABELS, type DesignRule } from '#/lib/types'
+import { rules } from '#/data/slim'
+import { getRulePage } from '#/lib/server-fns'
 import { Wireframe, diffNodes } from '#/components/wireframe/Wireframe'
 import { CopyButton, Details, DetailStyles, MarkList, NotFoundPanel } from '#/components/detail/ui'
 import { DetailNav } from '#/components/detail/DetailNav'
@@ -10,10 +10,10 @@ import { Thumb, thumbExampleKey } from '#/components/ui/Thumb'
 import { RulePlayground, hasPlayground } from '#/components/playground/RulePlayground'
 
 export const Route = createFileRoute('/rules/$slug')({
-  loader: ({ params }) => {
-    const r = getRule(params.slug)
-    if (!r) throw notFound()
-    return { slug: r.slug, title: r.title, principle: r.principle }
+  loader: async ({ params }) => {
+    const page = await getRulePage({ data: params.slug })
+    if (!page) throw notFound()
+    return { ...page, slug: page.rule.slug, title: page.rule.title, principle: page.rule.principle }
   },
   head: ({ loaderData }) => ({
     meta: loaderData
@@ -36,18 +36,16 @@ export const Route = createFileRoute('/rules/$slug')({
 function neighbours(rule: DesignRule) {
   const list = rules.filter((r) => r.category === rule.category)
   const i = list.findIndex((r) => r.slug === rule.slug)
-  const link = (r?: DesignRule) => (r ? { label: r.title, href: `/rules/${r.slug}` } : undefined)
+  const link = (r?: { slug: string; title: string }) => (r ? { label: r.title, href: `/rules/${r.slug}` } : undefined)
   return { index: i, total: list.length, prev: link(list[i - 1]), next: link(list[i + 1]) }
 }
 
 const PATTERNS_SHOWN = 3
 
 function RulePage() {
-  const { slug } = Route.useLoaderData()
-  const rule = getRule(slug)!
+  const { rule, spec, used } = Route.useLoaderData()
   const category = RULE_CATEGORY_LABELS[rule.category]
   const place = neighbours(rule)
-  const used = rule.appliesTo.map(getPattern).filter((p): p is Pattern => !!p)
 
   return (
     <main className="page dl-page dl-rule-page">
@@ -61,7 +59,7 @@ function RulePage() {
           <p className="dl-oneline">{rule.principle}</p>
         </div>
         <div className="dl-top-actions">
-          <CopyButton variant="primary" getText={() => ruleToMarkdown(rule)} toastTitle="Rule copied" toastDescription="Principle and checks, as Markdown for an agent">
+          <CopyButton variant="primary" getText={() => spec} toastTitle="Rule copied" toastDescription="Principle and checks, as Markdown for an agent">
             Copy rule
           </CopyButton>
         </div>

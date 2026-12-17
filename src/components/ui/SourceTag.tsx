@@ -1,4 +1,4 @@
-import { sourcesById } from '#/data'
+import { sourcesById } from '#/data/sources'
 
 export function SourceTag({ id, className }: { id: string; className?: string }) {
   const source = sourcesById[id]

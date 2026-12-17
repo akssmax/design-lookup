@@ -1,32 +1,23 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { useRouter } from '@tanstack/react-router'
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandGroupLabel,
-  CommandInput,
-  CommandItem,
-  CommandItemIcon,
-  CommandItemText,
-  CommandList,
-} from '@ui-sdk/react/command'
 import { Dialog, DialogBackdrop, DialogContent, DialogTitle, DialogTrigger } from '@ui-sdk/react/dialog'
-import { blueprints, patterns, rules, sources, sourcesById } from '#/data'
-import { SOURCE_ALIASES } from '#/lib/search'
-import { hasLayouts } from './liveSources'
+import { sources, sourcesById } from '#/data/sources'
+import { loadSlim } from '#/data/use-slim'
+import { SOURCE_ALIASES } from '#/lib/match-name'
 import { CATEGORY_LABELS, RULE_CATEGORY_LABELS } from '#/lib/types'
 import { Icon, type IconName } from './Icon'
 import { useRecent } from './recent'
-import { TYPE_ICON as ICON, type ItemType } from './TypeTag'
 
-interface Entry {
+// the list and its keyboard handling load with the palette's first open
+const PaletteBody = lazy(() => import('./PaletteBody'))
+
+export interface Entry {
   value: string
   label: string
   hint: string
   keywords: string[]
 }
-interface Group {
+export interface Group {
   label: string
   icon: IconName
   items: Entry[]
@@ -43,7 +34,7 @@ const PAGES: Entry[] = [
   { value: '/agents', label: 'For agents', hint: 'page', keywords: ['api', 'mcp', 'llms', 'markdown', 'json'] },
 ]
 
-function buildGroups(): Group[] {
+function buildGroups({ patterns, rules, blueprints, sourceCount }: Awaited<ReturnType<typeof loadSlim>>): Group[] {
   return [
     {
       label: 'Patterns',
@@ -97,7 +88,7 @@ function buildGroups(): Group[] {
     {
       label: 'Sources',
       icon: 'source',
-      items: sources.filter(hasLayouts).map((s) => ({ value: `/sources/${s.id}`, label: s.name, hint: s.kind, keywords: [s.org, ...Object.keys(SOURCE_ALIASES).filter((k) => SOURCE_ALIASES[k] === s.id)] })),
+      items: sources.filter((s) => sourceCount(s.id) > 0).map((s) => ({ value: `/sources/${s.id}`, label: s.name, hint: s.kind, keywords: [s.org, ...Object.keys(SOURCE_ALIASES).filter((k) => SOURCE_ALIASES[k] === s.id)] })),
     },
     { label: 'Pages', icon: 'arrow', items: PAGES },
   ]
@@ -114,7 +105,11 @@ export function CommandPalette({ triggerClassName }: { triggerClassName?: string
   const [query, setQuery] = useState('')
   const router = useRouter()
   const recent = useRecent()
-  const groups = useMemo(buildGroups, [])
+  const [groups, setGroups] = useState<Group[]>([])
+  // the index behind the palette loads the first time it opens, so pages don't carry it
+  useEffect(() => {
+    if (open && !groups.length) loadSlim().then((m) => setGroups(buildGroups(m)))
+  }, [open, groups.length])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -162,52 +157,18 @@ export function CommandPalette({ triggerClassName }: { triggerClassName?: string
       <DialogContent className="palette">
         <DialogTitle className="sr-only">Search Design Lookup</DialogTitle>
         {open ? (
-          <Command
-            filter={false}
-            query={query}
-            onQueryChange={(q) => setQuery(q)}
-            onAction={(value) => {
-              setOpen(false)
-              setQuery('')
-              router.history.push(value)
-            }}
-          >
-            <div className="palette-input">
-              <Icon name="search" />
-              <CommandInput aria-label="Search" placeholder="Search patterns, parts, rules, blueprints…" />
-              <kbd aria-hidden="true">esc</kbd>
-            </div>
-            <CommandEmpty>Nothing matches. Try a plainer word, like “list” or “popup”.</CommandEmpty>
-            <CommandList>
-              {shown.map((g) =>
-                g.items.length ? (
-                  <CommandGroup key={g.label}>
-                    <CommandGroupLabel>{g.label}</CommandGroupLabel>
-                    {g.items.map((item) => (
-                      <CommandItem key={`${g.label}:${item.value}`} value={item.value} label={item.label} keywords={item.keywords}>
-                        <CommandItemIcon>
-                          <Icon name={g.label === 'Recently viewed' ? ICON[item.hint as ItemType] ?? 'arrow' : g.icon} size={16} />
-                        </CommandItemIcon>
-                        <CommandItemText>{item.label}</CommandItemText>
-                        <span className="hint">{item.hint}</span>
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
-                ) : null,
-              )}
-            </CommandList>
-            <div className="palette-foot" aria-hidden="true">
-              <span>
-                <kbd>↑</kbd> <kbd>↓</kbd> move
-              </span>
-              <span>
-                <kbd>↵</kbd> open
-              </span>
-              <span>
-                <kbd>esc</kbd> close
-              </span>
-            </div>
-          </Command>
+          <Suspense fallback={null}>
+            <PaletteBody
+              query={query}
+              onQueryChange={setQuery}
+              groups={shown}
+              onAction={(value) => {
+                setOpen(false)
+                setQuery('')
+                router.history.push(value)
+              }}
+            />
+          </Suspense>
         ) : null}
       </DialogContent>
     </Dialog>

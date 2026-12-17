@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
-import { CATEGORY_LABELS, type DesignRule, type Pattern } from '#/lib/types'
-import { getPattern, getRule, patternsByCategory } from '#/data'
-import { patternToMarkdown } from '#/lib/agent-spec'
+import { CATEGORY_LABELS, type Pattern } from '#/lib/types'
+import { patterns as allPatterns, patternsBySlug, rulesBySlug } from '#/data/slim'
+import type { SlimRule } from '#/lib/slim'
+import { getPatternPage } from '#/lib/server-fns'
 import { Related } from '#/components/ui/Related'
 import { SourceTag as BaseSourceTag } from '#/components/ui/SourceTag'
 import { ModeSwitch } from '#/components/detail/Preview'
@@ -23,10 +24,10 @@ export const Route = createFileRoute('/patterns/$slug')({
     v: typeof search.v === 'string' ? search.v : undefined,
     ex: typeof search.ex === 'string' ? search.ex : undefined,
   }),
-  loader: ({ params }) => {
-    const p = getPattern(params.slug)
-    if (!p) throw notFound()
-    return { slug: p.slug, name: p.name, description: p.description }
+  loader: async ({ params }) => {
+    const page = await getPatternPage({ data: params.slug })
+    if (!page) throw notFound()
+    return { ...page, slug: page.pattern.slug, name: page.pattern.name, description: page.pattern.description }
   },
   head: ({ loaderData }) => ({
     meta: loaderData
@@ -47,14 +48,14 @@ export const Route = createFileRoute('/patterns/$slug')({
 })
 
 function neighbours(pattern: Pattern) {
-  const list = patternsByCategory(pattern.category)
+  const list = allPatterns.filter((p) => p.category === pattern.category)
   const i = list.findIndex((p) => p.slug === pattern.slug)
-  const link = (p?: Pattern) => (p ? { label: p.name, href: `/patterns/${p.slug}` } : undefined)
+  const link = (p?: { slug: string; name: string }) => (p ? { label: p.name, href: `/patterns/${p.slug}` } : undefined)
   return { index: i, total: list.length, prev: link(list[i - 1]), next: link(list[i + 1]) }
 }
 
 function PatternPage() {
-  const { slug } = Route.useLoaderData()
+  const { pattern, spec, specs } = Route.useLoaderData()
   const { v, ex, fullscreen, compare, width, state, mode: urlMode } = Route.useSearch()
   // the preview mode lives in the URL too, so a shared link opens in the same mode
   const [mode, setMode] = usePreviewMode()
@@ -76,18 +77,16 @@ function PatternPage() {
     if (want !== urlMode) navigate({ search: (s) => ({ ...s, mode: want }), replace: true, resetScroll: false })
   }, [mode])
   const navigate = Route.useNavigate()
-  const pattern = getPattern(slug)!
   // an old example id (an alias) opens its replacement; rewrite the link to the canonical id
   useEffect(() => {
     const hit = ex ? findVariant(explorerGroups(pattern), ex) : undefined
     if (hit && hit.variant.id !== ex) navigate({ search: (s) => ({ ...s, v: hit.group.id, ex: hit.variant.id }), replace: true, resetScroll: false })
   }, [ex, pattern, navigate])
-  const spec = useMemo(() => patternToMarkdown(pattern), [pattern])
   const place = neighbours(pattern)
-  const rules = pattern.rules.map(getRule).filter((r): r is DesignRule => !!r)
+  const rules = pattern.rules.map((s) => rulesBySlug[s]).filter((r): r is SlimRule => !!r)
   const related = [...pattern.composedOf, ...pattern.related]
-    .filter((s, i, all) => all.indexOf(s) === i && getPattern(s))
-    .map((s) => ({ type: 'pattern' as const, label: getPattern(s)!.name, href: `/patterns/${s}` }))
+    .filter((s, i, all) => all.indexOf(s) === i && patternsBySlug[s])
+    .map((s) => ({ type: 'pattern' as const, label: patternsBySlug[s].name, href: `/patterns/${s}` }))
   const names = pattern.names ?? []
   const aka = [...new Set([...names.map((n) => n.name), ...pattern.aliases])].filter((n) => n.toLowerCase() !== pattern.name.toLowerCase()).slice(0, 2)
 
@@ -108,6 +107,7 @@ function PatternPage() {
       <section className="dl-block" aria-label="Examples">
         <Explorer
           pattern={pattern}
+          specs={specs}
           v={v}
           ex={ex}
           fullscreen={!!fullscreen}

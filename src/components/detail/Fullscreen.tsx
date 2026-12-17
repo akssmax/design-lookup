@@ -3,8 +3,7 @@ import { Dialog, DialogContent, DialogTitle } from '@ui-sdk/react/dialog'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowLeft01Icon, ArrowRight01Icon, ArrowShrink01Icon } from '@hugeicons/core-free-icons'
 import type { Pattern, PatternVariant } from '#/lib/types'
-import { sourcesById } from '#/data'
-import { variantToMarkdown } from '#/lib/agent-spec'
+import { sourcesById } from '#/data/sources'
 import { variantExampleKey } from '#/examples'
 import { Button } from '#/components/ui/Button'
 import { SegmentedControl } from '#/components/ui/SegmentedControl'
@@ -19,6 +18,7 @@ const IDLE_MS = 2000
  */
 export function Fullscreen({
   pattern,
+  spec,
   groupName,
   variants,
   variant,
@@ -31,6 +31,7 @@ export function Fullscreen({
   onState,
 }: {
   pattern: Pattern
+  spec: string
   groupName: string
   variants: PatternVariant[]
   variant: PatternVariant
@@ -134,7 +135,7 @@ export function Fullscreen({
               onValueChange={onState}
             />
           )}
-          <CopyButton variant="ghost" getText={() => variantToMarkdown(pattern, variant)} toastTitle="Spec copied" toastDescription={`${pattern.name}: ${variant.name}`}>
+          <CopyButton variant="ghost" getText={() => spec} toastTitle="Spec copied" toastDescription={`${pattern.name}: ${variant.name}`}>
             Copy spec
           </CopyButton>
           <Button variant="ghost" size="sm" className="dl-fs-exit" aria-label="Exit full screen (Esc)" onClick={() => onOpenChange(false)}>

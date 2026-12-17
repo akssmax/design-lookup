@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { Pattern, PatternVariant } from '#/lib/types'
-import { sourcesById } from '#/data'
+import { sourcesById } from '#/data/sources'
 import { getLiveExample, variantExampleKey } from '#/examples'
 import { SourceTag as BaseSourceTag } from '#/components/ui/SourceTag'
 import { Preview, extrasOf } from './Preview'

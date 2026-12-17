@@ -9,8 +9,7 @@ import { Button } from '#/components/ui/Button'
 import { Tooltip } from '#/components/ui/Tooltip'
 import { Fullscreen } from './Fullscreen'
 import type { Pattern, PatternVariant } from '#/lib/types'
-import { sourcesById } from '#/data'
-import { variantToMarkdown } from '#/lib/agent-spec'
+import { sourcesById } from '#/data/sources'
 import { getLiveExample, variantExampleKey, variationExampleKey } from '#/examples'
 import { SegmentedControl } from '#/components/ui/SegmentedControl'
 import { SourceTag as BaseSourceTag } from '#/components/ui/SourceTag'
@@ -67,6 +66,7 @@ function useWidth<T extends HTMLElement>() {
 /** One big preview of the chosen variation and source, with the variations listed beside it. */
 export function Explorer({
   pattern,
+  specs,
   v,
   ex,
   onSelect,
@@ -81,6 +81,8 @@ export function Explorer({
   toolbarEnd,
 }: {
   pattern: Pattern
+  /** each variant's spec as Markdown, made by the page's loader */
+  specs: Record<string, string>
   v?: string
   ex?: string
   onSelect: (v: string, ex?: string) => void
@@ -216,6 +218,7 @@ export function Explorer({
         {variant && (
           <Fullscreen
             pattern={pattern}
+            spec={specs[variant.id] ?? ''}
             groupName={group.name}
             variants={group.variants}
             variant={variant}
@@ -245,7 +248,7 @@ export function Explorer({
               )}
             </p>
             <div className="dl-actions">
-              <CopyButton variant="ghost" getText={() => variantToMarkdown(pattern, variant)} toastTitle="Spec copied" toastDescription={`${pattern.name}: ${variant.name}, as Markdown for an agent`}>
+              <CopyButton variant="ghost" getText={() => specs[variant.id] ?? ''} toastTitle="Spec copied" toastDescription={`${pattern.name}: ${variant.name}, as Markdown for an agent`}>
                 Copy this example
               </CopyButton>
               <CollectButton patternSlug={pattern.slug} variantId={variant.id} name={`${pattern.name}: ${variant.name}`} />

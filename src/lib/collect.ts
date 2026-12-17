@@ -1,5 +1,8 @@
 import { useSyncExternalStore } from 'react'
-import { patternsBySlug } from '#/data'
+import { loadSlim } from '#/data/use-slim'
+
+type Slim = Awaited<ReturnType<typeof loadSlim>>
+let slim: Slim | undefined
 
 /**
  * Collect tray store (localStorage). Items are "patternSlug/variantId" keys.
@@ -13,8 +16,9 @@ const EMPTY: string[] = []
 
 /** A key saved under a merged variant's old id points at the variant's current id. */
 function current(key: string): string {
+  if (!slim) return key
   const { patternSlug, variantId } = parseCollectKey(key)
-  const variants = patternsBySlug[patternSlug]?.variants ?? []
+  const variants = slim.patternsBySlug[patternSlug]?.variants ?? []
   if (variants.some((v) => v.id === variantId)) return key
   const merged = variants.find((v) => v.idAliases?.includes(variantId))
   return merged ? collectKey(patternSlug, merged.id) : key
@@ -56,8 +60,19 @@ function write(next: string[]) {
   listeners.forEach((l) => l())
 }
 
+/** Old variant ids are rewritten once the slim index is here; it loads only when something was collected. */
+function migrate() {
+  if (slim || !read().length) return
+  loadSlim().then((m) => {
+    slim = m
+    const next = parse(localStorage.getItem(KEY))
+    if (JSON.stringify(next) !== JSON.stringify(cache)) write(next)
+  })
+}
+
 function subscribe(listener: Listener) {
   listeners.add(listener)
+  migrate()
   const onStorage = (e: StorageEvent) => {
     if (e.key !== KEY) return
     cache = parse(e.newValue)

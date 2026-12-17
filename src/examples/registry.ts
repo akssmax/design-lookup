@@ -45,7 +45,7 @@ export function getLiveExample(key: string | undefined | null): LiveExampleEntry
 }
 
 /** Key for a variation archetype: its `example`, else "<slug>/<kebab name>" when that exists. */
-export function variationExampleKey(pattern: Pattern, variationName: string): string | undefined {
+export function variationExampleKey(pattern: Pick<Pattern, 'slug'> & { variations: Pick<Pattern['variations'][number], 'name' | 'example'>[] }, variationName: string): string | undefined {
   const v = pattern.variations.find((x) => x.name === variationName)
   if (v?.example && liveExamples[v.example]) return v.example
   const guess = `${pattern.slug}/${toKebab(variationName)}`
@@ -53,7 +53,7 @@ export function variationExampleKey(pattern: Pattern, variationName: string): st
 }
 
 /** Key for a variant: its own `example`, then "<slug>/<variant-id>", then its variation's example. */
-export function variantExampleKey(pattern: Pattern, variant: PatternVariant): string | undefined {
+export function variantExampleKey(pattern: Parameters<typeof variationExampleKey>[0], variant: Pick<PatternVariant, 'id' | 'example' | 'variation'>): string | undefined {
   if (variant.example === null) return undefined
   if (variant.example && liveExamples[variant.example]) return variant.example
   const own = `${pattern.slug}/${variant.id}`

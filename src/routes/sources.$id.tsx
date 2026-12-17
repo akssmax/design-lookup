@@ -1,23 +1,23 @@
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
-import { sourcesById, variantsBySource } from '#/data'
+import { sourcesById } from '#/data/sources'
+import { getSourceItems } from '#/lib/server-fns'
 import { CATEGORY_LABELS } from '#/lib/types'
 import { Icon } from '#/components/ui/Icon'
 import { Breadcrumbs } from '#/components/ui/Breadcrumbs'
 import { VariantCard } from '#/components/ui/VariantCard'
 
 export const Route = createFileRoute('/sources/$id')({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
     const source = sourcesById[params.id]
     if (!source) throw notFound()
-    return { source }
+    return { source, items: await getSourceItems({ data: source.id }) }
   },
   head: ({ loaderData }) => ({ meta: [{ title: `${loaderData?.source.name ?? 'Source'} · Design Lookup` }] }),
   component: SourcePage,
 })
 
 function SourcePage() {
-  const { source } = Route.useLoaderData()
-  const items = variantsBySource(source.id)
+  const { source, items } = Route.useLoaderData()
   const byPattern = new Map<string, typeof items>()
   for (const it of items) byPattern.set(it.pattern.slug, [...(byPattern.get(it.pattern.slug) ?? []), it])
 

@@ -1834,6 +1834,14 @@ a.card:hover,
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
     gap: 12px;
   }
+  /* Long card grids: skip layout and paint for off-screen cards; `auto` remembers each card's real height. */
+  .glance-grid > li {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 187px;
+  }
+  .glance-grid > li:has(.rule-thumb) {
+    contain-intrinsic-size: auto 184px;
+  }
   .glance-card {
     display: flex;
     flex-direction: column;

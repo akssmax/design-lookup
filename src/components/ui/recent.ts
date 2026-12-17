@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { useRouterState } from '@tanstack/react-router'
-import { blueprintsBySlug, patternsBySlug, rulesBySlug, sourcesById } from '#/data'
+import { sourcesById } from '#/data/sources'
+import { loadSlim } from '#/data/use-slim'
 import type { ItemType } from './TypeTag'
 
 export interface RecentItem {
@@ -50,14 +51,15 @@ export function useRecent() {
   )
 }
 
-function describe(pathname: string): RecentItem | null {
+async function describe(pathname: string): Promise<RecentItem | null> {
   const [, kind, slug] = pathname.split('/')
   if (!slug) return null
   const s = decodeURIComponent(slug)
+  if (kind === 'sources') return sourcesById[s] ? { href: pathname, label: sourcesById[s].name, type: 'source' } : null
+  const { patternsBySlug, rulesBySlug, blueprintsBySlug } = await loadSlim()
   if (kind === 'patterns' && patternsBySlug[s]) return { href: pathname, label: patternsBySlug[s].name, type: 'pattern' }
   if (kind === 'rules' && rulesBySlug[s]) return { href: pathname, label: rulesBySlug[s].title, type: 'rule' }
   if (kind === 'blueprints' && blueprintsBySlug[s]) return { href: pathname, label: blueprintsBySlug[s].name, type: 'blueprint' }
-  if (kind === 'sources' && sourcesById[s]) return { href: pathname, label: sourcesById[s].name, type: 'source' }
   return null
 }
 
@@ -65,9 +67,9 @@ function describe(pathname: string): RecentItem | null {
 export function RecentTracker() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   useEffect(() => {
-    const item = describe(pathname)
-    if (!item) return
-    write([item, ...read().filter((r) => r.href !== item.href)].slice(0, MAX))
+    describe(pathname).then((item) => {
+      if (item) write([item, ...read().filter((r) => r.href !== item.href)].slice(0, MAX))
+    })
   }, [pathname])
   return null
 }

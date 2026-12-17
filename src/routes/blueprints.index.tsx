@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { blueprints } from '#/data'
+import { getBlueprintsIndex } from '#/lib/server-fns'
 import { Wireframe } from '#/components/wireframe/Wireframe'
 import { Button } from '#/components/ui/Button'
 import { EmptyState } from '#/components/ui/EmptyState'
@@ -8,11 +8,13 @@ import { IndexLayout, matchesQuery } from '#/components/ui/IndexLayout'
 
 export const Route = createFileRoute('/blueprints/')({
   head: () => ({ meta: [{ title: 'Blueprints · Design Lookup' }] }),
+  loader: () => getBlueprintsIndex(),
   component: BlueprintsIndex,
 })
 
 function BlueprintsIndex() {
   const [q, setQ] = useState('')
+  const blueprints = Route.useLoaderData()
   const list = blueprints.filter((b) =>
     matchesQuery(q, b.name, b.description, b.domain, ...b.examples, ...b.entities, ...b.screens.map((s) => s.name)),
   )
@@ -45,7 +47,7 @@ function BlueprintsIndex() {
             return (
               <li key={b.slug} id={b.slug} className="index-section pt-0">
                 <Link to="/blueprints/$slug" params={{ slug: b.slug }} className="card blueprint-card">
-                  {screen ? (
+                  {screen?.layout ? (
                     <div className="blueprint-thumb">
                       <Wireframe node={screen.layout} size="md" frame="desktop" />
                     </div>

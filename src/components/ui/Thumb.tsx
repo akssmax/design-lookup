@@ -1,9 +1,11 @@
 import { Component, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import type { Pattern, PatternVariant } from '#/lib/types'
+import type { PatternVariant } from '#/lib/types'
+import type { SlimPattern, SlimVariant } from '#/lib/slim'
 import { Wireframe } from '#/components/wireframe/Wireframe'
 import { examplesForPattern, getLiveExample, variantExampleKey, type LiveExampleEntry } from '#/examples'
 import { useSubjectCrop } from './useSubjectCrop'
+import { useLazyLayout } from './lazy-thumb'
 
 /** Native layout size of each example frame, matching the pattern page's preview, before the card scales it down. */
 const STAGE: Record<LiveExampleEntry['frame'], { w: number; h?: number }> = {
@@ -74,7 +76,7 @@ function Ready({ onReady }: { onReady: () => void }) {
 }
 
 /** The live example a card shows for a variant: its own, else the pattern's first. `example: null` opts out of borrowing. */
-export function thumbExampleKey(pattern: Pattern, variant?: PatternVariant) {
+export function thumbExampleKey(pattern: SlimPattern, variant?: SlimVariant) {
   if (variant?.example === null) return undefined
   return (variant && variantExampleKey(pattern, variant)) ?? examplesForPattern(pattern.slug)[0]?.key
 }
@@ -83,7 +85,12 @@ export function thumbExampleKey(pattern: Pattern, variant?: PatternVariant) {
  * A card's thumbnail: the pattern's live example as a static, inert picture when it has one, cropped to its subject
  * part; the wireframe (cropped to its `subject` node) when it has none, while it waits its turn, and while it loads.
  */
-export function Thumb({ variant, exampleKey, className }: { variant?: Pick<PatternVariant, 'layout' | 'frame'>; exampleKey?: string; className: string }) {
+/**
+ * A card picture. Nothing heavy renders on the server: the wireframe or live example mounts only once the card nears
+ * the viewport, inside a box whose size the card's CSS fixes, so nothing shifts. `layoutFor` (a pattern slug) fetches
+ * the first variant's wireframe when the caller didn't pass one and no live example exists.
+ */
+export function Thumb({ variant, exampleKey, layoutFor, className }: { variant?: Pick<PatternVariant, 'frame'> & { layout?: PatternVariant['layout'] }; exampleKey?: string; layoutFor?: string; className: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const entry = getLiveExample(exampleKey)
   const [near, setNear] = useState(false)
@@ -96,11 +103,13 @@ export function Thumb({ variant, exampleKey, className }: { variant?: Pick<Patte
 
   useEffect(() => {
     const el = ref.current
-    if (!el || !live) return
-    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: '400px 0px' })
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: '200px 0px' })
     io.observe(el)
     return () => io.disconnect()
-  }, [live])
+  }, [])
+  const fetched = useLazyLayout('patterns', !live && !variant?.layout ? layoutFor : undefined, near)
+  const layout = variant?.layout ?? fetched ?? undefined
 
   // Ask for a loading slot once near the viewport; give it back when ready, failed or scrolled far away.
   useEffect(() => {
@@ -152,7 +161,7 @@ export function Thumb({ variant, exampleKey, className }: { variant?: Pick<Patte
   const stage = entry ? STAGE[entry.frame] : undefined
   return (
     <div ref={ref} className={`${className} thumb`} aria-hidden="true">
-      {!shown && variant ? <Wireframe node={variant.layout} size="sm" frame={variant.frame} /> : null}
+      {near && !shown && layout ? <Wireframe node={layout} size="sm" frame={variant?.frame ?? 'desktop'} /> : null}
       {live && slot ? <div ref={setHost} className="thumb-live" data-ready={ready ? '' : undefined} inert /> : null}
       {/* Portalled so the example's own links and buttons are not nested inside the card's link in React's tree. */}
       {live && slot && host && Example && stage

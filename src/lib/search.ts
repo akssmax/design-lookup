@@ -1,5 +1,8 @@
 import type { Blueprint, DesignRule, Pattern, PatternVariant, RuleHit, SearchHit, SearchOptions, SearchResults, Source } from '#/lib/types'
 import { blueprints, patterns, rules, sources, sourcesById } from '#/data'
+import { SOURCE_ALIASES, matchedName, normalize } from './match-name'
+
+export { SOURCE_ALIASES, matchedName, normalize }
 
 /*
  * Pure, dependency-free search that runs on the server (API, MCP) and in the browser (hero search).
@@ -69,12 +72,6 @@ const SYNONYMS: Record<string, string[]> = {
 const SYNONYM_FACTOR = 0.7
 const CROSS_FLOOR = 0.2
 
-export function normalize(text: string): string {
-  return text
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-}
 
 function stem(token: string): string {
   if (token.length > 4 && token.endsWith('ies')) return token.slice(0, -3) + 'y'
@@ -195,18 +192,6 @@ function systemNames(p: Pattern): string[] {
   })
 }
 
-const squash = (text: string) => normalize(text).replace(/[^a-z0-9]+/g, '')
-
-/** The design-system name the query matched, when the pattern's own name and aliases didn't, e.g. "navlist" → NavList · Primer. */
-export function matchedName(p: Pattern, query: string): { source: string; sourceName: string; name: string } | undefined {
-  const q = squash(query)
-  if (q.length < 3 || !p.names?.length) return undefined
-  // Only the pattern's own name hides the label: an alias like "snackbar" still deserves "Snackbar · Material 3".
-  if (squash(p.name).includes(q)) return undefined
-  // Prefer a name that holds the whole query ("ActionMenu" for "action menu") over one the query merely contains ("Menu").
-  const hit = p.names.find((n) => squash(n.name).includes(q)) ?? p.names.find((n) => squash(n.name).length >= 4 && q.includes(squash(n.name)))
-  return hit ? { source: hit.source, sourceName: sourcesById[hit.source]?.name ?? hit.source, name: hit.name } : undefined
-}
 
 /** A search hit plus the design-system name it matched, when there is one. */
 export type NamedSearchHit = SearchHit & { matchedName?: ReturnType<typeof matchedName> }
@@ -272,8 +257,6 @@ interface ParsedQuery {
   sources: Source[]
 }
 
-/** Retired source names that still find their successor, e.g. Polaris examples now live under Shopify admin. */
-export const SOURCE_ALIASES: Record<string, string> = { polaris: 'shopify' }
 
 function matchSource(token: string): Source | undefined {
   const alias = SOURCE_ALIASES[token]

@@ -1,9 +1,7 @@
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { getPattern } from '#/data'
-import { parseCollectKey, setCollected, useCollect } from '#/lib/collect'
-import { briefToMarkdown } from '#/lib/agent-spec'
-import type { Pattern, PatternVariant } from '#/lib/types'
-import { Wireframe } from '#/components/wireframe/Wireframe'
+import { setCollected, useCollect } from '#/lib/collect'
+import { getBrief, getCollected } from '#/lib/server-fns'
 import { Button } from '#/components/ui/Button'
 import { Drawer, DrawerBackdrop, DrawerClose, DrawerContent, DrawerHeader, DrawerTrigger } from '#/components/ui/Drawer'
 import { Icon } from '#/components/ui/Icon'
@@ -27,26 +25,32 @@ async function copyText(text: string) {
   }
 }
 
-function resolve(keys: string[]) {
-  const out: { key: string; pattern: Pattern; variant: PatternVariant }[] = []
-  for (const key of keys) {
-    const { patternSlug, variantId } = parseCollectKey(key)
-    const pattern = getPattern(patternSlug)
-    const variant = pattern?.variants.find((v) => v.id === variantId || v.idAliases?.includes(variantId))
-    if (pattern && variant) out.push({ key, pattern, variant })
-  }
-  return out
-}
+type Item = Awaited<ReturnType<typeof getCollected>>[number]
+
+// the renderer loads with the tray's first open, not with every page's header
+const Wireframe = lazy(() => import('#/components/wireframe/Wireframe').then((m) => ({ default: m.Wireframe })))
 
 export function CollectTray() {
   const collect = useCollect()
-  const items = resolve(collect.items)
-  const count = items.length
+  const count = collect.items.length
+  const [open, setOpen] = useState(false)
+  const [items, setItems] = useState<Item[]>([])
+  // the tray's records load when it opens, and again when the collection changes while it's open
+  const keys = collect.items.join('\n')
+  useEffect(() => {
+    if (!open || !count) return
+    let live = true
+    getCollected({ data: collect.items }).then((r) => live && setItems(r))
+    return () => {
+      live = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, keys])
+  const shown = items.filter((it) => collect.items.includes(it.key))
 
   async function copyBrief() {
-    const md = briefToMarkdown(items.map(({ pattern, variant }) => ({ pattern, variant })))
     try {
-      await copyText(md)
+      await copyText(await getBrief({ data: collect.items }))
       toast('Brief copied', { description: `${count} layout${count === 1 ? '' : 's'} as Markdown, ready to paste into your agent.` })
     } catch {
       toast.error('Could not copy', { description: 'Your browser blocked the clipboard.' })
@@ -54,7 +58,7 @@ export function CollectTray() {
   }
 
   return (
-    <Drawer side="right">
+    <Drawer side="right" onOpenChange={setOpen}>
       <DrawerTrigger className="btn collect-trigger" data-variant="ghost" aria-label={`Collected layouts: ${count}`}>
         <Icon name="tray" />
         <span className="max-xl:hidden">Collect</span>
@@ -77,10 +81,14 @@ export function CollectTray() {
             </div>
           ) : (
             <ul className="m-0 flex list-none flex-col gap-3 p-0">
-              {items.map(({ key, pattern, variant }) => (
+              {shown.map(({ key, pattern, variant }) => (
                 <li key={key} className="card flex gap-3 p-2">
                   <div className="tray-thumb w-28 flex-none overflow-hidden rounded-md bg-paper p-1.5">
-                    <Wireframe node={variant.layout} size="sm" frame={variant.frame} />
+                    {variant.layout ? (
+                      <Suspense fallback={null}>
+                        <Wireframe node={variant.layout} size="sm" frame={variant.frame} />
+                      </Suspense>
+                    ) : null}
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col gap-1 py-1">
                     <DrawerClose

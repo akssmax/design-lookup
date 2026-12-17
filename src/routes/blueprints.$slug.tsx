@@ -1,16 +1,16 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { blueprints, getBlueprint } from '#/data'
-import { blueprintToMarkdown } from '#/lib/agent-spec'
+import { blueprints } from '#/data/slim'
+import { getBlueprintPage } from '#/lib/server-fns'
 import { Brief, Bullets, CopyButton, Details, DetailStyles, NotFoundPanel, PatternChip, RuleChip, detailOf, headline } from '#/components/detail/ui'
 import { ScreenExplorer } from '#/components/detail/ScreenExplorer'
 import { DetailNav } from '#/components/detail/DetailNav'
 
 export const Route = createFileRoute('/blueprints/$slug')({
   validateSearch: (search: Record<string, unknown>): { s?: string } => ({ s: typeof search.s === 'string' ? search.s : undefined }),
-  loader: ({ params }) => {
-    const b = getBlueprint(params.slug)
-    if (!b) throw notFound()
-    return { slug: b.slug, name: b.name, description: b.description }
+  loader: async ({ params }) => {
+    const page = await getBlueprintPage({ data: params.slug })
+    if (!page) throw notFound()
+    return { ...page, slug: page.bp.slug, name: page.bp.name, description: page.bp.description }
   },
   head: ({ loaderData }) => ({
     meta: loaderData
@@ -30,10 +30,9 @@ export const Route = createFileRoute('/blueprints/$slug')({
 })
 
 function BlueprintPage() {
-  const { slug } = Route.useLoaderData()
+  const { bp, spec } = Route.useLoaderData()
   const { s } = Route.useSearch()
   const navigate = Route.useNavigate()
-  const bp = getBlueprint(slug)!
   const like = bp.examples.length ? ` · like ${bp.examples.slice(0, 3).join(', ')}` : ''
   const i = blueprints.findIndex((b) => b.slug === bp.slug)
   const link = (b?: (typeof blueprints)[number]) => (b ? { label: b.name, href: `/blueprints/${b.slug}` } : undefined)
@@ -56,7 +55,7 @@ function BlueprintPage() {
         <div className="dl-top-actions">
           <CopyButton
             variant="primary"
-            getText={() => blueprintToMarkdown(bp)}
+            getText={() => spec}
             toastTitle="Blueprint copied"
             toastDescription={`${bp.screens.length} screens and ${bp.flows.length} flows, as a build plan in Markdown`}
           >

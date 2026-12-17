@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { patterns } from '#/data'
+import { patterns as slimPatterns } from '#/data/slim'
 import { CATEGORY_LABELS, type Category } from '#/lib/types'
 import { Button } from '#/components/ui/Button'
 import { EmptyState } from '#/components/ui/EmptyState'
@@ -16,6 +16,7 @@ const ORDER = Object.keys(CATEGORY_LABELS) as Category[]
 
 function PatternsIndex() {
   const [q, setQ] = useState('')
+  const patterns = slimPatterns
   const groups = ORDER.map((c) => ({
     c,
     items: patterns

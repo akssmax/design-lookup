@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { rules } from '#/data'
+import { getRuleCards } from '#/lib/thumb-fns'
 import { RULE_CATEGORY_LABELS, type RuleCategory } from '#/lib/types'
 import { Button } from '#/components/ui/Button'
 import { EmptyState } from '#/components/ui/EmptyState'
@@ -9,6 +9,7 @@ import { RuleCard } from '#/components/ui/RuleCard'
 
 export const Route = createFileRoute('/rules/')({
   head: () => ({ meta: [{ title: 'Design rules · Design Lookup' }] }),
+  loader: () => getRuleCards(),
   component: RulesIndex,
 })
 
@@ -16,6 +17,7 @@ const ORDER = Object.keys(RULE_CATEGORY_LABELS) as RuleCategory[]
 
 function RulesIndex() {
   const [q, setQ] = useState('')
+  const rules = Route.useLoaderData()
   const groups = ORDER.map((c) => ({
     c,
     items: rules.filter(
