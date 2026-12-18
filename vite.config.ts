@@ -82,10 +82,13 @@ function clientOnlyExamples(): Plugin {
 }
 
 /**
- * Example source text for the code API (`src/routes/api/-code.ts`). The client build copies each file to
- * `/example-src/<path>.txt` as a static asset; the Worker reads it through the ASSETS binding, so the text is not
+ * Example source text for the code API (`src/routes/api/-code.ts`). The client build writes it as static assets,
+ * `/example-src/<group>.json` (path → text); the Worker reads it through the ASSETS binding, so the text is not
  * bundled into the Worker. `virtual:example-sources` lists the paths (as "/src/examples/…") for both environments.
  */
+/** "data-table/rows.ts" and "data-table.tsx" → "data-table"; keep in step with `groupOf` in src/routes/api/-code.ts */
+const exampleSourceGroup = (file: string) => file.split('/')[0].replace(/\.(tsx?|css)$/, '')
+
 function exampleSources(): Plugin {
   const ID = 'virtual:example-sources'
   const RESOLVED = '\0' + ID
@@ -102,7 +105,14 @@ function exampleSources(): Plugin {
     },
     generateBundle() {
       if (this.environment.name !== 'client') return
-      for (const f of list()) this.emitFile({ type: 'asset', fileName: `example-src/${f}.txt`, source: readFileSync(root + f, 'utf8') })
+      // one JSON per group (a pattern's file and folder, _kit, components, skins…): a code request then makes a few
+      // asset fetches, not one per file, and stays under the Worker's subrequest limit
+      const groups = new Map<string, Record<string, string>>()
+      for (const f of list()) {
+        const g = exampleSourceGroup(f)
+        ;(groups.get(g) ?? groups.set(g, {}).get(g)!)[`/src/examples/${f}`] = readFileSync(root + f, 'utf8')
+      }
+      for (const [g, files] of groups) this.emitFile({ type: 'asset', fileName: `example-src/${g}.json`, source: JSON.stringify(files) })
     },
   }
 }

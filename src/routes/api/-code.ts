@@ -4,7 +4,7 @@ import { STYLE_ROLES } from '#/lib/agent-spec'
 import SOURCE_PATHS from 'virtual:example-sources'
 
 // Lazy: each file's text loads only when an agent asks for code. In dev it comes from the files; in a build the text
-// is a static asset (/example-src/<path>.txt, emitted by vite.config.ts) read through the ASSETS binding, so the
+// is a static asset (/example-src/<group>.json, emitted by vite.config.ts) read through the ASSETS binding, so the
 // sources stay out of the Worker bundle and its size limit.
 const devSources = import.meta.env.DEV
   ? import.meta.glob<string>(['/src/examples/**/*.{ts,tsx,css}', '!/src/examples/**/*.meta.ts', '!/src/examples/_preview/**'], {
@@ -13,12 +13,28 @@ const devSources = import.meta.env.DEV
     })
   : {}
 
+// "data-table/rows.ts" and "data-table.tsx" share the group "data-table"; keep in step with vite.config.ts
+const groupOf = (path: string) => path.slice('/src/examples/'.length).split('/')[0].replace(/\.(tsx?|css)$/, '')
+// one fetch per group, kept for the isolate's life: the Worker's subrequest limit is per request
+const groups = new Map<string, Promise<Record<string, string>>>()
+
 async function fromAssets(path: string): Promise<string> {
-  const { env } = await import('cloudflare:workers')
-  const assets = (env as unknown as { ASSETS: { fetch: (url: string) => Promise<Response> } }).ASSETS
-  const res = await assets.fetch(`https://assets.local/example-src/${path.slice('/src/examples/'.length)}.txt`)
-  if (!res.ok) throw new Error(`example source missing: ${path}`)
-  return res.text()
+  const group = groupOf(path)
+  let files = groups.get(group)
+  if (!files) {
+    files = (async () => {
+      const { env } = await import('cloudflare:workers')
+      const assets = (env as unknown as { ASSETS: { fetch: (url: string) => Promise<Response> } }).ASSETS
+      const res = await assets.fetch(`https://assets.local/example-src/${group}.json`)
+      if (!res.ok) throw new Error(`example sources missing: ${group}`)
+      return (await res.json()) as Record<string, string>
+    })()
+    groups.set(group, files)
+    files.catch(() => groups.delete(group))
+  }
+  const text = (await files)[path]
+  if (text === undefined) throw new Error(`example source missing: ${path}`)
+  return text
 }
 
 const sources: Record<string, () => Promise<string>> = Object.fromEntries(SOURCE_PATHS.map((p) => [p, devSources[p] ?? (() => fromAssets(p))]))
