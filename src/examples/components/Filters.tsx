@@ -8,7 +8,7 @@
  * - FiltersSheet: filter chips under search, and every facet in a modal bottom sheet.
  * Below 640px the panel becomes a drawer and popovers span the frame.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Checkbox, CheckboxGroup, CheckboxIndicator } from '@ui-sdk/react/checkbox'
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible'
@@ -22,6 +22,7 @@ import { Tabs, TabsList, TabsTab } from '@ui-sdk/react/tabs'
 import { Btn, I, INLINE, IconBtn, cx } from '../_kit'
 import type { IconName } from '../_kit'
 import type { Row } from '../data-table/rows'
+import { useExampleTable } from './useExampleTable'
 import '../skins/_base.css'
 
 export type Facet = {
@@ -190,7 +191,7 @@ function Checks({ facet, value, onChange, counts }: { facet: Facet; value: strin
   )
 }
 
-/** Applied filter as a pill: the label edits its values in a popover, × removes it. */
+/** Applied filter as a pill: "Label: value" edits its values in a popover; the square × removes it. */
 function Pill({
   facet,
   values,
@@ -210,28 +211,46 @@ function Pill({
   return (
     <span
       data-part="Applied filter pills"
-      className="relative inline-flex h-(--ft-pill) max-w-full items-center rounded-(--ft-pill-radius) border border-(--ft-pill-line) bg-(--ft-pill-bg) text-sm text-(--ft-pill-ink)"
+      className="relative inline-flex h-(--ft-control) max-w-full min-w-0 items-stretch rounded-(--ft-pill-radius) border border-(--ft-pill-line) bg-(--ft-pill-bg) text-sm text-(--ft-pill-ink)"
     >
       <Popover open={open} onOpenChange={onOpenChange}>
-        <PopoverTrigger data-nav-plain="" className="h-full! min-w-0 truncate rounded-s-(--ft-pill-radius) ps-3! pe-1! hover:bg-(--ft-hover)">
-          <span className="font-medium">{facet.label}:</span> {text}
+        <PopoverTrigger
+          data-nav-plain=""
+          title={`${facet.label}: ${text}`}
+          className="flex! h-full! min-w-0 items-center gap-1 rounded-s-(--ft-pill-radius) ps-3! pe-1.5! hover:bg-(--ft-hover)"
+        >
+          <span className="shrink-0 font-medium">{facet.label}:</span>
+          <span className="max-w-48 min-w-0 truncate">{text}</span>
         </PopoverTrigger>
         <PopoverContent inline className="absolute start-0 top-full z-30 mt-1 w-60 rounded-(--radius) border border-(--line) bg-(--surface) p-2 shadow-(--shadow-pop)">
           <p className="px-2 pt-1 pb-2 text-xs font-medium text-(--ink-3)">{facet.label}</p>
           <Checks facet={facet} value={values} onChange={onChange} />
         </PopoverContent>
       </Popover>
-      <button
-        type="button"
+      <button type="button"
         data-nav-plain=""
         data-dt-target=""
         aria-label={`Remove ${facet.label} filter`}
         onClick={onRemove}
-        className="grid aspect-square h-full! shrink-0 place-items-center rounded-e-(--ft-pill-radius) hover:bg-(--ft-hover)"
+        className="grid! aspect-square h-full! shrink-0 place-items-center rounded-e-(--ft-pill-radius) hover:bg-(--ft-hover)"
       >
         <I name="x" size={14} />
       </button>
     </span>
+  )
+}
+
+/** What the results area shows when nothing matches: say so, and offer the one fix. */
+function NoMatch({ noun, onClear }: { noun: [string, string]; onClear: () => void }) {
+  return (
+    <div data-part="Empty results" className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+      <I name="search" size={24} className="text-(--ink-3)" />
+      <p className="text-sm font-medium text-(--ink)">No {noun[1]} match these filters</p>
+      <p className="-mt-2 text-sm text-(--ink-3)">Remove a filter or change the search.</p>
+      <Btn size="sm" onClick={onClear}>
+        Clear all filters
+      </Btn>
+    </div>
   )
 }
 
@@ -245,9 +264,8 @@ function useFilters(p: FiltersProps, match?: (row: Row) => boolean) {
   const [applied, setApplied] = useState<Applied>(start)
   const [draft, setDraft] = useState<Applied>(start)
   const [negated, setNegated] = useState<string[]>([])
-  const [query, setQuery] = useState('')
   const [main, setMain] = useState(state === 'Open')
-  const [sortBy, setSortBy] = useState(p.sort?.[0]?.label ?? '')
+  const [sortBy, setSortByState] = useState(p.sort?.[0]?.label ?? '')
   const opener = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
@@ -258,16 +276,18 @@ function useFilters(p: FiltersProps, match?: (row: Row) => boolean) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state])
 
-  const shown = useMemo(() => {
-    const out = rows.filter((r) => searched(r, query) && (match ? match(r) : passes(r, facets, applied, negated)))
-    const s = p.sort?.find((x) => x.label === sortBy)
-    if (!s) return out
-    const n = (v: unknown) => Number(String(v).replace(/[^0-9.-]/g, ''))
-    return [...out].sort((a, b) => {
-      const d = Number.isFinite(n(a[s.key])) && Number.isFinite(n(b[s.key])) && String(a[s.key]).match(/\d/) ? n(a[s.key]) - n(b[s.key]) : String(a[s.key]).localeCompare(String(b[s.key]))
-      return s.desc ? -d : d
-    })
-  }, [rows, query, facets, applied, negated, match, p.sort, sortBy])
+  // TanStack Table (useExampleTable) runs the search, the sort and the facet or condition match.
+  const where = useCallback((r: Row) => (match ? match(r) : passes(r, facets, applied, negated)), [match, facets, applied, negated])
+  const sortOf = (label: string) => {
+    const d = p.sort?.find((x) => x.label === label)
+    return d ? ({ key: d.key, dir: d.desc ? 'descending' : 'ascending' } as const) : null
+  }
+  const t = useExampleTable(rows, { where, sort: sortOf(sortBy) })
+  const { query, setQuery, shown } = t
+  const setSortBy = (label: string) => {
+    setSortByState(label)
+    t.setSort(sortOf(label))
+  }
   const countFor = (source: Applied) => (f: Facet) => (o: string) => rows.filter((r) => searched(r, query) && passes(r, facets, { ...source, [f.key]: [o] })).length
   const active = facets.filter((f) => (applied[f.key] ?? []).length)
   const setFacet = (key: string, v: string[]) => setApplied((a) => ({ ...a, [key]: v }))
@@ -281,6 +301,8 @@ function useFilters(p: FiltersProps, match?: (row: Row) => boolean) {
     setNegated([])
     setQuery('')
   }
+  /** the results, or a clear empty state when nothing matches */
+  const results = shown.length || !rows.length ? p.results(shown) : <NoMatch noun={p.noun} onClear={clearAll} />
   const total = Object.values(applied).reduce((n, v) => n + v.length, 0)
   const draftTotal = Object.values(draft).reduce((n, v) => n + v.length, 0)
   const draftShown = rows.filter((r) => searched(r, query) && passes(r, facets, draft)).length
@@ -307,6 +329,7 @@ function useFilters(p: FiltersProps, match?: (row: Row) => boolean) {
     setFacet,
     remove,
     clearAll,
+    results,
     total,
     draftTotal,
     draftShown,
@@ -326,12 +349,11 @@ function Frame({ f, skin, children }: { f: FiltersState; skin: string; children:
 function ClearAll({ show, onClear }: { show: boolean; onClear: () => void }) {
   if (!show) return null
   return (
-    <button
-      type="button"
+    <button type="button"
       data-part="Clear all"
       data-nav-plain=""
       onClick={onClear}
-      className="inline-flex! h-(--ft-pill)! items-center rounded-(--radius-sm) px-2! text-sm font-medium text-(--ft-link) hover:underline"
+      className="inline-flex! h-(--ft-control)! items-center rounded-(--radius-sm) px-2! text-sm font-medium text-(--ft-link) hover:underline"
     >
       Clear all
     </button>
@@ -346,7 +368,20 @@ export function FiltersBar(p: FiltersProps) {
   const f = useFilters(p)
   const { mode, applied, setApplied, query, setQuery, sortBy, setSortBy, shown, setFacet, remove, clearAll, total } = f
   const [openPill, setOpenPill] = useState<string | null>(null)
+  const [views, setViews] = useState(p.views)
   const [view, setView] = useState(p.views?.[0]?.name ?? '')
+  // Save as and + both add a view tab; Save as keeps the current filters, + starts from none.
+  const addView = (name: string, from: Applied) => {
+    setViews((v) => [...(v ?? []), { name, applied: from }])
+    setView(name)
+    setApplied(from)
+    setFiltering(true)
+  }
+  const nextName = (base: string) => {
+    let n = 1
+    while (views?.some((v) => v.name === `${base} ${n}`)) n++
+    return `${base} ${n}`
+  }
   const [filtering, setFiltering] = useState(p.state !== 'Unfiltered')
   useEffect(() => setFiltering(p.state !== 'Unfiltered'), [p.state])
   const addFilter = (label = 'Add filter') => (
@@ -359,7 +394,7 @@ export function FiltersBar(p: FiltersProps) {
       <MenuTrigger
         data-part="Add filter"
         data-nav-plain=""
-        className="inline-flex! h-(--ft-pill)! items-center gap-1.5 rounded-(--ft-pill-radius) border border-dashed border-(--ft-pill-line) px-3! text-sm text-(--ink-2) hover:bg-(--ft-hover) hover:text-(--ink)"
+        className="inline-flex! h-(--ft-control)! items-center gap-1.5 rounded-(--ft-pill-radius) border border-dashed border-(--ft-pill-line) px-3! text-sm text-(--ink-2) hover:bg-(--ft-hover) hover:text-(--ink)"
       >
         {label}
         <I name="plus" size={14} />
@@ -394,35 +429,35 @@ export function FiltersBar(p: FiltersProps) {
     )
   })
   const clearBtn = <ClearAll show={total > 0 || !!query} onClear={clearAll} />
-  const changed = p.views && JSON.stringify(applied) !== JSON.stringify(p.views.find((v) => v.name === view)?.applied ?? {})
+  const changed = views && JSON.stringify(applied) !== JSON.stringify(views.find((v) => v.name === view)?.applied ?? {})
   return (
     <Frame f={f} skin={p.skin}>
       <>
         {p.views && (
-          <div className="flex shrink-0 items-center gap-1 border-b border-(--line) bg-(--ft-bar-bg) px-2">
+          <div className="flex h-(--ft-tabs) shrink-0 items-center gap-1 border-b border-(--line) bg-(--ft-bar-bg) px-3">
             <Tabs
               value={view}
               onValueChange={(v: string | null) => {
                 if (!v) return
                 setView(v)
-                setApplied(p.views!.find((x) => x.name === v)?.applied ?? {})
+                setApplied(views!.find((x) => x.name === v)?.applied ?? {})
               }}
               className="min-w-0 flex-1"
             >
               <TabsList data-part="Saved view tabs" aria-label="Saved views" className="flex h-(--ft-tabs) items-center gap-1 overflow-x-auto">
-                {p.views.map((v) => (
+                {views!.map((v) => (
                   <TabsTab
                     key={v.name}
                     value={v.name}
                     data-nav-plain=""
-                    className="h-(--ft-tab)! shrink-0 rounded-(--radius-sm) px-3! text-sm font-medium whitespace-nowrap text-(--ink-2) hover:bg-(--ft-hover) data-selected:bg-(--ft-tab-sel) data-selected:text-(--ink)"
+                    className="h-(--ft-control)! shrink-0 rounded-(--radius-sm) px-3! text-sm font-medium whitespace-nowrap text-(--ink-2) hover:bg-(--ft-hover) data-selected:bg-(--ft-tab-sel) data-selected:text-(--ink)"
                   >
                     {v.name}
                   </TabsTab>
                 ))}
               </TabsList>
             </Tabs>
-            <IconBtn label="Create view" icon="plus" data-dt-target="" />
+            <IconBtn label="Create view" icon="plus" data-dt-target="" onClick={() => addView(nextName('View'), {})} />
             <IconBtn
               label={filtering ? 'Hide search and filters' : 'Search and filter'}
               icon="filter"
@@ -460,7 +495,7 @@ export function FiltersBar(p: FiltersProps) {
           </div>
         )}
         {(filtering || !p.views) && (
-          <div className="flex shrink-0 flex-col gap-2 border-b border-(--line) bg-(--ft-bar-bg) px-3 py-2">
+          <div className="flex shrink-0 flex-col gap-2 border-b border-(--line) bg-(--ft-bar-bg) px-3 py-2.5">
             <div className="flex items-center gap-2">
               <SearchField label={p.search ?? `Search ${noun[1]}`} value={query} onChange={setQuery} className={cx('min-w-0', p.views || mode !== 'wide' ? 'flex-1' : 'w-72')} />
               {!p.views && mode === 'wide' && (
@@ -476,15 +511,16 @@ export function FiltersBar(p: FiltersProps) {
                   <Btn
                     size="sm"
                     variant="ghost"
+                    className="h-(--ft-control)!"
                     onClick={() => {
-                      setApplied(p.views!.find((v) => v.name === view)?.applied ?? {})
+                      setApplied(views!.find((v) => v.name === view)?.applied ?? {})
                       setQuery('')
                       setFiltering(false)
                     }}
                   >
                     Cancel
                   </Btn>
-                  <Btn size="sm" disabled={!changed && !query}>
+                  <Btn size="sm" disabled={!changed} onClick={() => addView(nextName('Custom view'), applied)} className="h-(--ft-control)!">
                     Save as
                   </Btn>
                 </>
@@ -504,7 +540,7 @@ export function FiltersBar(p: FiltersProps) {
             )}
           </div>
         )}
-        <div className="flex min-h-0 flex-1 flex-col">{p.results(shown)}</div>
+        <div className="flex min-h-0 flex-1 flex-col">{f.results}</div>
       </>
     </Frame>
   )
@@ -514,7 +550,7 @@ export function FiltersBar(p: FiltersProps) {
 export function FiltersPanel(p: FiltersProps) {
   const { facets, rows, noun } = p
   const f = useFilters(p)
-  const { ref, mode, applied, setApplied, draft, setDraft, query, setQuery, main, setMain, opener, shown, countFor, setFacet, clearAll, total, draftTotal } = f
+  const { ref, mode, applied, setApplied, draft, setDraft, query, setQuery, main, setMain, opener, shown, countFor, setFacet, clearAll, total, draftTotal, draftShown } = f
   const [panel, setPanel] = useState(true)
   const source = p.apply ? draft : applied
   const set = (key: string, v: string[]) => (p.apply ? setDraft((d) => ({ ...d, [key]: v })) : setFacet(key, v))
@@ -525,9 +561,7 @@ export function FiltersPanel(p: FiltersProps) {
         {label}
       </DialogClose>
     ) : (
-      <button type="button" {...props}>
-        {label}
-      </button>
+      <button type="button" {...props}>{label}</button>
     )
   const facetsEl = (inDrawer: boolean) => (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -575,15 +609,14 @@ export function FiltersPanel(p: FiltersProps) {
               onClick: () => setApplied(draft),
               className: 'h-12! flex-1 bg-(--accent) px-4! text-start text-sm text-(--accent-ink) hover:brightness-95',
             },
-            'Apply filters',
+            `Show ${draftShown} ${draftShown === 1 ? noun[0] : noun[1]}`,
           )}
         </div>
       )}
     </div>
   )
   const indicator = (
-    <button
-      type="button"
+    <button type="button"
       data-part="Filter indicator"
       data-nav-plain=""
       data-ft-opener=""
@@ -595,7 +628,7 @@ export function FiltersPanel(p: FiltersProps) {
         if (mode === 'compact') setMain(true)
         else setPanel((v) => !v)
       }}
-      className="relative grid size-(--ft-control)! shrink-0 place-items-center rounded-(--radius-sm) text-(--ink-2) hover:bg-(--ft-hover)"
+      className="relative grid size-(--ft-control)! shrink-0 place-items-center rounded-(--radius-sm) border-0! bg-transparent p-0! text-(--ink-2) hover:bg-(--ft-hover)"
     >
       <I name="filter" size={16} />
       {total > 0 && (
@@ -620,7 +653,7 @@ export function FiltersPanel(p: FiltersProps) {
             <SearchField label={p.search ?? `Search ${noun[1]}`} value={query} onChange={setQuery} className="min-w-0 flex-1" />
             <Count shown={shown.length} total={rows.length} noun={noun} />
           </div>
-          <div className="flex min-h-0 flex-1 flex-col">{p.results(shown)}</div>
+          <div className="flex min-h-0 flex-1 flex-col">{f.results}</div>
         </div>
         {mode === 'compact' && (
           <Dialog open={main} onOpenChange={setMain} modal="trap-focus">
@@ -668,10 +701,10 @@ export function FiltersConditions(p: FiltersProps) {
       {g.items.map((x, i) => {
         const lead =
           i === 0 ? (
-            <span className="w-16 shrink-0 px-2 text-sm text-(--ink-2)">Where</span>
+            <span className="w-20 shrink-0 px-2 text-sm text-(--ink-2)">Where</span>
           ) : i === 1 ? (
             <Select value={g.conj} onValueChange={(v: 'and' | 'or' | null) => v && setCond((c) => (g.id === 'root' ? { ...c, conj: v } : update(c, g.id, (y) => ({ ...(y as CondGroup), conj: v }))))}>
-              <SelectTrigger data-part="Conjunction" aria-label="Match" className="h-8 w-16 shrink-0 rounded-(--radius-sm) px-2 text-sm">
+              <SelectTrigger data-part="Conjunction" aria-label="Match" className="h-8 w-20 shrink-0 rounded-(--radius-sm) px-2 text-sm whitespace-nowrap">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -680,7 +713,7 @@ export function FiltersConditions(p: FiltersProps) {
               </SelectContent>
             </Select>
           ) : (
-            <span data-part="Conjunction" className="w-16 shrink-0 px-2 text-sm text-(--ink-3)">
+            <span data-part="Conjunction" className="w-20 shrink-0 px-2 text-sm text-(--ink-3)">
               {g.conj}
             </span>
           )
@@ -798,7 +831,14 @@ export function FiltersConditions(p: FiltersProps) {
       <>
         {p.head}
         <div className="relative flex shrink-0 flex-wrap items-center gap-1 border-b border-(--line) bg-(--ft-bar-bg) px-2 py-1.5">
-          <Popover open={main} onOpenChange={setMain}>
+          <Popover
+            open={main}
+            onOpenChange={(next, details) => {
+              // Opening or picking from a condition's select moves focus out for a moment; only an outside press or Escape closes it.
+              if (!next && details.reason === 'focus-out') return details.cancel()
+              setMain(next)
+            }}
+          >
             <PopoverTrigger
               data-part="Filter button"
               data-nav-plain=""
@@ -824,7 +864,7 @@ export function FiltersConditions(p: FiltersProps) {
             <Count shown={shown.length} total={rows.length} noun={noun} />
           </span>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col">{p.results(shown)}</div>
+        <div className="flex min-h-0 flex-1 flex-col">{f.results}</div>
       </>
     </Frame>
   )
@@ -918,7 +958,7 @@ export function FiltersMenu(p: FiltersProps) {
             <SearchField label={p.search ?? `Search ${noun[1]}`} value={q} onChange={setQ} />
           </div>
         )}
-        <div className="flex min-h-0 flex-1 flex-col">{p.results(shown)}</div>
+        <div className="flex min-h-0 flex-1 flex-col">{f.results}</div>
       </>
     </Frame>
   )
@@ -928,7 +968,7 @@ export function FiltersMenu(p: FiltersProps) {
 export function FiltersSheet(p: FiltersProps) {
   const { facets, rows, noun } = p
   const f = useFilters(p)
-  const { ref, applied, setApplied, draft, setDraft, query, setQuery, main, setMain, opener, shown, clearAll, total, draftTotal, draftShown } = f
+  const { ref, applied, setApplied, draft, setDraft, query, setQuery, main, setMain, opener, shown, countFor, clearAll, total, draftTotal, draftShown } = f
   const clearBtn = <ClearAll show={total > 0 || !!query} onClear={clearAll} />
   const quick = facets.filter((f) => f.quick)
   const toggleQuick = (f: Facet) => {
@@ -1013,7 +1053,7 @@ export function FiltersSheet(p: FiltersProps) {
           <Count shown={shown.length} total={rows.length} noun={noun} />
           {clearBtn}
         </div>
-        <div className="flex min-h-0 flex-1 flex-col">{p.results(shown)}</div>
+        <div className="flex min-h-0 flex-1 flex-col">{f.results}</div>
         <Dialog open={main} onOpenChange={setMain} modal="trap-focus">
           <DialogBackdrop className={INLINE.backdrop} />
           <DialogContent
@@ -1036,6 +1076,7 @@ export function FiltersSheet(p: FiltersProps) {
                   <div className="clear-both flex flex-wrap gap-2">
                     {f.options.map((o) => {
                       const on = (draft[f.key] ?? []).includes(o)
+                      const n = countFor(draft)(f)(o)
                       return (
                         <button
                           key={o}
@@ -1050,6 +1091,7 @@ export function FiltersSheet(p: FiltersProps) {
                         >
                           {on && <I name="check" size={16} />}
                           {o}
+                          <span className="text-xs font-normal opacity-70 tabular-nums">{n}</span>
                         </button>
                       )
                     })}

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { createColumnHelper, rowExpandingFeature, tableFeatures, useTable } from '@tanstack/react-table'
+import type { ExpandedState } from '@tanstack/react-table'
 import type { ReactNode } from 'react'
 import { Button } from '@ui-sdk/react/button'
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@ui-sdk/react/segmented-control'
@@ -206,63 +208,83 @@ function CellValue({ v }: { v: Cell }) {
 const priceLabel = (p: (typeof PLANS4)[number], period: Period) =>
   p.monthly < 0 ? 'Custom' : usd(period === 'yearly' ? p.yearly : p.monthly)
 
+/** TanStack rows: one per feature group, its features as sub-rows (the collapsible groups expand); one column per plan. */
+type MatrixRow = { id: string; label: string; cells?: Cell[]; children?: MatrixRow[] }
+const MATRIX_ROWS: MatrixRow[] = GROUPS.map((g) => ({ id: g.name, label: g.name, children: g.rows.map(([label, cells]) => ({ id: `${g.name}/${label}`, label, cells })) }))
+const mxFeatures = tableFeatures({ rowExpandingFeature })
+const mh = createColumnHelper<typeof mxFeatures, MatrixRow>()
+const matrixColumns = (plans: typeof PLANS4) =>
+  mh.columns([
+    mh.accessor('label', { header: 'Features' }),
+    ...plans.map((p, i) => mh.accessor((r): Cell => r.cells?.[i] ?? false, { id: p.name, header: p.name, cell: (c) => <CellValue v={c.getValue()} /> })),
+  ])
+const MATRIX_COLUMNS: Record<number, ReturnType<typeof matrixColumns>> = { 3: matrixColumns(PLANS4.slice(0, 3)), 4: matrixColumns(PLANS4) }
+
 function Matrix({ plans, period, collapsible }: { plans: typeof PLANS4; period: Period; collapsible?: boolean }) {
-  const cols = plans.length
-  const grid = cols === 4 ? 'grid-cols-4 @lg:grid-cols-[minmax(9rem,1.4fr)_repeat(4,minmax(0,1fr))]' : 'grid-cols-3 @lg:grid-cols-[minmax(9rem,1.4fr)_repeat(3,minmax(0,1fr))]' // design-lint-ignore grid template for a feature column plus plan columns
+  const [expanded, setExpanded] = useState<ExpandedState>(true)
+  const table = useTable({ features: mxFeatures, columns: MATRIX_COLUMNS[plans.length], data: MATRIX_ROWS, getRowId: (r) => r.id, getSubRows: (r) => r.children, state: { expanded }, onExpandedChange: setExpanded })
+  const grid = plans.length === 4 ? 'grid-cols-4 @lg:grid-cols-[minmax(9rem,1.4fr)_repeat(4,minmax(0,1fr))]' : 'grid-cols-3 @lg:grid-cols-[minmax(9rem,1.4fr)_repeat(3,minmax(0,1fr))]' // design-lint-ignore grid template for a feature column plus plan columns
   const rowCls = cx('grid items-center border-b border-line text-sm', grid)
-  const head = (
-    <div role="row" className={cx(rowCls, 'sticky top-0 z-10 bg-surface')}>
-      <div role="columnheader" className="hidden py-2 pe-2 text-xs font-medium text-ink-3 @lg:block">
-        Features
-      </div>
-      {plans.map((p) => (
-        <div key={p.name} role="columnheader" className="flex flex-col items-center gap-0.5 px-1 py-2 text-center">
-          <span className="text-xs font-semibold @md:text-sm">{p.name}</span>
-          <span className="text-xs text-ink-3 tabular-nums">{priceLabel(p, period)}</span>
-        </div>
-      ))}
-    </div>
-  )
-  const rows = (g: Group) =>
-    g.rows.map(([label, cells]) => (
-      <div key={label} role="row" className={cx(rowCls, 'py-0')}>
-        <div role="rowheader" className="col-span-full pt-2 text-xs text-ink-2 @lg:col-span-1 @lg:py-2 @lg:text-sm @lg:text-ink">
-          {label}
-        </div>
-        {cells.slice(0, cols).map((c, i) => (
-          <div key={i} role="cell" className="flex h-8 items-center justify-center" aria-label={`${plans[i].name}`}>
-            <CellValue v={c} />
+  const plan = (id: string) => plans.find((p) => p.name === id)!
+  const head = table.getHeaderGroups().map((hg) => (
+    <div key={hg.id} role="row" className={cx(rowCls, 'sticky top-0 z-10 bg-surface')}>
+      {hg.headers.map((h) =>
+        h.column.id === 'label' ? (
+          <div key={h.id} role="columnheader" className="hidden py-2 pe-2 text-xs font-medium text-ink-3 @lg:block">
+            <table.FlexRender header={h} />
           </div>
-        ))}
+        ) : (
+          <div key={h.id} role="columnheader" className="flex flex-col items-center gap-0.5 px-1 py-2 text-center">
+            <span className="text-xs font-semibold @md:text-sm"><table.FlexRender header={h} /></span>
+            <span className="text-xs text-ink-3 tabular-nums">{priceLabel(plan(h.column.id), period)}</span>
+          </div>
+        ),
+      )}
+    </div>
+  ))
+  const rows = (g: (typeof groups)[number]) =>
+    g.subRows.map((row) => (
+      <div key={row.id} role="row" className={cx(rowCls, 'py-0')}>
+        {row.getAllCells().map((cell) =>
+          cell.column.id === 'label' ? (
+            <div key={cell.id} role="rowheader" className="col-span-full pt-2 text-xs text-ink-2 @lg:col-span-1 @lg:py-2 @lg:text-sm @lg:text-ink">
+              <table.FlexRender cell={cell} />
+            </div>
+          ) : (
+            <div key={cell.id} role="cell" className="flex h-8 items-center justify-center" aria-label={cell.column.id}>
+              <table.FlexRender cell={cell} />
+            </div>
+          ),
+        )}
       </div>
     ))
+  const groups = table.getCoreRowModel().rows
   return (
     <div role="table" aria-label="Compare plans" data-part="Comparison table" className="w-full">
       {head}
-      {collapsible ? (
-        <Accordion multiple defaultValue={GROUPS.map((g) => g.name)} className="w-full max-w-none">
-          {GROUPS.map((g) => (
-            <AccordionItem key={g.name} value={g.name} className="border-0">
-              <AccordionHeader>
-                <AccordionTrigger className="flex h-9 w-full items-center gap-2 border-b border-line px-0 text-sm font-semibold">
-                  <span className="flex-1 text-start">{g.name}</span>
-                  <I name="chevronDown" size={14} className="text-ink-3 transition-transform in-data-open:rotate-180 motion-reduce:transition-none" />
-                </AccordionTrigger>
-              </AccordionHeader>
-              <AccordionPanel className="pb-0">{rows(g)}</AccordionPanel>
-            </AccordionItem>
-          ))}
-        </Accordion>
-      ) : (
-        GROUPS.map((g) => (
-          <div key={g.name} role="rowgroup">
-            <div role="row" className="border-b border-line pt-4 pb-1.5 text-xs font-semibold text-ink-3">
-              <span role="columnheader">{g.name}</span>
+      {groups.map((g) => (
+        <div key={g.id} role="rowgroup">
+          {collapsible ? (
+            <div role="row" className="border-b border-line">
+              <div role="rowheader">
+                <Button
+                  aria-expanded={g.getIsExpanded()}
+                  onClick={g.getToggleExpandedHandler()}
+                  className="flex h-9 w-full items-center gap-2 border-0 bg-transparent px-0 text-sm font-semibold"
+                >
+                  <span className="flex-1 text-start">{g.original.label}</span>
+                  <I name="chevronDown" size={14} className="text-ink-3 transition-transform in-aria-expanded:rotate-180 motion-reduce:transition-none" />
+                </Button>
+              </div>
             </div>
-            {rows(g)}
-          </div>
-        ))
-      )}
+          ) : (
+            <div role="row" className="border-b border-line pt-4 pb-1.5 text-xs font-semibold text-ink-3">
+              <span role="columnheader">{g.original.label}</span>
+            </div>
+          )}
+          {(!collapsible || g.getIsExpanded()) && rows(g)}
+        </div>
+      ))}
     </div>
   )
 }

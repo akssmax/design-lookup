@@ -7,7 +7,9 @@ import type { CondGroup, Facet } from './components/Filters'
 import { DataTable, DataTableSheet, DataTableStack, PagerRange, PagerSimple, Tag } from './components/DataTable'
 import type { Col, Row } from './components/DataTable'
 import { issues, orders, products, roadmap, servers, stays, tasks } from './data-table/rows'
-import { Ava, Badge, Btn, Dot, I } from './_kit'
+import { useState } from 'react'
+import { Menu, MenuContent, MenuItemIndicator, MenuRadioGroup, MenuRadioItem, MenuTrigger } from '@ui-sdk/react/menu'
+import { Ava, Badge, Dot, I, btn, cx } from './_kit'
 import type { IconName } from './_kit'
 import './skins/carbon.css'
 import './skins/shopify.css'
@@ -383,7 +385,40 @@ export function LinearFilterMenu({ state }: P) {
 
 /* Airtable: "Where field operator value" rows, one And or Or per group, groups nested inside. */
 const rmTone = tone({ 'In progress': 'info', Planned: 'neutral', Shipped: 'success' })
+/** A toolbar menu that picks one option; the trigger shows the choice once one is made. */
+function PickMenu({ label, icon, value, options, onChange }: { label: string; icon: IconName; value: string; options: [string, string][]; onChange: (v: string) => void }) {
+  const chosen = options.find(([v]) => v === value)
+  return (
+    <Menu>
+      <MenuTrigger className={cx(btn('ghost', 'sm'), value && 'bg-(--ft-active) text-(--ft-active-ink)')}>
+        <I name={icon} size={16} />
+        {value && chosen ? `${label}: ${chosen[1]}` : label}
+      </MenuTrigger>
+      <MenuContent className="min-w-44">
+        <MenuRadioGroup name={label} value={value} onValueChange={(v: string | null) => onChange(v ?? '')}>
+          {[['', 'None'] as [string, string], ...options].map(([v, text]) => (
+            <MenuRadioItem key={v || 'none'} value={v}>
+              <MenuItemIndicator keepMounted>
+                <I name="check" size={14} />
+              </MenuItemIndicator>
+              {text}
+            </MenuRadioItem>
+          ))}
+        </MenuRadioGroup>
+      </MenuContent>
+    </Menu>
+  )
+}
+const RM_TONE = { Planned: 'neutral', 'In progress': 'info', Shipped: 'success', High: 'critical', Medium: 'warning', Low: 'neutral' } as const
 export function AirtableConditionBuilder({ state }: P) {
+  const [group, setGroup] = useState('')
+  const [sort, setSort] = useState('')
+  const [color, setColor] = useState('')
+  const fields: [string, string][] = [
+    ['status', 'Status'],
+    ['priority', 'Priority'],
+    ['owner', 'Owner'],
+  ]
   return (
     <FiltersConditions
       skin="airtable"
@@ -414,15 +449,17 @@ export function AirtableConditionBuilder({ state }: P) {
       }}
       tools={
         <>
-          {(['Group', 'Sort', 'Color'] as const).map((t) => (
-            <Btn key={t} variant="ghost" icon={t === 'Group' ? 'list' : t === 'Sort' ? 'sort' : 'circleHalf'}>
-              {t}
-            </Btn>
-          ))}
+          <PickMenu label="Group" icon="list" value={group} options={fields} onChange={setGroup} />
+          <PickMenu label="Sort" icon="sort" value={sort} options={[...fields, ['effort', 'Effort'], ['feature', 'Feature']]} onChange={setSort} />
+          <PickMenu label="Color" icon="circleHalf" value={color} options={fields.slice(0, 2)} onChange={setColor} />
         </>
       }
       results={(rows) => (
         <DataTable
+          key={sort}
+          initialSort={sort ? { key: sort, dir: sort === 'effort' ? 'descending' : 'ascending' } : undefined}
+          groupBy={group || undefined}
+          rowTone={color ? (r) => RM_TONE[String(r[color]) as keyof typeof RM_TONE] : undefined}
           label="Product roadmap"
           part="Results grid"
           columns={[

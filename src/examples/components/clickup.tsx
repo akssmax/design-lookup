@@ -15,14 +15,16 @@
  */
 import { useState } from 'react'
 import type { CSSProperties, ComponentProps, ReactNode } from 'react'
-import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible'
 import { Input } from '@ui-sdk/react/input'
 import { Menu, MenuContent, MenuGroup, MenuGroupLabel, MenuItem, MenuItemIndicator, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuTrigger } from '@ui-sdk/react/menu'
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs'
 import { Toggle } from '@ui-sdk/react/toggle'
 import { Button } from '@ui-sdk/react/button'
 import { Tree, TreeGroup, TreeItem, TreeItemIndicator, TreeItemLabel } from '@ui-sdk/react/tree'
+import { useTable } from '@tanstack/react-table'
+import type { ExpandedState, RowSelectionState, SortingState } from '@tanstack/react-table'
 import { NavHeading, NavLink } from '../_shell'
+import { CuBulkBar, CuCheck, CuSortButton, PRIORITY_ORDER, ariaSort, cuColumns, cuFeatures, dueKey, openGroups, setIds } from './cuTable'
 import { Ava, AvaEmpty, Btn, I, IconBtn, Kbd, Tip, cx, prevent } from '../_kit'
 import type { IconName } from '../_kit'
 import '../skins/clickup.css'
@@ -527,8 +529,17 @@ export function CuPriority({ level }: { level?: CuTask['priority'] }) {
 }
 
 // design-lint-ignore list columns: name flexes, the rest are fixed like the product's
-const COLS = 'grid grid-cols-[minmax(0,1fr)_2rem] items-center gap-2 @lg:grid-cols-[minmax(0,1fr)_6rem_5.5rem_5.5rem_2rem]'
+const COLS = 'grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_2rem] items-center gap-2 @lg:grid-cols-[minmax(0,1fr)_6rem_5.5rem_5.5rem_2rem]'
+const TC = cuColumns<CuTask>()
+const TASK_COLUMNS = TC.columns([
+  TC.accessor('name', { header: 'Name', sortFn: 'alphanumeric' }),
+  TC.accessor('status', { header: 'Status' }),
+  TC.accessor((t) => t.assignee, { id: 'assignee', header: 'Assignee', sortFn: 'text', sortUndefined: 'last' }),
+  TC.accessor((t) => dueKey(t.due), { id: 'due', header: 'Due date', sortFn: 'basic', sortDescFirst: false, sortUndefined: 'last' }),
+  TC.accessor((t) => (t.priority ? PRIORITY_ORDER.indexOf(t.priority) : undefined), { id: 'priority', header: 'Priority', sortFn: 'basic', sortDescFirst: false, sortUndefined: 'last' }),
+])
 
+/** List view grouped by status. TanStack Table owns grouping, collapse (expanded state), sorting and selection. */
 export function CuTaskList({
   tasks: initial = CU_TASKS,
   groups = ['IN PROGRESS', 'IN REVIEW', 'TO DO', 'DONE'],
@@ -545,6 +556,21 @@ export function CuTaskList({
   className?: string
 }) {
   const [tasks, setTasks] = useState(initial)
+  const [sorting, setSorting] = useState<SortingState>([])
+  const [expanded, setExpanded] = useState<ExpandedState>(() => openGroups('status', groups, collapsed))
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+  const table = useTable({
+    features: cuFeatures,
+    columns: TASK_COLUMNS,
+    data: tasks,
+    getRowId: (t) => t.id,
+    initialState: { grouping: ['status'] },
+    state: { sorting, expanded, rowSelection },
+    onSortingChange: setSorting,
+    onExpandedChange: setExpanded,
+    onRowSelectionChange: setRowSelection,
+    autoResetExpanded: false,
+  })
   const [adding, setAdding] = useState<CuStatus | null>(null)
   const [draft, setDraft] = useState('')
   const add = (status: CuStatus) => {
@@ -552,102 +578,157 @@ export function CuTaskList({
     setDraft('')
     setAdding(null)
   }
+  const byStatus = new Map(table.getSortedRowModel().rows.map((r) => [r.groupingValue as CuStatus, r.subRows]))
+  const selected = tasks.filter((t) => rowSelection[t.id])
+  const any = selected.length > 0
+  const setMany = (ids: string[], on: boolean) => table.setRowSelection((s) => setIds(s, ids, on))
+  const isOpen = (g: CuStatus) => expanded === true || !!expanded[`status:${g}`]
+  const col = (id: string) => table.getColumn(id)!
+  const bulk = (f: (t: CuTask) => CuTask | null) => {
+    setTasks((ts) => ts.flatMap((t) => (rowSelection[t.id] ? (f(t) ?? []) : [t])))
+    table.resetRowSelection()
+  }
   return (
-    <div className={cx('flex min-h-0 flex-col gap-3 overflow-auto px-3 py-2', className)}>
-      {groups.map((g) => {
-        const rows = tasks.filter((t) => t.status === g)
-        return (
-          <Collapsible key={g} defaultOpen={!collapsed.includes(g)} className="flex flex-col">
-            <div data-part="Section header" className="flex h-8 items-center gap-2">
-              <CollapsibleTrigger aria-label={`${g} group`} className="group grid size-6 min-h-0 shrink-0 place-items-center rounded-(--radius-sm) text-ink-3 hover:bg-(--cu-fill)">
-                <I name="chevronRight" size={14} className="transition-transform group-data-open:rotate-90" />
-              </CollapsibleTrigger>
-              <CuStatusPill status={g} data-part="Status pill" />
-              <span data-part="Task count" className="text-xs text-ink-3 tabular-nums">
-                {rows.length}
-              </span>
-            </div>
-            <CollapsiblePanel role="table" aria-label={`${g} tasks`} className="flex flex-col">
-              <div role="row" className={cx(COLS, 'h-8 border-b border-line ps-8 text-xs text-ink-2')}>
-                <span role="columnheader">Name</span>
-                <span role="columnheader" className="hidden @lg:block">
-                  Assignee
-                </span>
-                <span role="columnheader" className="hidden @lg:block">
-                  Due date
-                </span>
-                <span role="columnheader" className="hidden @lg:block">
-                  Priority
-                </span>
-                <span role="columnheader">
-                  <IconBtn size="xs" label="Add column" icon="plus" />
-                </span>
-              </div>
-              {rows.map((t) => (
-                <div
-                  key={t.id}
-                  role="row"
-                  aria-selected={openId === t.id || undefined}
-                  className={cx(COLS, 'h-9 border-b border-line ps-8 text-sm hover:bg-(--cu-hover) aria-selected:bg-accent-soft')}
+    <div className={cx('relative flex min-h-0 flex-col', className)}>
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto px-3 py-2">
+        {groups.map((g) => {
+          const rows = byStatus.get(g) ?? []
+          const ids = rows.map((r) => r.id)
+          const n = ids.filter((id) => rowSelection[id]).length
+          const open = isOpen(g)
+          return (
+            <section key={g} aria-label={`${g} tasks`} className="group/g flex flex-col">
+              <div data-part="Section header" className="flex h-8 items-center gap-2">
+                <Button
+                  aria-label={`${g} group`}
+                  aria-expanded={open}
+                  onClick={() => table.setExpanded((e) => ({ ...(e === true ? openGroups('status', groups) : e), [`status:${g}`]: !open }))}
+                  className="grid size-6 min-h-0 shrink-0 place-items-center rounded-(--radius-sm) border-0 bg-transparent p-0 text-ink-3 hover:bg-(--cu-fill)"
                 >
-                  <span role="cell" className="flex min-w-0 items-center gap-2">
-                    <span style={{ color: CU_STATUS[t.status].on === 'open' ? 'var(--ink-3)' : CU_STATUS[t.status].color } as CSSProperties}>
-                      <I name={CU_STATUS[t.status].icon} size={14} aria-label={t.status.toLowerCase()} />
-                    </span>
-                    <a
-                      href="#"
-                      onClick={(e) => {
-                        prevent(e)
-                        onOpen?.(t)
-                      }}
-                      className="truncate text-ink no-underline hover:underline"
-                    >
-                      {t.name}
-                    </a>
-                    {t.subtasks ? (
-                      <span className="flex shrink-0 items-center gap-0.5 text-xs text-ink-2">
-                        <I name="layers" size={12} />
-                        {t.subtasks}
-                      </span>
-                    ) : null}
-                  </span>
-                  <span role="cell" className="hidden @lg:block">
-                    {t.assignee ? <Ava name={t.assignee} size="xs" /> : <AvaEmpty size="xs" />}
-                  </span>
-                  <span role="cell" className="hidden text-xs text-ink-2 @lg:block">
-                    {t.due ?? <span className="text-ink-3">—</span>}
-                  </span>
-                  <span role="cell" className="hidden @lg:block">
-                    <CuPriority level={t.priority} />
-                  </span>
-                  <span role="cell" />
-                </div>
-              ))}
-              <div data-part="Add task row" className="flex h-9 items-center ps-8">
-                {adding === g ? (
-                  <Input
-                    autoFocus
-                    aria-label={`New task in ${g}`}
-                    placeholder="Task name, Enter to save"
-                    value={draft}
-                    onValueChange={setDraft}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') add(g)
-                      if (e.key === 'Escape') setAdding(null)
-                    }}
-                    onBlur={() => add(g)}
-                    className="h-7 w-full max-w-sm text-sm"
-                  />
-                ) : (
-                  <Btn size="sm" variant="ghost" icon="plus" onClick={() => setAdding(g)} className="-ms-2 border-0 px-2 text-ink-2">
-                    Add Task
-                  </Btn>
-                )}
+                  <I name="chevronRight" size={14} className={cx('transition-transform', open && 'rotate-90')} />
+                </Button>
+                <CuStatusPill status={g} data-part="Status pill" />
+                <span data-part="Task count" className="text-xs text-ink-3 tabular-nums">
+                  {rows.length}
+                </span>
               </div>
-            </CollapsiblePanel>
-          </Collapsible>
-        )
-      })}
+              {open && (
+                <div role="table" aria-label={`${g} tasks`} className="flex flex-col">
+                  <div role="row" className="group/h flex h-8 items-center border-b border-line text-xs text-ink-2">
+                    <span className="grid w-8 shrink-0 place-items-center">
+                      {rows.length > 0 && (
+                        <CuCheck
+                          label={`Select all ${g.toLowerCase()} tasks`}
+                          checked={n === 0 ? false : n === ids.length ? true : 'indeterminate'}
+                          onChange={(on) => setMany(ids, on)}
+                          className={cx(!any && 'opacity-0 group-hover/h:opacity-100 focus-visible:opacity-100')}
+                        />
+                      )}
+                    </span>
+                    <span className={COLS}>
+                      <span role="columnheader" aria-sort={ariaSort(col('name'))} className="min-w-0">
+                        <CuSortButton column={col('name')}>Name</CuSortButton>
+                      </span>
+                      {(['assignee', 'due', 'priority'] as const).map((id) => (
+                        <span key={id} role="columnheader" aria-sort={ariaSort(col(id))} className="hidden min-w-0 @lg:block">
+                          <CuSortButton column={col(id)}>{String(col(id).columnDef.header)}</CuSortButton>
+                        </span>
+                      ))}
+                      <span role="columnheader" className="grid place-items-center">
+                        <IconBtn size="xs" label="Add column" icon="plus" />
+                      </span>
+                    </span>
+                  </div>
+                  {rows.map((r) => {
+                    const t = r.original
+                    const on = r.getIsSelected()
+                    return (
+                      <div
+                        key={r.id}
+                        role="row"
+                        aria-selected={openId === t.id || on || undefined}
+                        className="group/r flex h-9 items-center border-b border-line text-sm hover:bg-(--cu-hover) aria-selected:bg-accent-soft"
+                      >
+                        <span className="grid w-8 shrink-0 place-items-center">
+                          <CuCheck
+                            label={`Select ${t.name}`}
+                            checked={on}
+                            onChange={(v) => r.toggleSelected(v)}
+                            data-part="Row checkbox"
+                            className={cx(!any && 'opacity-0 group-hover/r:opacity-100 focus-visible:opacity-100')}
+                          />
+                        </span>
+                        <span className={COLS}>
+                          <span role="cell" className="flex min-w-0 items-center gap-2">
+                            <span className="shrink-0" style={{ color: CU_STATUS[t.status].on === 'open' ? 'var(--ink-3)' : CU_STATUS[t.status].color } as CSSProperties}>
+                              <I name={CU_STATUS[t.status].icon} size={14} aria-label={t.status.toLowerCase()} />
+                            </span>
+                            <a
+                              href="#"
+                              onClick={(e) => {
+                                prevent(e)
+                                onOpen?.(t)
+                              }}
+                              className="truncate text-ink no-underline hover:underline"
+                            >
+                              {t.name}
+                            </a>
+                            {t.subtasks ? (
+                              <span className="flex shrink-0 items-center gap-0.5 text-xs text-ink-2">
+                                <I name="layers" size={12} />
+                                {t.subtasks}
+                              </span>
+                            ) : null}
+                          </span>
+                          <span role="cell" className="hidden items-center @lg:flex">
+                            {t.assignee ? <Ava name={t.assignee} size="xs" /> : <AvaEmpty size="xs" />}
+                          </span>
+                          <span role="cell" className="hidden text-xs text-ink-2 @lg:block">
+                            {t.due ?? <span className="text-ink-3">—</span>}
+                          </span>
+                          <span role="cell" className="hidden @lg:block">
+                            <CuPriority level={t.priority} />
+                          </span>
+                          <span role="cell" />
+                        </span>
+                      </div>
+                    )
+                  })}
+                  <div data-part="Add task row" className="flex h-9 items-center ps-8">
+                    {adding === g ? (
+                      <Input
+                        autoFocus
+                        aria-label={`New task in ${g}`}
+                        placeholder="Task name, Enter to save"
+                        value={draft}
+                        onValueChange={setDraft}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') add(g)
+                          if (e.key === 'Escape') setAdding(null)
+                        }}
+                        onBlur={() => add(g)}
+                        className="h-7 w-full max-w-sm text-sm"
+                      />
+                    ) : (
+                      <Btn size="sm" variant="ghost" icon="plus" onClick={() => setAdding(g)} className="-ms-2 border-0 px-2 text-ink-2">
+                        Add Task
+                      </Btn>
+                    )}
+                  </div>
+                </div>
+              )}
+            </section>
+          )
+        })}
+      </div>
+      <CuBulkBar count={selected.length} onClear={() => table.resetRowSelection()}>
+        <Btn size="sm" variant="ghost" icon="checkCircle" onClick={() => bulk((t) => ({ ...t, status: 'DONE' }))}>
+          Mark done
+        </Btn>
+        <Btn size="sm" variant="ghost" icon="trash" onClick={() => bulk(() => null)}>
+          Delete
+        </Btn>
+      </CuBulkBar>
     </div>
   )
 }

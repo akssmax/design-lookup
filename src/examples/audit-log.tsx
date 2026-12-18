@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui-sdk/react/select'
 import { Menu, MenuContent, MenuGroupLabel, MenuItem, MenuTrigger } from '@ui-sdk/react/menu'
@@ -12,6 +12,8 @@ import { Timeline, TimelineConnector, TimelineDescription, TimelineItem, Timelin
 import { Ava, Badge, Btn, I, btn, cx, prevent } from './_kit'
 import type { IconName } from './_kit'
 import { NavHeading, NavLink, OrgMark } from './_shell'
+import { useExampleTable } from './components/useExampleTable'
+import type { Row } from './data-table/rows'
 
 /* ── shared bits ──────────────────────────────────────────────────────── */
 
@@ -88,18 +90,26 @@ const ORG_EVENTS: OrgEvent[] = [
   { id: 'e10', when: '12:31', date: 'Dec 12', actor: 'Tomás Ortega', action: 'Connected integration', code: 'integration.connected', cat: 'Integrations', target: 'Payroll export (SFTP)', where: 'Madrid, ES' },
 ]
 
+const TODAY = 17
+const RANGE_DAYS: Record<string, number> = { 'Last 24 hours': 1, 'Last 7 days': 7, 'Last 30 days': 30, 'Last 90 days': 90 }
+const ORG_HEAD = [
+  { key: 'date', label: 'Time', cls: 'w-24' },
+  { key: 'actor', label: 'Actor', cls: 'w-36' },
+  { key: 'action', label: 'Action', cls: 'flex-1' },
+  { key: 'target', label: 'Target', cls: 'hidden w-44 @lg:block' },
+  { key: 'where', label: 'Location', cls: 'hidden w-24 @xl:block' },
+]
+const ORG_ROWS: Row[] = ORG_EVENTS.map(({ diff: _diff, ...e }) => e)
+const ORG_BY_ID = new Map(ORG_EVENTS.map((e) => [e.id, e]))
+
 export function OrganisationAuditTable() {
-  const [q, setQ] = useState('')
-  const [actor, setActor] = useState('All people')
-  const [cat, setCat] = useState('All events')
   const [range, setRange] = useState('Last 7 days')
   const actors = ['All people', ...new Set(ORG_EVENTS.map((e) => e.actor))]
-  const rows = ORG_EVENTS.filter(
-    (e) =>
-      (actor === 'All people' || e.actor === actor) &&
-      (cat === 'All events' || e.cat === cat) &&
-      (!q || `${e.action} ${e.target} ${e.code}`.toLowerCase().includes(q.toLowerCase())),
-  )
+  const inRange = useCallback((r: Row) => TODAY - Number(String(r.date).slice(4)) < RANGE_DAYS[range], [range])
+  const t = useExampleTable(ORG_ROWS, { searchKeys: ['action', 'target', 'code'], where: inRange })
+  const rows = t.shown.map((r) => ORG_BY_ID.get(r.id)!)
+  const one = (key: string, all: string) => t.filters[key]?.[0] ?? all
+  const pick = (key: string, all: string) => (v: string) => t.setFilter(key, v === all ? [] : [v])
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
       <header className="flex h-12 shrink-0 items-center gap-3 border-b border-line px-4">
@@ -110,21 +120,22 @@ export function OrganisationAuditTable() {
         <ExportMenu note="Exports use the filters below." />
       </header>
       <div data-part="Log filters" className="flex shrink-0 items-center gap-2 border-b border-line px-4 py-2">
-        <Search label="Search events" value={q} onChange={setQ} placeholder="Search action or target" className="flex-1 @lg:max-w-64" />
+        <Search label="Search events" value={t.query} onChange={t.setQuery} placeholder="Search action or target" className="flex-1 @lg:max-w-64" />
         <span className="hidden @md:contents">
-          <Pick label="Actor" value={actor} onChange={setActor} options={actors} className="w-36" />
+          <Pick label="Actor" value={one('actor', 'All people')} onChange={pick('actor', 'All people')} options={actors} className="w-36" />
         </span>
         <span className="hidden @lg:contents">
-          <Pick label="Category" value={cat} onChange={setCat} options={['All events', 'Access', 'Approvals', 'Billing', 'Integrations']} className="w-32" />
+          <Pick label="Category" value={one('cat', 'All events')} onChange={pick('cat', 'All events')} options={['All events', 'Access', 'Approvals', 'Billing', 'Integrations']} className="w-32" />
         </span>
         <Pick label="Date range" value={range} onChange={setRange} options={['Last 24 hours', 'Last 7 days', 'Last 30 days', 'Last 90 days']} className="w-32 min-w-0" />
       </div>
-      <div className="hidden h-8 shrink-0 items-center gap-3 border-b border-line bg-paper ps-10 pe-4 text-xs font-medium text-ink-3 @md:flex" aria-hidden="true">
-        <span className="w-24">Time</span>
-        <span className="w-36">Actor</span>
-        <span className="flex-1">Action</span>
-        <span className="hidden w-44 @lg:block">Target</span>
-        <span className="hidden w-24 @xl:block">Location</span>
+      <div className="hidden h-8 shrink-0 items-center gap-3 border-b border-line bg-paper px-4 text-xs font-medium text-ink-3 @md:flex" aria-hidden="true">
+        <span className="w-4 shrink-0" />
+        {ORG_HEAD.map((h) => (
+          <span key={h.key} className={cx('shrink-0', h.cls)}>
+            {h.label}
+          </span>
+        ))}
       </div>
       <ul className="min-h-0 flex-1 divide-y divide-line overflow-auto" aria-label="Audit events">
         {rows.map((e) => (
@@ -521,9 +532,19 @@ const TRAIL = [
   { date: '12/13/2026, 10:03 AM', user: 'tomas.ortega@northwind.io', action: 'Changed currency rate for GBP from 1.1620 to 1.1585', section: 'Company Profile', delegate: '' },
 ]
 
+const TRAIL_COLS = [
+  { key: 'date', label: 'Date', cls: 'whitespace-nowrap tabular-nums text-ink-3' },
+  { key: 'user', label: 'User', cls: 'hidden whitespace-nowrap text-ink-2 @lg:table-cell', head: 'hidden @lg:table-cell' },
+  { key: 'action', label: 'Action', cls: 'text-sm text-ink' },
+  { key: 'section', label: 'Section', cls: 'hidden whitespace-nowrap text-ink-2 @md:table-cell', head: 'hidden @md:table-cell' },
+  { key: 'delegate', label: 'Delegate user', cls: 'hidden whitespace-nowrap text-ink-2 @xl:table-cell', head: 'hidden @xl:table-cell' },
+]
+const TRAIL_ROWS: Row[] = TRAIL.map((r) => ({ id: r.date + r.user, ...r }))
+
 export function SalesforceSetupAuditTrail() {
-  const [section, setSection] = useState('All sections')
-  const rows = TRAIL.filter((r) => section === 'All sections' || r.section === section)
+  const t = useExampleTable(TRAIL_ROWS)
+  const section = t.filters.section?.[0] ?? 'All sections'
+  const setSection = (v: string) => t.setFilter('section', v === 'All sections' ? [] : [v])
   return (
     <div className="flex h-full min-h-0 flex-col bg-paper p-3 @md:p-4">
       <div className="flex min-h-0 flex-1 flex-col rounded-(--radius) border border-line bg-surface">
@@ -543,21 +564,21 @@ export function SalesforceSetupAuditTrail() {
           <table className="w-full text-start text-xs">
             <thead className="sticky top-0 bg-paper text-ink-3">
               <tr className="h-8 border-b border-line">
-                <th className="px-3 text-start font-medium">Date</th>
-                <th className="hidden px-3 text-start font-medium @lg:table-cell">User</th>
-                <th className="px-3 text-start font-medium">Action</th>
-                <th className="hidden px-3 text-start font-medium @md:table-cell">Section</th>
-                <th className="hidden px-3 text-start font-medium @xl:table-cell">Delegate user</th>
+                {TRAIL_COLS.map((c) => (
+                  <th key={c.key} scope="col" className={cx('px-3 text-start align-middle font-medium', c.head)}>
+                    {c.label}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {rows.map((r) => (
-                <tr key={r.date + r.user} data-part="Event row" className="align-top">
-                  <td className="w-24 px-3 py-2 tabular-nums text-ink-3">{r.date}</td>
-                  <td className="hidden px-3 py-2 text-ink-2 @lg:table-cell">{r.user}</td>
-                  <td className="px-3 py-2 text-sm text-ink">{r.action}</td>
-                  <td className="hidden px-3 py-2 text-ink-2 @md:table-cell">{r.section}</td>
-                  <td className="hidden px-3 py-2 text-ink-2 @xl:table-cell">{r.delegate || '—'}</td>
+              {t.paged.map((r) => (
+                <tr key={r.id} data-part="Event row">
+                  {TRAIL_COLS.map((c) => (
+                    <td key={c.key} className={cx('px-3 py-2 align-middle', c.cls)}>
+                      {r[c.key] || '—'}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>

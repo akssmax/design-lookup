@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { columnFilteringFeature, createColumnHelper, createFilteredRowModel, tableFeatures, useTable } from '@tanstack/react-table'
+import type { FilterFn } from '@tanstack/react-table'
 import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox'
 import { Switch, SwitchThumb } from '@ui-sdk/react/switch'
 import { Field, FieldError, FieldLabel } from '@ui-sdk/react/field'
@@ -84,6 +86,15 @@ const START: Record<Role, string[]> = {
 /** Finance is a custom role based on Member: it inherits Member's grants unless overridden. */
 const BASE: Partial<Record<Role, Role>> = { Finance: 'Member' }
 
+/** TanStack rows: one per permission area, its permissions as sub-rows; one column per role. */
+type PermRow = { id: string; label: string; group?: true; children?: PermRow[] }
+const PERM_ROWS: PermRow[] = PERMS.map(([g, p]) => ({ id: g, label: g, group: true, children: p.map(([k, label]) => ({ id: k, label })) }))
+const permFeatures = tableFeatures({ columnFilteringFeature, filteredRowModel: createFilteredRowModel() })
+/** Matches permission labels only; an area stays while any of its permissions match. */
+const labelMatch: FilterFn<typeof permFeatures, PermRow> = (row, _id, q: string) => !row.original.group && row.original.label.toLowerCase().includes(q.trim().toLowerCase())
+const pc = createColumnHelper<typeof permFeatures, PermRow>()
+const PERM_COLUMNS = pc.columns([pc.accessor('label', { header: 'Permission', filterFn: labelMatch }), ...ROLES.map((r) => pc.display({ id: r, header: r }))])
+
 /** Variation: Permission table. Permissions as rows, a column per role, with an inherited marker for a custom role. */
 export function PermissionTable() {
   const [saved, setSaved] = useState(START)
@@ -106,8 +117,10 @@ export function PermissionTable() {
       const [r, k] = key.split(':') as [Role, string]
       return on !== (grants[BASE[r]!].includes(k) || grants[r].includes(k))
     }).length
-  const q = query.trim().toLowerCase()
-  const groups = PERMS.map(([g, p]) => [g, p.filter(([, l]) => l.toLowerCase().includes(q))] as const).filter(([, p]) => p.length)
+  const columnFilters = useMemo(() => [{ id: 'label', value: query }], [query])
+  const table = useTable({ features: permFeatures, columns: PERM_COLUMNS, data: PERM_ROWS, getRowId: (r) => r.id, getSubRows: (r) => r.children, filterFromLeafRows: true, state: { columnFilters } })
+  const groups = table.getRowModel().rows
+  const colCount = table.getAllLeafColumns().length
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-4 py-2.5">
@@ -120,37 +133,49 @@ export function PermissionTable() {
       <div className="min-h-0 flex-1 overflow-auto">
         <table className="w-full table-fixed border-collapse text-sm">
           <thead className="sticky top-0 z-10 bg-surface">
-            <tr className="border-b border-line">
-              <th className="px-4 py-2 text-start text-xs font-medium text-ink-3">
-                Permission
-                <span className="ms-2 hidden items-center gap-1 font-normal @lg:inline-flex">
-                  <I name="circleDot" size={12} /> from Member
-                </span>
-              </th>
-              {ROLES.map((r) => (
-                <th key={r} data-part="Role columns" scope="col" className="w-14 py-2 text-center text-xs font-semibold @md:w-24">
-                  <span className="flex flex-col items-center">
-                    <span className="truncate">{r}</span>
-                    <span className="hidden text-xs font-normal text-ink-3 @md:block">{r === 'Admin' ? 'All access' : BASE[r] ? 'Custom' : 'Built-in'}</span>
-                  </span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          {groups.map(([g, p]) => (
-            <tbody key={g}>
-              <tr>
-                <th colSpan={5} scope="colgroup" className="bg-paper px-4 py-1.5 text-start text-xs font-medium text-ink-3">{g}</th>
+            {table.getHeaderGroups().map((hg) => (
+              <tr key={hg.id} className="border-b border-line">
+                {hg.headers.map((h) => {
+                  const r = h.column.id as Role
+                  return h.column.id === 'label' ? (
+                    <th key={h.id} scope="col" className="px-4 py-2 text-start align-middle text-xs font-medium text-ink-3">
+                      <table.FlexRender header={h} />
+                      <span className="ms-2 hidden items-center gap-1 font-normal @lg:inline-flex">
+                        <I name="circleDot" size={12} /> from Member
+                      </span>
+                    </th>
+                  ) : (
+                    <th key={h.id} data-part="Role columns" scope="col" className="w-14 py-2 text-center align-middle text-xs font-semibold @md:w-24">
+                      <span className="flex flex-col items-center">
+                        <span className="truncate"><table.FlexRender header={h} /></span>
+                        <span className="hidden text-xs font-normal text-ink-3 @md:block">{r === 'Admin' ? 'All access' : BASE[r] ? 'Custom' : 'Built-in'}</span>
+                      </span>
+                    </th>
+                  )
+                })}
               </tr>
-              {p.map(([k, label]) => (
-                <tr key={k} data-part="Permission rows" className="h-9 border-b border-line">
-                  <th scope="row" className="truncate px-4 text-start font-normal">{label}</th>
-                  {ROLES.map((r) => {
-                    const { on, inherited } = has(r, k)
+            ))}
+          </thead>
+          {groups.map((g) => (
+            <tbody key={g.id}>
+              <tr>
+                <th colSpan={colCount} scope="colgroup" className="bg-paper px-4 py-1.5 text-start text-xs font-medium text-ink-3">{g.original.label}</th>
+              </tr>
+              {g.subRows.map((row) => (
+                <tr key={row.id} data-part="Permission rows" className="h-9 border-b border-line">
+                  {row.getAllCells().map((cell) => {
+                    if (cell.column.id === 'label')
+                      return (
+                        <th key={cell.id} scope="row" className="truncate px-4 text-start align-middle font-normal">
+                          <table.FlexRender cell={cell} />
+                        </th>
+                      )
+                    const r = cell.column.id as Role
+                    const { on, inherited } = has(r, row.id)
                     return (
-                      <td key={r} className="text-center">
+                      <td key={cell.id} className="text-center align-middle">
                         <span className="relative inline-flex items-center">
-                          <Box label={`${r}: ${label}`} checked={on} disabled={r === 'Admin'} onChange={(c) => toggle(r, k, c)} />
+                          <Box label={`${r}: ${row.original.label}`} checked={on} disabled={r === 'Admin'} onChange={(c) => toggle(r, row.id, c)} />
                           {inherited && (
                             <span data-part="Inherited indicator" className="absolute -end-4 text-ink-3" title="Inherited from Member">
                               <I name="circleDot" size={12} />
@@ -432,6 +457,12 @@ const SETS: { name: string; about: string; grants: Grant }[] = [
   { name: 'Data steward', about: 'See every record', grants: { Accounts: ['View all'], Opportunities: ['View all'] } },
 ]
 
+type ObjRow = { object: (typeof OBJECTS)[number] }
+const OBJ_ROWS: ObjRow[] = OBJECTS.map((object) => ({ object }))
+const objFeatures = tableFeatures({})
+const oc = createColumnHelper<typeof objFeatures, ObjRow>()
+const OBJ_COLUMNS = oc.columns([oc.accessor('object', { header: 'Object' }), ...RIGHTS.map((r) => oc.display({ id: r, header: r }))])
+
 /** Variation: Layered permission sets. A base profile plus stackable sets; the grid shows their sum and the source of each right. */
 export function LayeredPermissionSets() {
   const [savedOn, setSavedOn] = useState(['Sales pipeline'])
@@ -442,6 +473,7 @@ export function LayeredPermissionSets() {
     ...SETS.filter((s) => on.includes(s.name) && s.grants[o]?.includes(r)).map((s) => s.name),
   ]
   const changes = SETS.filter((s) => on.includes(s.name) !== savedOn.includes(s.name)).length
+  const objTable = useTable({ features: objFeatures, columns: OBJ_COLUMNS, data: OBJ_ROWS, getRowId: (r) => r.object })
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
       <div className="flex shrink-0 items-center gap-3 border-b border-line px-4 py-2.5">
@@ -479,22 +511,30 @@ export function LayeredPermissionSets() {
           <h3 id="eff-h" className="sticky top-0 z-10 bg-surface px-4 pt-3 pb-1 text-xs font-medium text-ink-3">Effective object access</h3>
           <table className="w-full table-fixed text-sm">
             <thead>
-              <tr className="border-b border-line">
-                <th className="px-4 py-1.5 text-start text-xs font-medium text-ink-3">Object</th>
-                {RIGHTS.map((r) => (
-                  <th key={r} scope="col" className="w-12 py-1.5 text-center text-xs font-medium text-ink-3 @md:w-16">{r}</th>
-                ))}
-              </tr>
+              {objTable.getHeaderGroups().map((hg) => (
+                <tr key={hg.id} className="border-b border-line">
+                  {hg.headers.map((h) => (
+                    <th key={h.id} scope="col" className={cx('py-1.5 align-middle text-xs font-medium text-ink-3', h.column.id === 'object' ? 'px-4 text-start' : 'w-12 text-center @md:w-16')}>
+                      <objTable.FlexRender header={h} />
+                    </th>
+                  ))}
+                </tr>
+              ))}
             </thead>
             <tbody>
-              {OBJECTS.map((o) => (
-                <tr key={o} data-part="Permission rows" className="h-10 border-b border-line">
-                  <th scope="row" className="truncate px-4 text-start font-normal">{o}</th>
-                  {RIGHTS.map((r) => {
-                    const src = sources(o, r)
+              {objTable.getRowModel().rows.map((row) => (
+                <tr key={row.id} data-part="Permission rows" className="h-10 border-b border-line">
+                  {row.getAllCells().map((cell) => {
+                    if (cell.column.id === 'object')
+                      return (
+                        <th key={cell.id} scope="row" className="truncate px-4 text-start align-middle font-normal">
+                          <objTable.FlexRender cell={cell} />
+                        </th>
+                      )
+                    const src = sources(row.original.object, cell.column.id as (typeof RIGHTS)[number])
                     const fromSet = src.length > 0 && !src.includes('Profile')
                     return (
-                      <td key={r} className="text-center" title={src.length ? `Granted by ${src.join(', ')}` : 'Not granted'}>
+                      <td key={cell.id} className="text-center align-middle" title={src.length ? `Granted by ${src.join(', ')}` : 'Not granted'}>
                         {src.length ? (
                           <span
                             data-part={src.includes('Profile') ? 'Inherited indicator' : 'Permission checkbox'}

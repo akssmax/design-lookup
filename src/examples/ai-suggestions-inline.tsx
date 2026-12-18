@@ -6,6 +6,8 @@ import { Toolbar, ToolbarButton, ToolbarSeparator } from '@ui-sdk/react/toolbar'
 import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuItemIndicator, MenuSeparator, MenuTrigger } from '@ui-sdk/react/menu'
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@ui-sdk/react/popover'
 import { Ava, Badge, Btn, I, IconBtn, Kbd, cx } from './_kit'
+import { useExampleTable } from './components/useExampleTable'
+import type { Row } from './data-table/rows'
 
 /* ── Editor surface: a ui-sdk Textarea under a mirror that draws ghost text ── */
 
@@ -412,12 +414,45 @@ const SQL_RULES: Rule[] = [
   { anchor: 'HAVING ', alts: ['SUM(i.amount_due) > 10000'] },
 ]
 
-const RESULTS: [string, number, string][] = [
-  ['EMEA', 42, '€1,284,310'],
-  ['North America', 37, '€1,102,940'],
-  ['APAC', 19, '€486,205'],
-  ['LATAM', 8, '€141,760'],
+const RESULTS: Row[] = [
+  { id: 'EMEA', region: 'EMEA', overdue_invoices: 42, overdue_amount: '€1,284,310' },
+  { id: 'North America', region: 'North America', overdue_invoices: 37, overdue_amount: '€1,102,940' },
+  { id: 'APAC', region: 'APAC', overdue_invoices: 19, overdue_amount: '€486,205' },
+  { id: 'LATAM', region: 'LATAM', overdue_invoices: 8, overdue_amount: '€141,760' },
 ]
+const RESULT_COLS = [
+  { key: 'region', cls: 'text-start' },
+  { key: 'overdue_invoices', cls: 'text-end tabular-nums' },
+  { key: 'overdue_amount', cls: 'text-end tabular-nums', mono: true },
+]
+
+function ResultsTable() {
+  const t = useExampleTable(RESULTS, { columns: RESULT_COLS })
+  return (
+    <table className="w-full text-xs">
+      <thead>
+        <tr className="h-6 border-t border-line text-ink-3">
+          {RESULT_COLS.map((c) => (
+            <th key={c.key} scope="col" className={cx('px-3 align-middle font-mono font-normal', c.cls)}>
+              {c.key}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {t.paged.map((r) => (
+          <tr key={r.id} className="h-6 border-t border-line">
+            {RESULT_COLS.map((c) => (
+              <td key={c.key} className={cx('px-3 align-middle', c.cls, c.mono && 'font-mono', c.key === 'overdue_invoices' && 'text-ink-2')}>
+                {r[c.key]}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
 
 export function CodeGhostText() {
   const ed = useGhost(SQL, SQL_RULES)
@@ -486,17 +521,7 @@ export function CodeGhostText() {
             <span className="font-medium text-ink-2">Results</span>
             <span>{ran}</span>
           </div>
-          <table className="w-full text-xs">
-            <tbody>
-              {RESULTS.map(([r, n, amt]) => (
-                <tr key={r} className="h-6 border-t border-line">
-                  <td className="px-3">{r}</td>
-                  <td className="px-3 text-end tabular-nums text-ink-2">{n} invoices</td>
-                  <td className="px-3 text-end font-mono tabular-nums">{amt}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ResultsTable />
         </div>
         <StatusBar>
           <span>PostgreSQL 16</span>

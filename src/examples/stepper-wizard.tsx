@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Button } from '@ui-sdk/react/button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@ui-sdk/react/field'
@@ -6,6 +6,7 @@ import { Input } from '@ui-sdk/react/input'
 import { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/react/radio'
 import { Select, SelectContent, SelectItem, SelectItemIndicator, SelectTrigger, SelectValue } from '@ui-sdk/react/select'
 import { Progress, ProgressIndicator, ProgressTrack } from '@ui-sdk/react/progress'
+import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
 import { Badge, Btn, I, PEOPLE, cx, prevent } from './_kit'
 
 /* ── shared bits ──────────────────────────────────────────────────────── */
@@ -380,6 +381,80 @@ export function OneQuestionPerPage() {
 
 const PO_SECTIONS = ['Supplier', 'Items', 'Delivery'] as const
 
+const eur = (n: number) => `€${n.toLocaleString('en-US', { minimumFractionDigits: 2 })}`
+
+type PoLine = { item: string; qty: number; price: number }
+const poFeatures = tableFeatures({})
+const po = createColumnHelper<typeof poFeatures, PoLine>()
+/** One class set per column, shared by header, body and footer cells. */
+const PO_CELL: Record<string, string> = {
+  item: 'pe-2 text-start',
+  qty: 'w-20 text-end',
+  amount: 'hidden w-24 text-end tabular-nums @sm:table-cell',
+}
+
+/** Editable line items: rows and columns come from TanStack Table; the quantity cell writes back to the lines. */
+function PoLinesTable({ lines, onChange }: { lines: PoLine[]; onChange: (update: (prev: PoLine[]) => PoLine[]) => void }) {
+  const columns = useMemo(
+    () =>
+      po.columns([
+        po.accessor('item', { header: 'Item', cell: (c) => c.getValue() }),
+        po.accessor('qty', {
+          header: 'Qty',
+          cell: (c) => (
+            <Input
+              aria-label={`Quantity of ${c.row.original.item}`}
+              inputMode="numeric"
+              value={String(c.getValue())}
+              onChange={(e) => {
+                const qty = Number(e.currentTarget.value.replace(/\D/g, ''))
+                onChange((prev) => prev.map((x, k) => (k === c.row.index ? { ...x, qty } : x)))
+              }}
+              className="ms-auto h-7 w-16 text-end tabular-nums"
+            />
+          ),
+        }),
+        po.display({ id: 'amount', header: 'Amount', cell: (c) => eur(c.row.original.qty * c.row.original.price) }),
+      ]),
+    [onChange],
+  )
+  const table = useTable({ features: poFeatures, columns, data: lines, getRowId: (r) => r.item })
+  const total = lines.reduce((t, l) => t + l.qty * l.price, 0)
+  return (
+    <table className="w-full text-sm">
+      <thead className="text-xs text-ink-3">
+        {table.getHeaderGroups().map((g) => (
+          <tr key={g.id}>
+            {g.headers.map((h) => (
+              <th key={h.id} scope="col" className={cx('pb-1 align-middle font-medium', PO_CELL[h.column.id])}>
+                <table.FlexRender header={h} />
+              </th>
+            ))}
+          </tr>
+        ))}
+      </thead>
+      <tbody className="divide-y divide-line border-y border-line">
+        {table.getRowModel().rows.map((row) => (
+          <tr key={row.id}>
+            {row.getAllCells().map((cell) => (
+              <td key={cell.id} className={cx('py-1.5 align-middle', PO_CELL[cell.column.id])}>
+                <table.FlexRender cell={cell} />
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colSpan={table.getAllLeafColumns().length} className="pt-2 text-end font-semibold tabular-nums">
+            Total {eur(total)}
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  )
+}
+
 /** Variation: Section-by-section walkthrough. Finished sections collapse to a summary on one page; a review ends it. */
 export function SectionBySectionWalkthrough() {
   const [open, setOpen] = useState(1)
@@ -391,7 +466,6 @@ export function SectionBySectionWalkthrough() {
     { item: 'Desk cable tray', qty: 25, price: 24 },
   ])
   const total = lines.reduce((t, l) => t + l.qty * l.price, 0)
-  const eur = (n: number) => `€${n.toLocaleString('en-US', { minimumFractionDigits: 2 })}`
   const summaries = [`${v.supplier} · ${v.terms}`, `${lines.length} lines · ${eur(total)}`, `${v.site} · ${v.date}`]
   const review = open === PO_SECTIONS.length
   const advance = () => {
@@ -434,31 +508,7 @@ export function SectionBySectionWalkthrough() {
                       </div>
                     )}
                     {i === 1 && (
-                      <table className="w-full text-sm">
-                        <thead className="text-xs text-ink-3">
-                          <tr>
-                            <th className="pb-1 text-start font-medium">Item</th>
-                            <th className="w-20 pb-1 text-start font-medium">Qty</th>
-                            <th className="hidden w-24 pb-1 text-end font-medium @sm:table-cell">Amount</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-line border-y border-line">
-                          {lines.map((l, j) => (
-                            <tr key={l.item}>
-                              <td className="py-1.5 pe-2">{l.item}</td>
-                              <td className="py-1.5">
-                                <Input aria-label={`Quantity of ${l.item}`} inputMode="numeric" value={String(l.qty)} onChange={(e) => setLines(lines.map((x, k) => (k === j ? { ...x, qty: Number(e.currentTarget.value.replace(/\D/g, '')) } : x)))} className="h-7 w-16" />
-                              </td>
-                              <td className="hidden py-1.5 text-end tabular-nums @sm:table-cell">{eur(l.qty * l.price)}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                        <tfoot>
-                          <tr>
-                            <td colSpan={3} className="pt-2 text-end font-semibold tabular-nums">Total {eur(total)}</td>
-                          </tr>
-                        </tfoot>
-                      </table>
+                      <PoLinesTable lines={lines} onChange={setLines} />
                     )}
                     {i === 2 && (
                       <div className="grid gap-3 @md:grid-cols-2">

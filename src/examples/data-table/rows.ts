@@ -91,14 +91,18 @@ export const suppliers: Row[] = Array.from({ length: 52 }, (_, i) => ({
 
 /** Opportunities (Salesforce-style list view). */
 const STAGE = ['Prospecting', 'Qualification', 'Needs Analysis', 'Proposal', 'Negotiation', 'Closed Won']
-const ACCOUNT = ['Halcyon Freight', 'Northwind Clinics', 'Brightline Energy', 'Copperleaf Foods', 'Meridian Labs', 'Atlas Rail', 'Juniper Schools', 'Kestrel Air']
-export const opportunities: Row[] = Array.from({ length: 12 }, (_, i) => ({
+const ACCOUNT = [
+  'Halcyon Freight', 'Northwind Clinics', 'Brightline Energy', 'Copperleaf Foods', 'Meridian Labs', 'Atlas Rail',
+  'Juniper Schools', 'Kestrel Air', 'Solace Hotels', 'Tidewater Ports', 'Granite Bank', 'Lumen Media',
+]
+const DEAL = ['Renewal', 'Expansion', 'New seats', 'Pilot', 'Services', 'Upgrade']
+export const opportunities: Row[] = Array.from({ length: 48 }, (_, i) => ({
   id: `y${i}`,
-  name: `${at(ACCOUNT, i, 3)} – ${at(['Renewal', 'Expansion', 'New seats', 'Pilot', 'Services'], i, 2)}`,
-  account: at(ACCOUNT, i, 3),
+  name: `${ACCOUNT[i % 12]} – ${DEAL[(i + Math.floor(i / 12)) % 6]}`,
+  account: ACCOUNT[i % 12],
   stage: at(STAGE, i, 5),
-  close: `${(i % 9) + 3}/${(i * 3) % 27 + 1}/2027`,
-  amount: money(((i * 37) % 90 + 10) * 1000),
+  close: `${(i % 9) + 3}/${((i * 3) % 27) + 1}/2027`,
+  amount: money((((i * 37) % 90) + 10) * 1000),
   owner: at(['mokafor', 'jlind', 'cmoreau', 'dhadd'], i),
 }))
 
@@ -107,13 +111,18 @@ const RM_STATUS = ['In progress', 'Planned', 'Shipped', 'In progress', 'Planned'
 export const roadmap: Row[] = [
   'Bulk export to CSV', 'Saved filters', 'SSO with Okta', 'Mobile offline mode', 'Usage-based billing', 'Audit log search',
   'Dark mode', 'Webhooks retry', 'Custom fields', 'Team permissions', 'Public API v2', 'Inline comments', 'Slack alerts', 'Data residency (EU)',
+  'Two-factor recovery codes', 'Recurring tasks', 'Calendar sync', 'Guest access', 'Field-level history', 'Bulk edit',
+  'Import from spreadsheets', 'Scheduled reports', 'Dashboard sharing', 'Keyboard shortcuts panel', 'Approval flows', 'Time tracking',
+  'SCIM provisioning', 'Read-only links', 'Attachment previews', 'Email to task', 'Template gallery', 'Workload view',
+  'Dependency arrows', 'Formula fields', 'Archive search', 'Custom roles', 'IP allow list', 'Retention policies',
+  'Desktop notifications', 'Right-to-left layout', 'Accessibility audit fixes', 'Status page', 'Usage analytics', 'Billing alerts',
 ].map((feature, i) => ({
   id: `r${i}`,
   feature,
   status: at(RM_STATUS, i, 5),
   priority: at(['High', 'Medium', 'Low', 'High', 'Medium'], i, 2),
   owner: at(FIRST, i, 5),
-  quarter: at(['Q1 2027', 'Q2 2027', 'Q3 2027'], i, 2),
+  quarter: at(['Q1 2027', 'Q2 2027', 'Q3 2027', 'Q4 2027'], i, 3),
   effort: ((i * 5) % 13) + 2,
 }))
 
@@ -176,10 +185,15 @@ export const issues: Row[] = [
   project: at(['Platform', 'Billing', 'Mobile'], i, 2),
 }))
 
-/** Tasks (condition builder results). */
-export const tasks: Row[] = Array.from({ length: 24 }, (_, i) => ({
+/** Tasks (spreadsheet grid and condition builder results). */
+const TASK = [
+  'Draft launch post', 'Review contract', 'Update pricing page', 'QA checkout flow', 'Plan offsite', 'Refresh onboarding emails',
+  'Audit vendor list', 'Fix broken links', 'Book venue', 'Write release notes', 'Renew SSL certificate', 'Interview designers',
+  'Clean up CRM duplicates', 'Prepare board deck', 'Translate help center', 'Order team laptops',
+]
+export const tasks: Row[] = Array.from({ length: 48 }, (_, i) => ({
   id: `t${i}`,
-  task: at(['Draft launch post', 'Review contract', 'Update pricing page', 'QA checkout flow', 'Plan offsite', 'Refresh onboarding emails', 'Audit vendor list', 'Fix broken links'], i, 3),
+  task: `${TASK[i % 16]}${i >= 16 ? ` (${i >= 32 ? 'Q3' : 'Q2'})` : ''}`,
   status: at(['To do', 'In progress', 'Done', 'Blocked'], i, 3),
   owner: at(FIRST, i, 5),
   tags: at(['Marketing', 'Legal', 'Web', 'Ops', 'Marketing, Web'], i, 2),
@@ -198,3 +212,7 @@ export const stays: Row[] = Array.from({ length: 22 }, (_, i) => ({
   type: at(['Hotel', 'Apartment', 'Guesthouse'], i, 2),
   pets: i % 4 === 0 ? 'Pets allowed' : '',
 }))
+
+/* The table engine (TanStack Table) lives in components/useExampleTable.ts; these names stay for older imports. */
+export { compare, downloadCsv, useExampleTable as useTable } from '../components/useExampleTable'
+export type { Filters, Sort, Table, TableOptions } from '../components/useExampleTable'

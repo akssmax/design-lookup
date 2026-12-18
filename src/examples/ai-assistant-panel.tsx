@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useExampleTable } from './components/useExampleTable'
+import type { Row } from './data-table/rows'
 import type { ReactNode } from 'react'
 import { Button } from '@ui-sdk/react/button'
 import { Textarea } from '@ui-sdk/react/textarea'
@@ -475,6 +477,8 @@ export function DockedSidePanel() {
 /* ── Floating messenger shell ─────────────────────────────────────────── */
 
 function PageBehind({ title, cols, rows }: { title: string; cols: string[]; rows: string[][] }) {
+  const data = useMemo<Row[]>(() => rows.map((r) => ({ id: r[0], ...Object.fromEntries(r.map((c, i) => [`c${i}`, c])) })), [rows])
+  const t = useExampleTable(data)
   return (
     <div className="flex h-full flex-col bg-surface">
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-5">
@@ -487,20 +491,20 @@ function PageBehind({ title, cols, rows }: { title: string; cols: string[]; rows
       <div className="min-h-0 flex-1 overflow-auto px-5 py-3">
         <table className="w-full text-sm">
           <thead>
-            <tr className="h-8 border-b border-line text-start text-xs text-ink-3">
+            <tr className="h-8 border-b border-line text-xs text-ink-3">
               {cols.map((c, i) => (
-                <th key={c} scope="col" className={cx('font-medium', i === 0 ? 'text-start' : 'text-end', i > 1 && 'hidden @md:table-cell')}>
+                <th key={c} scope="col" className={cx('align-middle font-medium', i === 0 ? 'text-start' : 'text-end', i > 1 && 'hidden @md:table-cell')}>
                   {c}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
-              <tr key={r[0]} className="h-9 border-b border-line">
-                {r.map((c, i) => (
-                  <td key={i} className={cx(i === 0 ? 'font-mono text-xs' : 'text-end tabular-nums', i > 1 && 'hidden @md:table-cell')}>
-                    {c}
+            {t.paged.map((r) => (
+              <tr key={r.id} className="h-9 border-b border-line">
+                {cols.map((c, i) => (
+                  <td key={c} className={cx('align-middle', i === 0 ? 'text-start font-mono text-xs' : 'text-end tabular-nums', i > 1 && 'hidden @md:table-cell')}>
+                    {r[`c${i}`]}
                   </td>
                 ))}
               </tr>

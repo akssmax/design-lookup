@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Button } from '@ui-sdk/react/button'
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible'
@@ -9,6 +9,8 @@ import { Textarea } from '@ui-sdk/react/textarea'
 import { Ava, Badge, Btn, Card, I, IconBtn, Tip, cx, prevent } from './_kit'
 import type { IconName } from './_kit'
 import { IssueRows, NavLink, OrgMark } from './_shell'
+import { useExampleTable } from './components/useExampleTable'
+import type { Row } from './data-table/rows'
 import './skins/shopify.css'
 
 /* ── shared bits ──────────────────────────────────────────────────────── */
@@ -164,29 +166,43 @@ const CUSTOMERS = [
   ['Felix Laurent', 'felix@laurent.fr', 'Lyon', '$742.10'],
 ]
 
+const CUSTOMER_COLS = [
+  { key: 'name', label: 'Customer', cls: 'pe-3 text-start' },
+  { key: 'email', label: 'Email', cls: 'hidden pe-3 text-start @md:table-cell', ink: 'text-ink-2' },
+  { key: 'city', label: 'City', cls: 'hidden pe-3 text-start @sm:table-cell', ink: 'text-ink-2' },
+  { key: 'spent', label: 'Spent', cls: 'text-end tabular-nums' },
+]
+const CUSTOMER_ROWS: Row[] = CUSTOMERS.map(([name, email, city, spent]) => ({ id: name, name, email, city, spent }))
+
 function CustomerTable({ rows = CUSTOMERS.length }: { rows?: number }) {
+  const data = useMemo(() => CUSTOMER_ROWS.slice(0, rows), [rows])
+  const t = useExampleTable(data, { columns: CUSTOMER_COLS })
   return (
     <table className="w-full text-sm">
       <thead className="text-xs text-ink-3">
         <tr className="border-b border-line">
-          <th className="py-2 pe-3 text-start font-medium">Customer</th>
-          <th className="hidden py-2 pe-3 text-start font-medium @md:table-cell">Email</th>
-          <th className="hidden py-2 pe-3 text-start font-medium @sm:table-cell">City</th>
-          <th className="py-2 text-end font-medium">Spent</th>
+          {CUSTOMER_COLS.map((c) => (
+            <th key={c.key} scope="col" className={cx('py-2 align-middle font-medium', c.cls)}>
+              {c.label}
+            </th>
+          ))}
         </tr>
       </thead>
       <tbody className="divide-y divide-line">
-        {CUSTOMERS.slice(0, rows).map(([n, e, c, s]) => (
-          <tr key={n} className="h-9">
-            <td className="pe-3">
-              <span className="flex items-center gap-2">
-                <Ava name={n} size="xs" />
-                {n}
-              </span>
-            </td>
-            <td className="hidden pe-3 text-ink-2 @md:table-cell">{e}</td>
-            <td className="hidden pe-3 text-ink-2 @sm:table-cell">{c}</td>
-            <td className="text-end tabular-nums">{s}</td>
+        {t.paged.map((r) => (
+          <tr key={r.id} className="h-9">
+            {CUSTOMER_COLS.map((c) => (
+              <td key={c.key} className={cx('align-middle', c.cls, c.ink)}>
+                {c.key === 'name' ? (
+                  <span className="flex items-center gap-2">
+                    <Ava name={String(r.name)} size="xs" />
+                    {r.name}
+                  </span>
+                ) : (
+                  r[c.key]
+                )}
+              </td>
+            ))}
           </tr>
         ))}
       </tbody>

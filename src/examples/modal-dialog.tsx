@@ -14,6 +14,9 @@ import { Switch, SwitchThumb } from '@ui-sdk/react/switch'
 import { Badge, Btn, I, ISSUES, IconBtn, Kbd, STATUS, btn, cx } from './_kit'
 import type { IconName } from './_kit'
 import { CancelButton, DialogBody, DialogFooter, DialogHeader, Modal, TextField, useDialog } from './components/Dialog'
+import { useExampleTable } from './components/useExampleTable'
+import { SortHeader } from './components/SortHeader'
+import type { Row } from './data-table/rows'
 import './skins/carbon.css'
 import './skins/atlassian.css'
 import './skins/linear.css'
@@ -400,20 +403,28 @@ export function FullScreenDialog({ state }: ExampleProps) {
 
 /* ── Variants: system skins ───────────────────────────────────────────── */
 
-const GROUPS: [string, number, number, string][] = [
+const GROUPS: Row[] = [
   ['admins', 4, 6, 'Mar 2, 2026'],
   ['billing-viewers', 12, 2, 'Apr 18, 2026'],
   ['data-engineers', 9, 5, 'Jun 1, 2026'],
   ['support-tier-2', 21, 3, 'Sep 9, 2026'],
+].map(([group, members, policies, created]) => ({ id: String(group), group, members, policies, created }))
+const GROUP_COLS: [string, string][] = [
+  ['group', 'Group'],
+  ['members', 'Members'],
+  ['policies', 'Policies'],
+  ['created', 'Created'],
 ]
+const GROUP_KEYS = GROUP_COLS.map(([key]) => ({ key }))
 
 /** Variant: Carbon transactional modal. Label over the title, full-width fields, full-bleed footer buttons. */
 export function CarbonFormModal({ state }: ExampleProps) {
   const dialog = useDialog(opened(state))
-  const [groups, setGroups] = useState(GROUPS)
+  const t = useExampleTable(GROUPS, { columns: GROUP_KEYS })
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setGroups((g) => [[String(new FormData(e.currentTarget).get('name') || 'new-group'), 0, 0, 'Dec 17, 2026'], ...g])
+    const group = String(new FormData(e.currentTarget).get('name') || 'new-group')
+    t.add({ id: `${group}-${t.data.length}`, group, members: 0, policies: 0, created: 'Dec 17, 2026' })
     dialog.setOpen(false)
   }
   return (
@@ -438,20 +449,18 @@ export function CarbonFormModal({ state }: ExampleProps) {
             <table className="mx-6 text-sm">
               <thead className="bg-muted text-start text-ink">
                 <tr>
-                  {['Group', 'Members', 'Policies', 'Created'].map((h) => (
-                    <th key={h} className="h-10 px-4 text-start font-semibold">
-                      {h}
-                    </th>
+                  {GROUP_COLS.map(([k, h]) => (
+                    <SortHeader key={k} t={t} k={k} label={h} className="h-10 px-4 font-semibold" />
                   ))}
                 </tr>
               </thead>
               <tbody className="bg-surface">
-                {groups.map(([g, m, p, c]) => (
-                  <tr key={g} className="h-10 border-b border-line text-ink-2">
-                    <td className="px-4 text-ink">{g}</td>
-                    <td className="px-4 tabular-nums">{m}</td>
-                    <td className="px-4 tabular-nums">{p}</td>
-                    <td className="px-4">{c}</td>
+                {t.shown.map((r) => (
+                  <tr key={r.id} className="h-10 border-b border-line text-ink-2">
+                    <td className="px-4 text-ink">{r.group}</td>
+                    <td className="px-4 tabular-nums">{r.members}</td>
+                    <td className="px-4 tabular-nums">{r.policies}</td>
+                    <td className="px-4">{r.created}</td>
                   </tr>
                 ))}
               </tbody>

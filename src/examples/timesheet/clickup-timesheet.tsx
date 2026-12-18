@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useTable } from '@tanstack/react-table'
+import type { SortingState } from '@tanstack/react-table'
 import { Input } from '@ui-sdk/react/input'
 import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuItemIndicator, MenuTrigger } from '@ui-sdk/react/menu'
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@ui-sdk/react/segmented-control'
@@ -6,6 +8,7 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs'
 import { Badge, Btn, I, IconBtn, btn, cx } from '../_kit'
 import type { IconName } from '../_kit'
 import { CuCard, CuFrame, CuRail, CuTopBar } from '../components/clickup'
+import { CuSortButton, ariaSort, cuColumns, cuFeatures } from '../components/cuTable'
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 // week 0 starts Sunday Dec 13, 2026
@@ -73,49 +76,70 @@ const STARTERS: {
 // narrow: task name on its own line above 7 day cells + total; wide: one row
 const COLS = 'grid grid-cols-8 @2xl:grid-cols-[minmax(0,1fr)_repeat(7,3.5rem)_4rem]' // design-lint-ignore fixed day columns keep the week grid aligned
 
+type Line = Task & { hours: string[] }
+const LC = cuColumns<Line>()
+const COLUMNS = LC.columns([
+  LC.accessor('name', { header: 'Task', sortFn: 'alphanumeric' }),
+  ...DAYS.map((d, i) => LC.accessor((l) => num(l.hours[i]), { id: d, header: d, enableSorting: false })),
+  LC.accessor((l) => l.hours.reduce((s, v) => s + num(v), 0), { id: 'total', header: 'Total', sortFn: 'basic' }),
+])
+
 function WeekGrid({ tasks, hours, setHours, week, caption }: { tasks: Task[]; hours: Record<string, string[]>; setHours: (id: string, d: number, v: string) => void; week: number; caption: string }) {
-  const rowTotal = (id: string) => hours[id].reduce((s, v) => s + num(v), 0)
-  const dayTotal = (d: number) => tasks.reduce((s, t) => s + num(hours[t.id][d]), 0)
-  const total = tasks.reduce((s, t) => s + rowTotal(t.id), 0)
+  const [sorting, setSorting] = useState<SortingState>([])
+  const data = useMemo(() => tasks.map((t) => ({ ...t, hours: hours[t.id] })), [tasks, hours])
+  const table = useTable({ features: cuFeatures, columns: COLUMNS, data, getRowId: (l) => l.id, state: { sorting }, onSortingChange: setSorting })
+  const rows = table.getRowModel().rows
+  const dayTotal = (d: number) => rows.reduce((s, r) => s + (r.getValue(DAYS[d]) as number), 0)
+  const total = rows.reduce((s, r) => s + (r.getValue('total') as number), 0)
   const ds = dates(week)
+  const task = table.getColumn('name')!
+  const sum = table.getColumn('total')!
   return (
     <div data-part={caption === 'Suggested tasks' ? 'Suggested tasks' : undefined} role="table" aria-label={caption} className="text-sm">
       <div role="row" className={cx(COLS, 'sticky top-0 z-10 h-9 items-center border-b border-line bg-surface text-xs text-ink-3')}>
-        <span role="columnheader" className="hidden ps-1 font-medium @2xl:block">
-          {caption}
+        <span role="columnheader" aria-sort={ariaSort(task)} className="hidden ps-1 font-medium @2xl:block">
+          <CuSortButton column={task}>{caption}</CuSortButton>
         </span>
         {DAYS.map((d, i) => (
           <span key={d} role="columnheader" data-part="Day column" className={cx('text-center', week === THIS_WEEK && i === 4 && 'font-semibold text-ink')}>
             {d} <span className="hidden tabular-nums @md:inline">{ds[i]}</span>
           </span>
         ))}
-        <span role="columnheader" className="pe-1 text-end font-medium">
-          Total
+        <span role="columnheader" aria-sort={ariaSort(sum)} className="flex justify-end pe-1 font-medium">
+          <CuSortButton column={sum} end>
+            Total
+          </CuSortButton>
         </span>
       </div>
-      {tasks.map((t) => (
-        <div key={t.id} role="row" className={cx(COLS, 'items-center gap-y-1 border-b border-line py-1')}>
-          <span role="rowheader" className="col-span-full flex min-w-0 flex-col ps-1 @2xl:col-span-1">
-            <span className="truncate font-medium">{t.name}</span>
-            <span className="truncate text-xs text-ink-3">{t.list}</span>
-          </span>
-          {DAYS.map((d, i) => (
-            <span key={d} role="cell" className="px-0.5">
-              <Input
-                aria-label={`${t.name}, ${d} ${ds[i]}`}
-                inputMode="decimal"
-                placeholder="–"
-                value={hours[t.id][i]}
-                onValueChange={(v) => setHours(t.id, i, v)}
-                className={cx('h-8 w-full min-w-0 rounded-(--radius-sm) border-transparent px-1 text-center text-sm tabular-nums hover:border-line focus:border-accent', (i === 0 || i === 6) && 'bg-(--cu-shell)')}
-              />
+      {rows.map((r) => {
+        const t = r.original
+        return (
+          <div key={r.id} role="row" className={cx(COLS, 'items-center gap-y-1 border-b border-line py-1')}>
+            <span role="rowheader" className="col-span-full flex min-w-0 flex-col ps-1 @2xl:col-span-1">
+              <span className="truncate font-medium">{t.name}</span>
+              <span className="truncate text-xs text-ink-3">{t.list}</span>
             </span>
-          ))}
-          <span role="cell" data-part="Row total" className="pe-1 text-end font-semibold tabular-nums">
-            {fmtH(rowTotal(t.id))}
-          </span>
-        </div>
-      ))}
+            {DAYS.map((d, i) => (
+              <span key={d} role="cell" className="px-0.5">
+                <Input
+                  aria-label={`${t.name}, ${d} ${ds[i]}`}
+                  inputMode="decimal"
+                  placeholder="–"
+                  value={t.hours[i]}
+                  onValueChange={(v) => setHours(t.id, i, v)}
+                  className={cx(
+                    'h-8 w-full min-w-0 rounded-(--radius-sm) border-transparent px-1 text-center text-sm tabular-nums hover:border-line focus:border-accent',
+                    (i === 0 || i === 6) && 'bg-(--cu-shell)',
+                  )}
+                />
+              </span>
+            ))}
+            <span role="cell" data-part="Row total" className="pe-1 text-end font-semibold tabular-nums">
+              {fmtH(r.getValue('total') as number)}
+            </span>
+          </div>
+        )
+      })}
       <div role="row" className={cx(COLS, 'h-9 items-center bg-(--cu-shell) text-xs')}>
         <span role="rowheader" className="hidden ps-1 font-medium text-ink-2 @2xl:block">
           Daily total

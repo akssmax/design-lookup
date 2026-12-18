@@ -27,6 +27,7 @@ import { Calendar, CalendarDay, CalendarGrid, CalendarHeading, CalendarNext, Cal
 import { Ava, Badge, Btn, I, ISSUES, IconBtn, Kbd, PEOPLE, PriorityIcon, STATUS, cx, prevent } from './_kit'
 import type { IconName } from './_kit'
 import { IssueRows, OrgMark } from './_shell'
+import { useExampleTable } from './components/useExampleTable'
 
 /* ── shared bits ──────────────────────────────────────────────────────── */
 
@@ -1053,37 +1054,51 @@ export function GithubSearchSuggestions() {
             </pre>
           </div>
         ) : (
-          <table className="w-full text-sm">
-            <caption className="px-4 pb-1 pt-3 text-start text-xs text-ink-3">
-              {repoName} · {view.kind === 'repo' ? REPOS.find((r) => r.id === view.id)?.desc : 'Customer web app'}
-            </caption>
-            <tbody className="divide-y divide-line">
-              {[
-                ['folder', '.github', 'Run checks on merge queue', '3 days ago'],
-                ['folder', 'docs', 'Document webhook retry limits', 'last week'],
-                ['folder', 'src', 'Fix coupon and gift card combination', '2 hours ago'],
-                ['folder', 'tests', 'Add checkout regression cases', 'yesterday'],
-                ['file', 'package.json', 'Bump design system to 4.2', '2 days ago'],
-                ['file', 'README.md', 'Explain local setup with Docker', 'last month'],
-                ['file', 'tsconfig.json', 'Enable strict null checks', '3 months ago'],
-                ['file', 'vite.config.ts', 'Split vendor chunk for checkout', '3 weeks ago'],
-                ['file', 'CHANGELOG.md', 'Release 4.12: gift card fixes', '4 days ago'],
-                ['file', 'LICENSE', 'Initial commit', '2 years ago'],
-              ].map(([icon, name, msg, when]) => (
-                <tr key={name} className="h-9">
-                  <td className="w-11 ps-4 pe-2 align-middle text-ink-3">
-                    <I name={icon as IconName} size={15} />
-                  </td>
-                  <td className="whitespace-nowrap pe-4">{name}</td>
-                  <td className="hidden w-full truncate text-ink-3 @md:table-cell">{msg}</td>
-                  <td className="whitespace-nowrap pe-4 text-end text-xs text-ink-3">{when}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <RepoFiles caption={`${repoName} · ${view.kind === 'repo' ? REPOS.find((r) => r.id === view.id)?.desc : 'Customer web app'}`} />
         )}
       </main>
     </div>
+  )
+}
+
+/** Repository root listing: rows and columns come from the shared TanStack engine. */
+const REPO_FILES = [
+  ['folder', '.github', 'Run checks on merge queue', '3 days ago'],
+  ['folder', 'docs', 'Document webhook retry limits', 'last week'],
+  ['folder', 'src', 'Fix coupon and gift card combination', '2 hours ago'],
+  ['folder', 'tests', 'Add checkout regression cases', 'yesterday'],
+  ['file', 'package.json', 'Bump design system to 4.2', '2 days ago'],
+  ['file', 'README.md', 'Explain local setup with Docker', 'last month'],
+  ['file', 'tsconfig.json', 'Enable strict null checks', '3 months ago'],
+  ['file', 'vite.config.ts', 'Split vendor chunk for checkout', '3 weeks ago'],
+  ['file', 'CHANGELOG.md', 'Release 4.12: gift card fixes', '4 days ago'],
+  ['file', 'LICENSE', 'Initial commit', '2 years ago'],
+].map(([icon, name, msg, when]) => ({ id: name, icon, name, msg, when }))
+const REPO_COLUMNS = [{ key: 'icon' }, { key: 'name' }, { key: 'msg' }, { key: 'when' }]
+const REPO_CLS: Record<string, string> = {
+  icon: 'w-11 ps-4 pe-2 text-ink-3',
+  name: 'whitespace-nowrap pe-4',
+  msg: 'hidden w-full truncate text-ink-3 @md:table-cell',
+  when: 'whitespace-nowrap pe-4 text-end text-xs text-ink-3',
+}
+
+function RepoFiles({ caption }: { caption: string }) {
+  const { table } = useExampleTable(REPO_FILES, { columns: REPO_COLUMNS })
+  return (
+    <table className="w-full text-sm">
+      <caption className="px-4 pb-1 pt-3 text-start text-xs text-ink-3">{caption}</caption>
+      <tbody className="divide-y divide-line">
+        {table.getRowModel().rows.map((row) => (
+          <tr key={row.id} className="h-9">
+            {row.getVisibleCells().map((cell) => (
+              <td key={cell.id} className={cx('align-middle', REPO_CLS[cell.column.id])}>
+                {cell.column.id === 'icon' ? <I name={cell.getValue() as IconName} size={15} /> : String(cell.getValue())}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
 }
 

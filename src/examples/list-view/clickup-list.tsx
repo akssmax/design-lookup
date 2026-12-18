@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox'
-import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible'
+import { useTable } from '@tanstack/react-table'
+import type { ExpandedState, RowSelectionState, SortingState, Updater } from '@tanstack/react-table'
+import { Button } from '@ui-sdk/react/button'
 import { Input } from '@ui-sdk/react/input'
-import { Ava, Btn, I, IconBtn, Tip, cx, prevent } from '../_kit'
+import { Menu, MenuCheckboxItem, MenuContent, MenuGroupLabel, MenuItem, MenuItemIndicator, MenuSeparator, MenuTrigger } from '@ui-sdk/react/menu'
+import { Ava, Btn, I, IconBtn, Tip, btn, cx, prevent } from '../_kit'
+import { CuBulkBar, CuCheck, CuSortButton, PRIORITY_ORDER, ariaSort, cuColumns, cuFeatures, dueKey, openGroups, setIds } from '../components/cuTable'
 import { Tabs } from '@ui-sdk/react/tabs'
 import { CuCard, CuFrame, CuLocationHeader, CuViewsBar } from '../components/clickup'
 import type { CuView } from '../components/clickup'
@@ -34,23 +37,79 @@ export function CuLocation({ view = 'list', end }: { view?: string; end?: ReactN
   )
 }
 
-export function CuToolbar({ onAdd }: { onAdd?: () => void }) {
+export function CuToolbar({
+  onAdd,
+  query,
+  onQuery,
+  statuses,
+  onStatuses,
+}: {
+  onAdd?: () => void
+  query?: string
+  onQuery?: (q: string) => void
+  statuses?: StatusName[]
+  onStatuses?: (s: StatusName[]) => void
+}) {
+  const on = statuses ?? []
   return (
     <div className="flex h-10 min-w-0 shrink-0 items-center gap-1 border-b border-line px-3">
       <Btn variant="outline" size="sm" icon="layers">
         <span className="hidden @md:inline">Group:</span> Status
       </Btn>
-      <span className="hidden @xl:contents"><Btn variant="ghost" size="sm" icon="list">
-        Subtasks
-      </Btn></span>
-      <span className="hidden @3xl:contents"><Btn variant="ghost" size="sm" icon="sliders">
-        Columns
-      </Btn></span>
+      <span className="hidden @xl:contents">
+        <Btn variant="ghost" size="sm" icon="list">
+          Subtasks
+        </Btn>
+      </span>
+      <span className="hidden @3xl:contents">
+        <Btn variant="ghost" size="sm" icon="sliders">
+          Columns
+        </Btn>
+      </span>
       <div className="ms-auto flex items-center gap-1">
-        <span className="hidden @lg:contents"><Btn variant="ghost" size="sm" icon="filter">
-          Filter
-        </Btn></span>
-        <IconBtn label="Search tasks" icon="search" size="sm" />
+        {onStatuses ? (
+          <Menu>
+            <MenuTrigger aria-label={on.length ? `Filter, ${on.length} active` : 'Filter'} className={btn(on.length ? 'outline' : 'ghost', 'sm')}>
+              <I name="filter" size={14} />
+              <span className="hidden @lg:inline">Filter</span>
+              {on.length > 0 && <span className="tabular-nums">{on.length}</span>}
+            </MenuTrigger>
+            <MenuContent align="end" className="min-w-44">
+              <MenuGroupLabel>Status</MenuGroupLabel>
+              {STATUSES.map((st) => (
+                <MenuCheckboxItem
+                  key={st.name}
+                  value={st.name}
+                  checked={on.includes(st.name)}
+                  closeOnSelect={false}
+                  onCheckedChange={(c) => onStatuses(c ? [...on, st.name] : on.filter((x) => x !== st.name))}
+                >
+                  <MenuItemIndicator keepMounted>
+                    <I name="check" size={14} />
+                  </MenuItemIndicator>
+                  {st.name}
+                </MenuCheckboxItem>
+              ))}
+              {on.length > 0 && (
+                <>
+                  <MenuSeparator />
+                  <MenuItem onClick={() => onStatuses([])}>Clear filter</MenuItem>
+                </>
+              )}
+            </MenuContent>
+          </Menu>
+        ) : (
+          <span className="hidden @lg:contents">
+            <Btn variant="ghost" size="sm" icon="filter">
+              Filter
+            </Btn>
+          </span>
+        )}
+        {onQuery ? (
+          <Input aria-label="Search tasks" placeholder="Search tasks…" value={query ?? ''} onValueChange={onQuery} className="h-7 w-28 text-xs @md:w-44" />
+        ) : (
+          <IconBtn label="Search tasks" icon="search" size="sm" />
+        )}
         <Btn variant="primary" size="sm" icon="plus" onClick={onAdd}>
           Add task
         </Btn>
@@ -70,13 +129,17 @@ const COL = {
   cv: 'hidden w-48 @5xl:flex',
 }
 
-function Check({ label, checked, onChange, className, ...rest }: { label: string; checked: boolean | 'indeterminate'; onChange: (c: boolean) => void; className?: string; 'data-part'?: string }) {
-  return (
-    <Checkbox aria-label={label} checked={checked} onCheckedChange={(c) => onChange(c === true)} className={cx('size-4', className)} {...rest}>
-      <CheckboxIndicator>{(s: { indeterminate?: boolean }) => <I name={s.indeterminate ? 'minus' : 'check'} size={12} strokeWidth={2} />}</CheckboxIndicator>
-    </Checkbox>
-  )
-}
+const LC = cuColumns<Candidate>()
+const LIST_COLUMNS = LC.columns([
+  LC.accessor('name', { header: 'Name', sortFn: 'alphanumeric', filterFn: 'includesString' }),
+  LC.accessor('status', { header: 'Status', filterFn: 'arrIncludesSome' }),
+  LC.accessor('owner', { header: 'Assignee', sortFn: 'text' }),
+  LC.accessor((c) => dueKey(c.due), { id: 'due', header: 'Due date', sortFn: 'basic', sortDescFirst: false, sortUndefined: 'last' }),
+  LC.accessor((c) => PRIORITY_ORDER.indexOf(c.priority), { id: 'priority', header: 'Priority', sortFn: 'basic', sortDescFirst: false }),
+  LC.accessor('exp', { header: 'Experience', sortFn: 'alphanumeric' }),
+  LC.accessor('cv', { header: 'CV', enableSorting: false }),
+])
+const ORDER = STATUSES.map((s) => s.name)
 
 export type ListProps = {
   rows?: Candidate[]
@@ -90,89 +153,116 @@ export type ListProps = {
   onAdd?: (status: StatusName, name: string) => void
   /** statuses whose groups start collapsed */
   collapsed?: StatusName[]
+  /** name search and status filter, applied as TanStack column filters */
+  query?: string
+  statuses?: StatusName[]
 }
 
-export function CuGroupedList({ rows = CANDIDATES, selected, onSelected, rowEnd, rowWrap, onAdd, collapsed = ['Hired', 'Declined'] }: ListProps) {
+/** Grouped by status through TanStack Table: grouping, collapse (expanded state), sorting, filters and selection. */
+export function CuGroupedList({ rows = CANDIDATES, selected, onSelected, rowEnd, rowWrap, onAdd, collapsed = ['Hired', 'Declined'], query = '', statuses = [] }: ListProps) {
   const select = !!onSelected
-  const sel = new Set(selected ?? [])
-  const any = sel.size > 0
-  const setMany = (ids: string[], on: boolean) => onSelected?.(on ? [...new Set([...sel, ...ids])] : [...sel].filter((x) => !ids.includes(x)))
+  const [sorting, setSorting] = useState<SortingState>([])
+  const [expanded, setExpanded] = useState<ExpandedState>(() => openGroups('status', ORDER, collapsed))
+  const rowSelection: RowSelectionState = Object.fromEntries((selected ?? []).map((id) => [id, true as const]))
+  const columnFilters = [...(query.trim() ? [{ id: 'name', value: query.trim() }] : []), ...(statuses.length ? [{ id: 'status', value: statuses }] : [])]
+  const table = useTable({
+    features: cuFeatures,
+    columns: LIST_COLUMNS,
+    data: rows,
+    getRowId: (c) => c.id,
+    initialState: { grouping: ['status'] },
+    state: { sorting, expanded, rowSelection, columnFilters },
+    onSortingChange: setSorting,
+    onExpandedChange: setExpanded,
+    onRowSelectionChange: (u: Updater<RowSelectionState>) => onSelected?.(Object.keys(typeof u === 'function' ? u(rowSelection) : u).filter((id) => !id.startsWith('status:'))),
+    autoResetExpanded: false,
+  })
+  const any = (selected?.length ?? 0) > 0
+  const groups = new Map(table.getSortedRowModel().rows.map((r) => [r.groupingValue as StatusName, r.subRows]))
+  const filtered = query.trim() !== '' || statuses.length > 0
+  const col = (id: string) => table.getColumn(id)!
+  const head = (id: string, cls: string) => (
+    <span role="columnheader" aria-sort={ariaSort(col(id))} className={cx(cls, 'min-w-0 items-center')}>
+      {col(id).getCanSort() ? <CuSortButton column={col(id)}>{String(col(id).columnDef.header)}</CuSortButton> : String(col(id).columnDef.header)}
+    </span>
+  )
   return (
     <div role="table" aria-label={`${LIST}, grouped by status`} className="min-h-0 flex-1 overflow-auto pb-16">
       <div role="row" className="sticky top-0 z-10 flex h-8 items-center gap-2 border-b border-line bg-surface ps-2 pe-3 text-xs font-medium text-ink-3">
-        <span aria-hidden="true" className="w-5" />
-        <span role="columnheader" className="min-w-0 flex-1">
-          Name
-        </span>
-        <span role="columnheader" className={COL.owner}>
-          Assignee
-        </span>
-        <span role="columnheader" className={COL.due}>
-          Due date
-        </span>
-        <span role="columnheader" className={COL.priority}>
-          Priority
-        </span>
-        <span role="columnheader" className={COL.exp}>
-          Experience
-        </span>
-        <span role="columnheader" className={COL.cv}>
-          CV
-        </span>
-        <span role="columnheader" className="w-7">
-          <IconBtn label="Add column" icon="plus" size="sm" className="size-6" />
+        <span aria-hidden="true" className="w-5 shrink-0" />
+        {head('name', 'flex flex-1')}
+        {head('owner', COL.owner)}
+        {head('due', COL.due)}
+        {head('priority', COL.priority)}
+        {head('exp', COL.exp)}
+        {head('cv', COL.cv)}
+        <span role="columnheader" className="grid w-7 shrink-0 place-items-center">
+          <IconBtn label="Add column" icon="plus" size="xs" />
         </span>
       </div>
       {STATUSES.map((s) => {
-        const items = rows.filter((r) => r.status === s.name)
-        if (!items.length && s.closed) return null
+        const items = groups.get(s.name) ?? []
+        if (!items.length && (s.closed || filtered)) return null
         const ids = items.map((r) => r.id)
-        const n = ids.filter((id) => sel.has(id)).length
+        const n = ids.filter((id) => rowSelection[id]).length
+        const open = expanded === true || !!expanded[`status:${s.name}`]
         return (
-          <Collapsible key={s.name} defaultOpen={!collapsed.includes(s.name)} role="rowgroup" aria-label={s.name} className="group/g border-b border-line last:border-b-0">
+          <div key={s.name} role="rowgroup" aria-label={s.name} className="border-b border-line last:border-b-0">
             <div role="row" data-part="Status group header" className="group/h flex h-10 items-center gap-1.5 ps-2 pe-3">
-              <span className="grid w-5 place-items-center">
+              <span className="grid w-5 shrink-0 place-items-center">
                 {select && items.length > 0 && (
-                  <Check
+                  <CuCheck
                     label={`Select all ${s.name}`}
                     checked={n === 0 ? false : n === ids.length ? true : 'indeterminate'}
-                    onChange={(c) => setMany(ids, c)}
+                    onChange={(c) => table.setRowSelection((x) => setIds(x, ids, c))}
                     className={cx(!any && 'opacity-0 group-hover/h:opacity-100 focus-visible:opacity-100')}
                     data-part="Group select-all"
                   />
                 )}
               </span>
-              <CollapsibleTrigger aria-label={`${s.name}, ${items.length} candidates`} className="flex items-center gap-1.5 rounded-(--radius-sm) p-0.5 text-ink-3 hover:bg-muted">
-                <I name="chevronRight" size={14} className="transition-transform group-data-open/g:rotate-90" />
+              <Button
+                aria-label={`${s.name}, ${items.length} candidates`}
+                aria-expanded={open}
+                onClick={() => table.setExpanded((e) => ({ ...(e === true ? openGroups('status', ORDER) : e), [`status:${s.name}`]: !open }))}
+                className="flex items-center gap-1.5 rounded-(--radius-sm) border-0 bg-transparent p-0.5 text-ink-3 hover:bg-muted"
+              >
+                <I name="chevronRight" size={14} className={cx('transition-transform', open && 'rotate-90')} />
                 <StatusPill name={s.name} />
-                <span className="px-1 text-xs font-medium text-ink-3">
-                  {items.length}
-                </span>
-              </CollapsibleTrigger>
+                <span className="px-1 text-xs font-medium text-ink-3">{items.length}</span>
+              </Button>
               <span className="opacity-0 transition-opacity group-hover/h:opacity-100 group-focus-within/h:opacity-100">
-                <IconBtn label={`More for ${s.name}`} icon="more" size="sm" className="size-6" />
+                <IconBtn label={`More for ${s.name}`} icon="more" size="xs" />
               </span>
             </div>
-            <CollapsiblePanel>
-              {items.map((c) => {
-                const row = <Row key={c.id} c={c} select={select} checked={sel.has(c.id)} showCheck={any} onCheck={(on) => setMany([c.id], on)} end={rowEnd?.(c)} />
-                return rowWrap ? <div key={c.id}>{rowWrap(c, row)}</div> : row
-              })}
-              <AddRow status={s.name} onAdd={onAdd} />
-            </CollapsiblePanel>
-          </Collapsible>
+            {open && (
+              <>
+                {items.map((r) => {
+                  const c = r.original
+                  const row = <Row key={c.id} c={c} select={select} checked={r.getIsSelected()} showCheck={any} onCheck={(on) => r.toggleSelected(on)} end={rowEnd?.(c)} />
+                  return rowWrap ? <div key={c.id}>{rowWrap(c, row)}</div> : row
+                })}
+                <AddRow status={s.name} onAdd={onAdd} />
+              </>
+            )}
+          </div>
         )
       })}
+      {filtered && groups.size === 0 && <p className="p-6 text-center text-sm text-ink-2">No tasks match this search or filter.</p>}
     </div>
   )
 }
 
 function Row({ c, select, checked, showCheck, onCheck, end }: { c: Candidate; select: boolean; checked: boolean; showCheck: boolean; onCheck: (on: boolean) => void; end?: ReactNode }) {
   return (
-    <div role="row" data-part="Task row" data-selected={checked ? '' : undefined} className="group/r flex h-9 items-center gap-2 border-t border-line ps-2 pe-3 hover:bg-(--cu-hover) data-selected:bg-accent-soft">
-      <span className="grid w-5 place-items-center">
+    <div
+      role="row"
+      data-part="Task row"
+      data-selected={checked ? '' : undefined}
+      className="group/r flex h-9 items-center gap-2 border-t border-line ps-2 pe-3 hover:bg-(--cu-hover) data-selected:bg-accent-soft"
+    >
+      <span className="grid w-5 shrink-0 place-items-center">
         {select && (
-          <Check
+          <CuCheck
             label={`Select ${c.name}`}
             checked={checked}
             onChange={onCheck}
@@ -187,7 +277,9 @@ function Row({ c, select, checked, showCheck, onCheck, end }: { c: Candidate; se
           {c.name}
         </a>
         <span className="hidden @xl:contents">
-          <Chip c="grey" data-part="Tag chip">{c.role}</Chip>
+          <Chip c="grey" data-part="Tag chip">
+            {c.role}
+          </Chip>
         </span>
         {c.subtasks && (
           <Tip label={`${c.subtasks} subtasks`}>
@@ -205,7 +297,7 @@ function Row({ c, select, checked, showCheck, onCheck, end }: { c: Candidate; se
         )}
         {end && <span className="ms-auto opacity-0 transition-opacity group-hover/r:opacity-100 group-focus-within/r:opacity-100 has-data-open:opacity-100">{end}</span>}
       </span>
-      <span role="cell" className={cx(COL.owner, 'items-center gap-1.5 text-xs text-ink-2')}>
+      <span role="cell" className={cx(COL.owner, 'min-w-0 items-center gap-1.5 text-xs text-ink-2')}>
         <Ava name={c.owner} size="xs" />
         <span className="truncate">{c.owner}</span>
       </span>
@@ -216,7 +308,9 @@ function Row({ c, select, checked, showCheck, onCheck, end }: { c: Candidate; se
         <Flag level={c.priority} />
       </span>
       <span role="cell" className={cx(COL.exp, 'items-center')}>
-        <Chip c={EXP_C[c.exp]} data-part="Label chip">{c.exp}</Chip>
+        <Chip c={EXP_C[c.exp]} data-part="Label chip">
+          {c.exp}
+        </Chip>
       </span>
       <span role="cell" className={cx(COL.cv, 'min-w-0 items-center gap-1 text-xs')}>
         <I name="link" size={12} className="shrink-0 text-ink-3" />
@@ -224,7 +318,7 @@ function Row({ c, select, checked, showCheck, onCheck, end }: { c: Candidate; se
           {c.cv}
         </a>
       </span>
-      <span className="w-7" />
+      <span className="w-7 shrink-0" />
     </div>
   )
 }
@@ -276,20 +370,46 @@ export function useRows(initial = CANDIDATES) {
 /* ── Example: populated grouped list ──────────────────────────────────── */
 
 export function ClickupGroupedList() {
-  const [rows, , add] = useRows()
+  const [rows, setRows, add] = useRows()
+  const [query, setQuery] = useState('')
+  const [statuses, setStatuses] = useState<StatusName[]>([])
+  const [sel, setSel] = useState<string[]>([])
+  const bulk = (f: (c: Candidate) => Candidate | null) => {
+    setRows((r) => r.flatMap((c) => (sel.includes(c.id) ? (f(c) ?? []) : [c])))
+    setSel([])
+  }
   return (
-    <CuGroupedFrame>
-      <CuGroupedList rows={rows} onAdd={add} />
+    <CuGroupedFrame toolbar={<CuToolbar query={query} onQuery={setQuery} statuses={statuses} onStatuses={setStatuses} />}>
+      <CuGroupedList rows={rows} onAdd={add} query={query} statuses={statuses} selected={sel} onSelected={setSel} />
+      <CuBulkBar count={sel.length} onClear={() => setSel([])}>
+        <Menu>
+          <MenuTrigger className={btn('ghost', 'sm')}>
+            <I name="circleHalf" size={14} />
+            Status
+          </MenuTrigger>
+          <MenuContent className="min-w-40">
+            {STATUSES.map((st) => (
+              <MenuItem key={st.name} onClick={() => bulk((c) => ({ ...c, status: st.name }))}>
+                <StatusIcon name={st.name} size={14} />
+                {st.name}
+              </MenuItem>
+            ))}
+          </MenuContent>
+        </Menu>
+        <Btn size="sm" variant="ghost" icon="trash" onClick={() => bulk(() => null)}>
+          Delete
+        </Btn>
+      </CuBulkBar>
     </CuGroupedFrame>
   )
 }
 
-export function CuGroupedFrame({ children, end }: { children: ReactNode; end?: ReactNode }) {
+export function CuGroupedFrame({ children, end, toolbar }: { children: ReactNode; end?: ReactNode; toolbar?: ReactNode }) {
   return (
     <CuFrame className="@container p-1.5 text-sm">
-      <CuCard>
+      <CuCard className="relative">
         <CuLocation end={end} />
-        <CuToolbar />
+        {toolbar ?? <CuToolbar />}
         {children}
       </CuCard>
     </CuFrame>

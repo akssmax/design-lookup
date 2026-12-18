@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useExampleTable } from './components/useExampleTable'
+import type { Row as TableRow } from './data-table/rows'
 import type { KeyboardEvent, PointerEvent, ReactNode } from 'react'
 import { Button } from '@ui-sdk/react/button'
 import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox'
@@ -523,6 +525,40 @@ const CHANNELS: Series[] = [
   { name: 'Phone', data: [410, 390, 400, 380, 370, 360, 330, 320, 310, 300, 290, 280], tone: 'ink-3' },
 ]
 
+/** The chart's data as a table: one row per month, one column per visible series. */
+function SeriesTable({ series, x }: { series: Series[]; x: string[] }) {
+  const sig = series.map((s) => s.name + s.data.join()).join('|')
+  const data = useMemo<TableRow[]>(() => x.map((month, i) => ({ id: month, month, ...Object.fromEntries(series.map((s) => [s.name, s.data[i]])) })), [sig, x.join()])
+  const t = useExampleTable(data)
+  return (
+    <table className="w-full border-collapse text-xs tabular-nums">
+      <caption className="sr-only">Support tickets per month by channel</caption>
+      <thead>
+        <tr className="h-7 border-b border-line text-ink-3">
+          <th scope="col" className="text-start align-middle font-medium">Month</th>
+          {series.map((s) => (
+            <th key={s.name} scope="col" className="text-end align-middle font-medium">
+              {s.name}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {t.paged.map((r) => (
+          <tr key={r.id} className="h-7 border-b border-line">
+            <th scope="row" className="text-start align-middle font-normal">{r.month}</th>
+            {series.map((s) => (
+              <td key={s.name} className="text-end align-middle">
+                {Number(r[s.name]).toLocaleString('en-US')}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 /** Variation: Standalone chart component. Insight title, toolbar, legend toggles, axes, a keyboard readout and a table view. */
 export function StandaloneChartComponent() {
   const [months, setMonths] = useState('12')
@@ -579,31 +615,7 @@ export function StandaloneChartComponent() {
       </div>
       {table ? (
         <div className="max-h-48 overflow-auto">
-          <table className="w-full border-collapse text-xs tabular-nums">
-            <caption className="sr-only">Support tickets per month by channel</caption>
-            <thead>
-              <tr className="border-b border-line text-ink-3">
-                <th className="py-1 text-start font-medium">Month</th>
-                {series.map((s) => (
-                  <th key={s.name} className="py-1 text-end font-medium">
-                    {s.name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {x.map((m, i) => (
-                <tr key={m} className="border-b border-line">
-                  <th className="py-1 text-start font-normal">{m}</th>
-                  {series.map((s) => (
-                    <td key={s.name} className="py-1 text-end">
-                      {s.data[i].toLocaleString('en-US')}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <SeriesTable series={series} x={x} />
         </div>
       ) : series.length ? (
         <div className="flex gap-1">

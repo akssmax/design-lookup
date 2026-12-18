@@ -21,6 +21,22 @@ import { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/react/radio'
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@ui-sdk/react/segmented-control'
 import { Select, SelectContent, SelectItem, SelectItemIndicator, SelectTrigger, SelectValue } from '@ui-sdk/react/select'
 import { Toggle } from '@ui-sdk/react/toggle'
+import {
+  columnFilteringFeature,
+  columnVisibilityFeature,
+  createColumnHelper,
+  createFilteredRowModel,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  filterFns,
+  globalFilteringFeature,
+  rowPaginationFeature,
+  rowSortingFeature,
+  sortFns,
+  tableFeatures,
+  useTable,
+} from '@tanstack/react-table'
+import type { PaginationState, SortingState } from '@tanstack/react-table'
 import { Ava, Badge, Btn, I, ISSUES, IconBtn, PriorityIcon, STATUS, Tip, btn, cx, prevent } from './_kit'
 import type { IconName, Tone } from './_kit'
 import './skins/shopify.css'
@@ -231,15 +247,8 @@ const describe = (rules: InvRule[]) =>
         .join(', then ')
     : 'Not sorted'
 
-function nextRules(mode: Mode, rules: InvRule[], col: (typeof INV_COLS)[number]): InvRule[] {
-  const cur = rules.find((r) => r.key === col.key)
-  if (mode === 'toggle') return [{ key: col.key, dir: cur ? (cur.dir === 'asc' ? 'desc' : 'asc') : naturalDir(col.kind) }]
-  const next: Dir | null = !cur ? 'asc' : cur.dir === 'asc' ? 'desc' : null
-  if (mode === 'tri') return next ? [{ key: col.key, dir: next }] : []
-  const rest = rules.filter((r) => r.key !== col.key)
-  const all = next ? [...rest, { key: col.key, dir: next }] : rest
-  return all.sort((a, b) => MULTI_PRIORITY.indexOf(a.key) - MULTI_PRIORITY.indexOf(b.key))
-}
+const toRules = <K extends string>(sorting: SortingState): { key: K; dir: Dir }[] => sorting.map((x) => ({ key: x.id as K, dir: x.desc ? 'desc' : 'asc' }))
+const toSorting = (rules: readonly { key: string; dir: Dir }[]): SortingState => rules.map((r) => ({ id: r.key, desc: r.dir === 'desc' }))
 
 function SortGlyph({ mode, dir, priority }: { mode: Mode; dir?: Dir; priority?: number }) {
   if (mode === 'multi')
@@ -262,14 +271,75 @@ function SortGlyph({ mode, dir, priority }: { mode: Mode; dir?: Dir; priority?: 
   return <I name="chevronsUpDown" size={12} className="text-ink-3" />
 }
 
+const invFeatures = tableFeatures({
+  rowSortingFeature,
+  columnFilteringFeature,
+  globalFilteringFeature,
+  sortedRowModel: createSortedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  sortFns,
+  filterFns,
+})
+const ih = createColumnHelper<typeof invFeatures, Invoice>()
+
+/** `naturalFirst`: dates and amounts open newest or largest first (plain toggle); otherwise every column starts ascending. */
+const invColumns = (naturalFirst: boolean) =>
+  ih.columns(
+    INV_COLS.map((c) =>
+      ih.accessor(c.key, {
+        header: c.label,
+        sortDescFirst: naturalFirst && naturalDir(c.kind) === 'desc',
+        enableGlobalFilter: c.key === 'id' || c.key === 'customer',
+        cell: (x) => {
+          const v = x.getValue()
+          if (c.key === 'status') {
+            const s = INV_STATUS[v as string]
+            return (
+              <Badge tone={s.tone} icon={s.icon}>
+                {v}
+              </Badge>
+            )
+          }
+          if (c.key === 'issued') return longDate(v as string)
+          if (c.key === 'amount') return money(v as number)
+          return v
+        },
+      }),
+    ),
+  )
+const INV_COLUMNS: Record<Mode, ReturnType<typeof invColumns>> = { toggle: invColumns(true), tri: invColumns(false), multi: invColumns(false) }
+
+/** Body-only styling per column; visibility and alignment come from INV_COLS so header and cells match. */
+const INV_TD: Partial<Record<InvKey, string>> = {
+  id: 'font-mono text-xs text-ink-2', // design-lint-ignore identifier set in mono, like code
+  customer: 'max-w-0 truncate @md:max-w-none',
+  issued: 'text-ink-2',
+}
+
 function InvoiceTable({ mode, initial, carbon }: { mode: Mode; initial: InvRule[]; carbon?: boolean }) {
-  const [rules, setRules] = useState<InvRule[]>(initial)
+  const [sorting, setSorting] = useState<SortingState>(() => toSorting(initial))
   const [q, setQ] = useState('')
-  const rows = useMemo(() => {
-    const hit = INVOICES.filter((r) => `${r.id} ${r.customer}`.toLowerCase().includes(q.trim().toLowerCase()))
-    return sortRows(hit, rules)
-  }, [rules, q])
-  const total = rows.reduce((s, r) => s + r.amount, 0)
+  const table = useTable({
+    features: invFeatures,
+    columns: INV_COLUMNS[mode],
+    data: INVOICES,
+    getRowId: (r) => r.id,
+    state: { sorting, globalFilter: q },
+    onGlobalFilterChange: setQ,
+    globalFilterFn: 'includesString',
+    // Plain toggle flips between two orders; Carbon and Ant cycle back to unsorted.
+    enableSortingRemoval: mode !== 'toggle',
+    // Ant adds each clicked column to the sort, then orders them by fixed priority, not click order.
+    isMultiSortEvent: () => mode === 'multi',
+    onSortingChange: (u) =>
+      setSorting((prev) => {
+        const next = typeof u === 'function' ? u(prev) : u
+        return mode === 'multi' ? [...next].sort((a, b) => MULTI_PRIORITY.indexOf(a.id as InvKey) - MULTI_PRIORITY.indexOf(b.id as InvKey)) : next
+      }),
+  })
+  const rules = toRules<InvKey>(sorting)
+  const rows = table.getRowModel().rows
+  const total = rows.reduce((s, r) => s + r.original.amount, 0)
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
@@ -282,7 +352,7 @@ function InvoiceTable({ mode, initial, carbon }: { mode: Mode; initial: InvRule[
           <div className="mt-2 flex h-10 items-center gap-1 border-y border-line bg-muted pe-1">
             <InputGroup className="h-10 min-w-0 flex-1 rounded-none border-0 bg-transparent ps-4">
               <I name="search" size={16} />
-              <Input value={q} onValueChange={setQ} aria-label="Search invoices" placeholder="Search by customer or number" className="text-sm" />
+              <Input value={q} onValueChange={(v) => table.setGlobalFilter(v)} aria-label="Search invoices" placeholder="Search by customer or number" className="text-sm" />
               <InputClear aria-label="Clear search" />
             </InputGroup>
             <IconBtn label="Table settings" icon="settings" />
@@ -301,66 +371,65 @@ function InvoiceTable({ mode, initial, carbon }: { mode: Mode; initial: InvRule[
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">Invoices. {describe(rules)}.</caption>
           <thead className={cx(THEAD, carbon && 'bg-muted')} data-part="Column headers">
-            <tr className={carbon ? 'h-10' : 'h-9'}>
-              {INV_COLS.map((c, i) => {
-                const idx = rules.findIndex((r) => r.key === c.key)
-                const dir = idx >= 0 ? rules[idx].dir : undefined
-                const nextDir = mode === 'multi' || mode === 'tri' ? (!dir ? 'ascending' : dir === 'asc' ? 'descending' : null) : null
-                const hint = nextDir ? `Click to sort ${nextDir}` : 'Click to cancel sorting'
-                const button = (
-                  <Button
-                    onClick={() => setRules(nextRules(mode, rules, c))}
-                    className={cx(
-                      'group inline-flex h-7 items-center gap-1 rounded-(--radius-sm) border-0 bg-transparent px-1 font-medium text-inherit hover:text-ink',
-                      c.right && 'flex-row-reverse',
-                      dir && 'text-ink',
-                    )}
-                  >
-                    {c.label}
-                    <SortGlyph mode={mode} dir={dir} priority={mode === 'multi' && rules.length > 1 && idx >= 0 ? idx + 1 : undefined} />
-                  </Button>
-                )
-                return (
-                  <th
-                    key={c.key}
-                    scope="col"
-                    aria-sort={dir ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                    className={cx('px-2 font-medium', i === 0 && 'ps-3', c.right ? 'pe-3 text-right' : 'text-left', c.cls)}
-                  >
-                    {mode === 'multi' ? (
-                      <Tip label={hint}>
-                        <span data-part="Sort tooltip" className="inline-flex h-auto min-h-0 rounded-(--radius-sm) border-0 bg-transparent p-0">
-                          {button}
-                        </span>
-                      </Tip>
-                    ) : (
-                      button
-                    )}
-                  </th>
-                )
-              })}
-            </tr>
+            {table.getHeaderGroups().map((g) => (
+              <tr key={g.id} className={carbon ? 'h-10' : 'h-9'}>
+                {g.headers.map((h, i) => {
+                  const c = INV_COLS.find((x) => x.key === h.column.id)!
+                  const sorted = h.column.getIsSorted()
+                  const dir = sorted || undefined
+                  const next = h.column.getNextSortingOrder(mode === 'multi')
+                  const hint = next ? `Click to sort ${next === 'asc' ? 'ascending' : 'descending'}` : 'Click to cancel sorting'
+                  const button = (
+                    <Button
+                      onClick={h.column.getToggleSortingHandler()}
+                      className={cx(
+                        'group inline-flex h-7 items-center gap-1 rounded-(--radius-sm) border-0 bg-transparent px-1 font-medium text-inherit hover:text-ink',
+                        c.right && 'flex-row-reverse',
+                        dir && 'text-ink',
+                      )}
+                    >
+                      <table.FlexRender header={h} />
+                      <SortGlyph mode={mode} dir={dir} priority={mode === 'multi' && sorting.length > 1 && sorted ? h.column.getSortIndex() + 1 : undefined} />
+                    </Button>
+                  )
+                  return (
+                    <th
+                      key={h.id}
+                      scope="col"
+                      aria-sort={dir ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
+                      className={cx('px-2 align-middle font-medium', i === 0 && 'ps-3', c.right ? 'pe-3 text-right tabular-nums' : 'text-left', c.cls)}
+                    >
+                      {mode === 'multi' ? (
+                        <Tip label={hint}>
+                          <span data-part="Sort tooltip" className="inline-flex h-auto min-h-0 rounded-(--radius-sm) border-0 bg-transparent p-0">
+                            {button}
+                          </span>
+                        </Tip>
+                      ) : (
+                        button
+                      )}
+                    </th>
+                  )
+                })}
+              </tr>
+            ))}
           </thead>
           <tbody>
-            {rows.map((r) => {
-              const s = INV_STATUS[r.status]
-              return (
-                <tr key={r.id} className={cx(TROW, carbon && 'h-10')}>
-                  <td /* design-lint-ignore identifier set in mono, like code */ className="px-2 ps-4 font-mono text-xs text-ink-2">{r.id}</td>
-                  <td className="max-w-0 truncate px-2 @md:max-w-none">{r.customer}</td>
-                  <td className="hidden px-2 @sm:table-cell">
-                    <Badge tone={s.tone} icon={s.icon}>
-                      {r.status}
-                    </Badge>
-                  </td>
-                  <td className="hidden px-2 text-ink-2 @md:table-cell">{longDate(r.issued)}</td>
-                  <td className="px-2 pe-4 text-right tabular-nums">{money(r.amount)}</td>
-                </tr>
-              )
-            })}
+            {rows.map((row) => (
+              <tr key={row.id} className={cx(TROW, carbon && 'h-10')}>
+                {row.getAllCells().map((cell, i) => {
+                  const c = INV_COLS.find((x) => x.key === cell.column.id)!
+                  return (
+                    <td key={cell.id} className={cx('px-2 align-middle', i === 0 && 'ps-4', c.right ? 'pe-4 text-right tabular-nums' : 'text-left', c.cls, INV_TD[c.key])}>
+                      <table.FlexRender cell={cell} />
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
             {!rows.length && (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-sm text-ink-3">
+                <td colSpan={table.getAllLeafColumns().length} className="px-4 py-8 text-center text-sm text-ink-3">
                   No invoices match “{q}”.
                 </td>
               </tr>
@@ -569,59 +638,112 @@ function RuleEditor({ rules, onChange, drag }: { rules: DealRule[]; onChange: (r
   )
 }
 
-function DealsTable({ rows, dense }: { rows: Deal[]; dense?: boolean }) {
-  return (
-    <table className="w-full border-collapse text-sm">
-      <caption className="sr-only">Deals</caption>
-      <thead className={THEAD}>
-        <tr className="h-8">
-          {dense && (
-            <th scope="col" className="w-10 border-e border-line px-2 text-center font-medium text-ink-3">
-              #
-            </th>
-          )}
-          {(['deal', 'stage', 'owner', 'close', 'value'] as DealKey[]).map((k) => {
-            const f = dealField(k)
+const dealFeatures = tableFeatures({ rowSortingFeature, sortedRowModel: createSortedRowModel(), sortFns })
+const dh = createColumnHelper<typeof dealFeatures, Deal>()
+const DEAL_ORDER: DealKey[] = ['deal', 'stage', 'owner', 'close', 'value']
+
+const dealColumns = (dense: boolean) =>
+  dh.columns([
+    ...(dense
+      ? [
+          dh.display({
+            id: 'row',
+            header: '#',
+            // Position in the sorted rows, so the numbers always read 1, 2, 3 down the grid.
+            cell: (c) => c.table.getRowModel().rows.findIndex((r) => r.id === c.row.id) + 1,
+          }),
+        ]
+      : []),
+    ...DEAL_ORDER.map((k) => {
+      const f = dealField(k)
+      return dh.accessor(k, {
+        header: () => (
+          <span className={cx('inline-flex items-center gap-1.5', k === 'value' && 'flex-row-reverse')}>
+            {dense && <I name={f.icon} size={12} className="text-ink-3" />}
+            {f.label}
+          </span>
+        ),
+        cell: (c) => {
+          const d = c.row.original
+          if (k === 'stage')
             return (
-              <th
-                key={k}
-                scope="col"
-                className={cx(
-                  'px-3 text-left font-medium',
-                  k === 'value' && 'text-right',
-                  k === 'owner' && 'hidden @md:table-cell',
-                  k === 'close' && 'hidden @sm:table-cell',
-                  dense && 'border-e border-line last:border-e-0',
-                )}
-              >
-                <span className={cx('inline-flex items-center gap-1.5', k === 'value' && 'flex-row-reverse')}>
-                  {dense && <I name={f.icon} size={12} className="text-ink-3" />}
-                  {f.label}
-                </span>
-              </th>
-            )
-          })}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((d, i) => (
-          <tr key={d.deal} className={cx(TROW, dense && 'h-8')}>
-            {dense && <td className="border-e border-line px-2 text-center text-xs tabular-nums text-ink-3">{i + 1}</td>}
-            <td className={cx('max-w-0 truncate px-3 @lg:max-w-none', dense && 'border-e border-line')}>{d.deal}</td>
-            <td className={cx('px-3', dense && 'border-e border-line')}>
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-ink-2">
                 <I name={STAGES[d.stage].icon} size={14} />
                 {STAGES[d.stage].label}
               </span>
-            </td>
-            <td className={cx('hidden px-3 @md:table-cell', dense && 'border-e border-line')}>
+            )
+          if (k === 'owner')
+            return (
               <span className="inline-flex items-center gap-2 whitespace-nowrap">
                 <Ava name={d.owner} size="xs" />
                 {d.owner}
               </span>
-            </td>
-            <td className={cx('hidden whitespace-nowrap px-3 text-ink-2 @sm:table-cell', dense && 'border-e border-line')}>{longDate(d.close)}</td>
-            <td className="px-3 text-right tabular-nums">{moneyShort(d.value)}</td>
+            )
+          if (k === 'close') return longDate(d.close)
+          if (k === 'value') return moneyShort(d.value)
+          return d.deal
+        },
+      })
+    }),
+  ])
+const DEAL_COLUMNS = dealColumns(false)
+const DEAL_COLUMNS_DENSE = dealColumns(true)
+
+/** Shared per column by header and body cells: width, visibility and alignment. */
+const DEAL_CELL: Record<string, string> = {
+  row: 'w-10 px-2 text-center tabular-nums',
+  deal: 'px-3 text-left',
+  stage: 'px-3 text-left',
+  owner: 'hidden px-3 text-left @md:table-cell',
+  close: 'hidden px-3 text-left @sm:table-cell',
+  value: 'px-3 text-right tabular-nums',
+}
+const DEAL_TD: Record<string, string> = {
+  row: 'text-xs text-ink-3',
+  deal: 'max-w-0 truncate @lg:max-w-none',
+  close: 'whitespace-nowrap text-ink-2',
+}
+
+/** Rows are ordered by TanStack Table from the rule stack (its sorting state). */
+function DealsTable({ sorting, onSortingChange, dense }: { sorting: SortingState; onSortingChange: (s: SortingState) => void; dense?: boolean }) {
+  const table = useTable({
+    features: dealFeatures,
+    columns: dense ? DEAL_COLUMNS_DENSE : DEAL_COLUMNS,
+    data: DEALS,
+    getRowId: (r) => r.deal,
+    state: { sorting },
+    onSortingChange: (u) => onSortingChange(typeof u === 'function' ? u(sorting) : u),
+  })
+  return (
+    <table className="w-full border-collapse text-sm">
+      <caption className="sr-only">Deals</caption>
+      <thead className={THEAD}>
+        {table.getHeaderGroups().map((g) => (
+          <tr key={g.id} className="h-8">
+            {g.headers.map((h) => {
+              const sorted = h.column.getIsSorted()
+              return (
+                <th
+                  key={h.id}
+                  scope="col"
+                  aria-sort={sorted && h.column.getSortIndex() === 0 ? (sorted === 'asc' ? 'ascending' : 'descending') : undefined}
+                  className={cx('align-middle font-medium', DEAL_CELL[h.column.id], h.column.id === 'row' && 'text-ink-3', dense && 'border-e border-line last:border-e-0')}
+                >
+                  <table.FlexRender header={h} />
+                </th>
+              )
+            })}
+          </tr>
+        ))}
+      </thead>
+      <tbody>
+        {table.getRowModel().rows.map((row) => (
+          <tr key={row.id} className={cx(TROW, dense && 'h-8')}>
+            {row.getAllCells().map((cell) => (
+              <td key={cell.id} className={cx('align-middle', DEAL_CELL[cell.column.id], DEAL_TD[cell.column.id], dense && 'border-e border-line last:border-e-0')}>
+                <table.FlexRender cell={cell} />
+              </td>
+            ))}
           </tr>
         ))}
       </tbody>
@@ -633,11 +755,14 @@ const ruleSummary = (rules: DealRule[]) => rules.map((r) => dealField(r.key).lab
 
 /** Variation: Multi-level sort. A stack of rules, applied in priority order, edited in a panel above the list. */
 export function MultiLevelSort() {
-  const [rules, setRules] = useState<DealRule[]>([
-    { key: 'stage', dir: 'desc' },
-    { key: 'value', dir: 'desc' },
-  ])
-  const rows = sortRows(DEALS, rules)
+  const [sorting, setSorting] = useState<SortingState>(() =>
+    toSorting([
+      { key: 'stage', dir: 'desc' },
+      { key: 'value', dir: 'desc' },
+    ]),
+  )
+  const rules = toRules<DealKey>(sorting)
+  const setRules = (r: DealRule[]) => setSorting(toSorting(r))
   return (
     <Collapsible defaultOpen className="flex h-full min-h-0 flex-col bg-surface">
       <div className="flex h-11 shrink-0 items-center gap-2 border-b border-line px-4">
@@ -658,7 +783,7 @@ export function MultiLevelSort() {
         <RuleEditor rules={rules} onChange={setRules} />
       </CollapsiblePanel>
       <div className="min-h-0 flex-1 overflow-auto">
-        <DealsTable rows={rows} />
+        <DealsTable sorting={sorting} onSortingChange={setSorting} />
       </div>
       <div aria-live="polite" className="flex h-8 shrink-0 items-center border-t border-line px-4 text-xs text-ink-3">
         <span className="truncate">{rules.length ? `Sorted by ${ruleSummary(rules)}` : 'Not sorted'}</span>
@@ -675,11 +800,14 @@ const VIEW_SORTS: { name: string; rules: DealRule[] }[] = [
 
 /** Pattern as seen in Airtable: a Sort popover of stacked field rules with drag handles, type-aware orders and copy from a view. */
 export function AirtableMultiSort() {
-  const [rules, setRules] = useState<DealRule[]>([
-    { key: 'owner', dir: 'asc' },
-    { key: 'close', dir: 'asc' },
-  ])
-  const rows = sortRows(DEALS, rules)
+  const [sorting, setSorting] = useState<SortingState>(() =>
+    toSorting([
+      { key: 'owner', dir: 'asc' },
+      { key: 'close', dir: 'asc' },
+    ]),
+  )
+  const rules = toRules<DealKey>(sorting)
+  const setRules = (r: DealRule[]) => setSorting(toSorting(r))
   const toolbarBtn = 'inline-flex h-7 items-center gap-1.5 rounded-(--radius-sm) border-0 px-2 text-sm text-ink-2 hover:bg-muted hover:text-ink'
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
@@ -724,7 +852,7 @@ export function AirtableMultiSort() {
         </Btn>
       </div>
       <div data-part="Results grid" className="min-h-0 flex-1 overflow-auto">
-        <DealsTable rows={rows} dense />
+        <DealsTable sorting={sorting} onSortingChange={setSorting} dense />
       </div>
     </div>
   )
@@ -769,14 +897,78 @@ const PROD_STATUS: Record<Product['status'], { icon: IconName; tone: Tone }> = {
 
 const PAGE = 6
 
+const prodFeatures = tableFeatures({
+  rowSortingFeature,
+  rowPaginationFeature,
+  columnVisibilityFeature,
+  sortedRowModel: createSortedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortFns,
+})
+const ph = createColumnHelper<typeof prodFeatures, Product>()
+const PROD_COLUMNS = ph.columns([
+  ph.accessor('title', {
+    header: 'Product',
+    cell: (c) => (
+      <a href="#" onClick={prevent} className="flex min-w-0 items-center gap-2.5 font-medium text-ink no-underline hover:underline">
+        <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-(--radius-sm) border border-line bg-muted text-ink-3">
+          <I name="image" size={14} />
+        </span>
+        <span className="truncate">{c.getValue()}</span>
+      </a>
+    ),
+  }),
+  ph.accessor('status', {
+    header: 'Status',
+    cell: (c) => {
+      const s = PROD_STATUS[c.getValue()]
+      return (
+        <Badge tone={s.tone} icon={s.icon}>
+          {c.getValue()}
+        </Badge>
+      )
+    },
+  }),
+  ph.accessor('inventory', { header: 'Inventory', cell: (c) => (c.getValue() ? `${c.getValue()} in stock` : 'Out of stock') }),
+  ph.accessor('type', { header: 'Type', cell: (c) => c.getValue() }),
+  ph.accessor('vendor', { header: 'Vendor', cell: (c) => c.getValue() }),
+  // Sortable from the popover but not shown as columns.
+  ph.accessor('created', { header: 'Created' }),
+  ph.accessor('updated', { header: 'Updated' }),
+])
+/** Shared per column by header and body cells. */
+const PROD_CELL: Record<string, string> = {
+  title: 'max-w-0 px-3 text-left @md:max-w-none',
+  status: 'hidden px-3 text-left @sm:table-cell',
+  inventory: 'whitespace-nowrap px-3 text-right tabular-nums',
+  type: 'hidden px-3 text-left @lg:table-cell',
+  vendor: 'hidden px-3 text-left @md:table-cell',
+}
+
 /** Pattern as seen in the Shopify admin: an icon button in the filter bar opens a popover of sort keys with worded directions. */
 export function ShopifyAdminSortPopover() {
-  const [key, setKey] = useState<ProdKey>('title')
-  const [dir, setDir] = useState<Dir>('asc')
-  const [page, setPage] = useState(1)
+  const [sorting, setSorting] = useState<SortingState>([{ id: 'title', desc: false }])
+  const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: PAGE })
+  const table = useTable({
+    features: prodFeatures,
+    columns: PROD_COLUMNS,
+    data: PRODUCTS,
+    getRowId: (r) => r.title,
+    initialState: { columnVisibility: { created: false, updated: false } },
+    state: { sorting, pagination },
+    onSortingChange: setSorting,
+    onPaginationChange: setPagination,
+  })
+  const key = sorting[0].id as ProdKey
+  const dir: Dir = sorting[0].desc ? 'desc' : 'asc'
+  const page = pagination.pageIndex + 1
+  // A new order starts again from the first page.
+  const sortBy = (k: ProdKey, d: Dir) => {
+    table.setSorting([{ id: k, desc: d === 'desc' }])
+    table.setPageIndex(0)
+  }
   const field = PROD_FIELDS.find((f) => f.value === key)!
-  const sorted = sortRows(PRODUCTS, [{ key, dir }])
-  const rows = sorted.slice((page - 1) * PAGE, page * PAGE)
+  const rows = table.getRowModel().rows
   const label = `${field.label}, ${field.words[dir === 'asc' ? 0 : 1]}`
 
   return (
@@ -812,9 +1004,7 @@ export function ShopifyAdminSortPopover() {
                 value={key}
                 onValueChange={(v) => {
                   const f = PROD_FIELDS.find((x) => x.value === v)!
-                  setKey(f.value)
-                  setDir(f.value === 'created' || f.value === 'updated' ? 'desc' : 'asc')
-                  setPage(1)
+                  sortBy(f.value, f.value === 'created' || f.value === 'updated' ? 'desc' : 'asc')
                 }}
                 className="gap-0 px-1 pb-2"
               >
@@ -834,9 +1024,7 @@ export function ShopifyAdminSortPopover() {
                   aria-label="Direction"
                   value={dir}
                   onValueChange={(v) => {
-                    if (!v) return
-                    setDir(v as Dir)
-                    setPage(1)
+                    if (v) sortBy(key, v as Dir)
                   }}
                   className="flex w-full"
                 >
@@ -856,50 +1044,34 @@ export function ShopifyAdminSortPopover() {
           <table className="w-full border-collapse text-sm">
             <caption className="sr-only">Products, sorted by {label}</caption>
             <thead className={THEAD}>
-              <tr className="h-9 bg-paper">
-                <th scope="col" className="px-3 text-left font-medium">
-                  Product
-                </th>
-                <th scope="col" className="hidden px-3 text-left font-medium @sm:table-cell">
-                  Status
-                </th>
-                <th scope="col" className="px-3 text-left font-medium">
-                  Inventory
-                </th>
-                <th scope="col" className="hidden px-3 text-left font-medium @lg:table-cell">
-                  Type
-                </th>
-                <th scope="col" className="hidden px-3 text-left font-medium @md:table-cell">
-                  Vendor
-                </th>
-              </tr>
+              {table.getHeaderGroups().map((g) => (
+                <tr key={g.id} className="h-9 bg-paper">
+                  {g.headers.map((h) => (
+                    <th key={h.id} scope="col" aria-sort={h.column.getIsSorted() ? (h.column.getIsSorted() === 'asc' ? 'ascending' : 'descending') : undefined} className={cx('align-middle font-medium', PROD_CELL[h.column.id])}>
+                      <table.FlexRender header={h} />
+                    </th>
+                  ))}
+                </tr>
+              ))}
             </thead>
             <tbody>
-              {rows.map((p) => {
-                const s = PROD_STATUS[p.status]
-                return (
-                  <tr key={p.title} className={cx(TROW, 'h-11')}>
-                    <td className="max-w-0 px-3 @md:max-w-none">
-                      <a href="#" onClick={prevent} className="flex min-w-0 items-center gap-2.5 font-medium text-ink no-underline hover:underline">
-                        <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-(--radius-sm) border border-line bg-muted text-ink-3">
-                          <I name="image" size={14} />
-                        </span>
-                        <span className="truncate">{p.title}</span>
-                      </a>
+              {rows.map((row) => (
+                <tr key={row.id} className={cx(TROW, 'h-11')}>
+                  {row.getVisibleCells().map((cell) => (
+                    <td
+                      key={cell.id}
+                      className={cx(
+                        'align-middle',
+                        PROD_CELL[cell.column.id],
+                        (cell.column.id === 'type' || cell.column.id === 'vendor') && 'text-ink-2',
+                        cell.column.id === 'inventory' && (row.original.inventory ? 'text-ink-2' : 'font-medium text-ink'),
+                      )}
+                    >
+                      <table.FlexRender cell={cell} />
                     </td>
-                    <td className="hidden px-3 @sm:table-cell">
-                      <Badge tone={s.tone} icon={s.icon}>
-                        {p.status}
-                      </Badge>
-                    </td>
-                    <td className={cx('whitespace-nowrap px-3 tabular-nums', p.inventory ? 'text-ink-2' : 'font-medium text-ink')}>
-                      {p.inventory ? `${p.inventory} in stock` : 'Out of stock'}
-                    </td>
-                    <td className="hidden px-3 text-ink-2 @lg:table-cell">{p.type}</td>
-                    <td className="hidden px-3 text-ink-2 @md:table-cell">{p.vendor}</td>
-                  </tr>
-                )
-              })}
+                  ))}
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -907,7 +1079,7 @@ export function ShopifyAdminSortPopover() {
           <span aria-live="polite" className="tabular-nums">
             {(page - 1) * PAGE + 1}–{Math.min(page * PAGE, PRODUCTS.length)} of {PRODUCTS.length} products
           </span>
-          <Pagination aria-label="Product pages" total={PRODUCTS.length} pageSize={PAGE} page={page} onPageChange={setPage}>
+          <Pagination aria-label="Product pages" total={PRODUCTS.length} pageSize={PAGE} page={page} onPageChange={(p) => table.setPageIndex(p - 1)}>
             <PaginationList className="gap-1">
               <PaginationItem>
                 <PaginationPrevious aria-label="Previous page" className={btn('outline', 'sm', 'size-7 min-h-0 min-w-0 px-0 data-disabled:opacity-40')}>

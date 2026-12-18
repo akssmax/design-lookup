@@ -4,6 +4,7 @@ import { Loading03Icon } from '@hugeicons/core-free-icons'
 import { Progress, ProgressIndicator, ProgressTrack } from '@ui-sdk/react/progress'
 import { FileInput, FileInputDropzone, FileInputTrigger, formatFileSize } from '@ui-sdk/react/file-input'
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible'
+import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
 import { Badge, Btn, Card, I, IconBtn, btn, cx } from './_kit'
 import type { IconName } from './_kit'
 
@@ -244,28 +245,57 @@ const TRAY_INIT: Up[] = [
   { id: 't5', name: 'Subtitles EN.srt', size: 0.2 * MB, pct: 0, status: 'queued' },
 ]
 
+type FileRow = { icon: IconName; name: string; owner: string; modified: string }
+const fileFeatures = tableFeatures({})
+const fh = createColumnHelper<typeof fileFeatures, FileRow>()
+const FILE_COLUMNS = fh.columns([
+  fh.accessor('name', {
+    header: 'Name',
+    cell: (c) => (
+      <span className="flex min-w-0 items-center gap-2">
+        <I name={c.row.original.icon} size={16} className="text-ink-3" />
+        <span className="truncate">{c.getValue()}</span>
+      </span>
+    ),
+  }),
+  fh.accessor('owner', { header: 'Owner', cell: (c) => c.getValue() }),
+  fh.accessor('modified', { header: 'Modified', cell: (c) => c.getValue() }),
+])
+/** One class set per column, shared by header and body cells. */
+const FILE_CELL: Record<string, string> = {
+  name: 'px-4 text-start',
+  owner: 'hidden px-2 text-start @md:table-cell',
+  modified: 'hidden px-4 text-end @sm:table-cell',
+}
+const FILE_ROWS: FileRow[] = FILES.map(([icon, name, owner, modified]) => ({ icon, name, owner, modified }))
+
 function FileTable() {
+  const table = useTable({ features: fileFeatures, columns: FILE_COLUMNS, data: FILE_ROWS, getRowId: (r) => r.name })
   return (
     <div className="min-h-0 flex-1 overflow-auto">
       <table className="w-full text-sm">
         <thead className="sticky top-0 bg-surface text-xs text-ink-3">
-          <tr className="h-8 border-b border-line text-start">
-            <th className="px-4 text-start font-medium">Name</th>
-            <th className="hidden px-2 text-start font-medium @md:table-cell">Owner</th>
-            <th className="hidden px-4 text-end font-medium @sm:table-cell">Modified</th>
-          </tr>
+          {table.getHeaderGroups().map((g) => (
+            <tr key={g.id} className="h-8 border-b border-line">
+              {g.headers.map((h) => (
+                <th key={h.id} scope="col" className={cx('align-middle font-medium', FILE_CELL[h.column.id])}>
+                  <table.FlexRender header={h} />
+                </th>
+              ))}
+            </tr>
+          ))}
         </thead>
         <tbody className="divide-y divide-line">
-          {FILES.map(([icon, n, o, d]) => (
-            <tr key={n} className="h-9">
-              <td className="px-4">
-                <span className="flex min-w-0 items-center gap-2">
-                  <I name={icon} size={16} className="text-ink-3" />
-                  <span className="truncate">{n}</span>
-                </span>
-              </td>
-              <td className="hidden px-2 text-ink-2 @md:table-cell">{o}</td>
-              <td className="hidden px-4 text-end text-xs text-ink-3 @sm:table-cell">{d}</td>
+          {table.getRowModel().rows.map((row) => (
+            <tr key={row.id} className="h-9">
+              {row.getAllCells().map((cell) => (
+                <td
+                  key={cell.id}
+                  className={cx('align-middle', FILE_CELL[cell.column.id], cell.column.id === 'owner' && 'text-ink-2', cell.column.id === 'modified' && 'text-xs text-ink-3')}
+                >
+                  <table.FlexRender cell={cell} />
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>

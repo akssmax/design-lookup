@@ -2,12 +2,16 @@
  * Pattern as seen in ClickUp: Role Permissions puts each role in a column and each permission in a row, grouped under
  * headings with a search box. A custom role starts from Admin, Member or Guest; cells it still inherits are marked.
  */
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
+import { useTable } from '@tanstack/react-table'
+import type { ColumnFiltersState, ExpandedState } from '@tanstack/react-table'
+import { Button } from '@ui-sdk/react/button'
 import { Input } from '@ui-sdk/react/input'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@ui-sdk/react/menu'
 import { Switch, SwitchThumb } from '@ui-sdk/react/switch'
-import { I, btn } from '../_kit'
+import { I, btn, cx } from '../_kit'
 import { CuCard, CuFrame } from '../components/clickup'
+import { cuColumns, cuFeatures, groupRows, openGroups } from '../components/cuTable'
 
 type Base = 'Admin' | 'Member' | 'Guest'
 const GROUPS: [string, [string, Record<Base, boolean>][]][] = [
@@ -36,13 +40,38 @@ const GROUPS: [string, [string, Record<Base, boolean>][]][] = [
   ],
 ]
 const BASES: Base[] = ['Admin', 'Member', 'Guest']
+type Perm = { group: string; perm: string; vals: Record<Base, boolean> }
+const DATA: Perm[] = GROUPS.flatMap(([group, rows]) => rows.map(([perm, vals]) => ({ group, perm, vals })))
+const GROUP_NAMES = GROUPS.map(([g]) => g)
+const PC = cuColumns<Perm>()
+const COLUMNS = PC.columns([
+  PC.accessor('group', { header: 'Group' }),
+  PC.accessor('perm', { header: 'Permission', filterFn: 'includesString' }),
+  ...BASES.map((b) => PC.accessor((r) => r.vals[b], { id: b, header: b })),
+])
 
 export function ClickupCustomRoles() {
   const [base, setBase] = useState<Base>('Member')
   const [custom, setCustom] = useState<Record<string, boolean>>({ 'Edit statuses': true })
-  const [query, setQuery] = useState('')
-  const q = query.trim().toLowerCase()
-  const groups = GROUPS.map(([g, rows]) => [g, rows.filter(([p]) => !q || p.toLowerCase().includes(q))] as const).filter(([, rows]) => rows.length)
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+  const [expanded, setExpanded] = useState<ExpandedState>(() => openGroups('group', GROUP_NAMES))
+  const table = useTable({
+    features: cuFeatures,
+    columns: COLUMNS,
+    data: DATA,
+    getRowId: (r) => r.perm,
+    initialState: { grouping: ['group'] },
+    state: { columnFilters, expanded },
+    onColumnFiltersChange: setColumnFilters,
+    onExpandedChange: setExpanded,
+    autoResetExpanded: false,
+  })
+  const query = String(table.getColumn('perm')!.getFilterValue() ?? '')
+  const setQuery = (v: string) => table.getColumn('perm')!.setFilterValue(v || undefined)
+  const groups = groupRows(
+    table.getRowModel().rows.filter((r) => r.getIsGrouped()),
+    GROUP_NAMES,
+  )
   const head = 'h-10 px-3 text-start text-xs font-semibold text-ink-2'
   return (
     <CuFrame className="p-1.5">
@@ -103,24 +132,34 @@ export function ClickupCustomRoles() {
               </tr>
             </thead>
             <tbody data-part="Permission rows">
-              {groups.map(([g, rows]) => (
-                <Fragment key={g}>
-                  <tr>
-                    <th scope="colgroup" colSpan={5} className="bg-(--cu-subtle) px-3 py-1.5 text-start text-xs font-semibold tracking-wide text-ink-2 uppercase">
-                      {g}
+              {groups.map((g) => {
+                const open = g.getIsExpanded()
+                return [
+                  <tr key={g.id}>
+                    <th scope="colgroup" colSpan={5} className="bg-(--cu-subtle) px-1 py-1 text-start">
+                      <Button
+                        aria-expanded={open}
+                        onClick={() => g.toggleExpanded()}
+                        className="flex h-6 items-center gap-1 rounded-(--radius-sm) border-0 bg-transparent px-2 text-xs font-semibold tracking-wide text-ink-2 uppercase hover:bg-muted"
+                      >
+                        <I name="chevronRight" size={12} className={cx('transition-transform', open && 'rotate-90')} />
+                        {String(g.groupingValue)}
+                        <span className="font-normal tabular-nums text-ink-3 normal-case">{g.subRows.length}</span>
+                      </Button>
                     </th>
-                  </tr>
-                  {rows.map(([p, vals]) => {
+                  </tr>,
+                  ...(open ? g.subRows : []).map((r) => {
+                    const { perm: p, vals } = r.original
                     const own = p in custom
                     const on = own ? custom[p] : vals[base]
                     return (
-                      <tr key={p} className="border-b border-line">
+                      <tr key={r.id} className="border-b border-line">
                         <th scope="row" className="h-10 px-3 text-start font-normal">
                           {p}
                         </th>
                         {BASES.map((b) => (
                           <td key={b} className="text-center">
-                            {vals[b] ? (
+                            {r.getValue(b) ? (
                               <I name="check" size={14} className="inline text-ink" aria-label="Allowed" />
                             ) : (
                               <span className="text-ink-3">
@@ -146,9 +185,9 @@ export function ClickupCustomRoles() {
                         </td>
                       </tr>
                     )
-                  })}
-                </Fragment>
-              ))}
+                  }),
+                ]
+              })}
             </tbody>
           </table>
           {!groups.length && <p className="p-4 text-sm text-ink-2">No permission matches “{query}”.</p>}

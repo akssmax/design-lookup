@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react'
+import { columnFilteringFeature, createColumnHelper, createFilteredRowModel, globalFilteringFeature, tableFeatures, useTable } from '@tanstack/react-table'
+import type { FilterFn } from '@tanstack/react-table'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { Input, InputClear, InputGroup } from '@ui-sdk/react/input'
 import { Button } from '@ui-sdk/react/button'
@@ -166,10 +168,48 @@ const MESSAGES = [
 
 /* ── Variations ───────────────────────────────────────────────────────── */
 
+type Customer = (typeof CUSTOMERS)[number]
+const custFeatures = tableFeatures({ columnFilteringFeature, globalFilteringFeature, filteredRowModel: createFilteredRowModel() })
+/** Every query word must appear somewhere in the row: name, company, email or country. */
+const custSearch: FilterFn<typeof custFeatures, Customer> = (row, _id, q: string) => matches(q, row.original.name, row.original.company, row.original.email, row.original.country)
+const cc = createColumnHelper<typeof custFeatures, Customer>()
+const CUST_COLUMNS = cc.columns([
+  cc.accessor('name', { header: 'Customer' }),
+  cc.accessor('email', { header: 'Email' }),
+  cc.accessor('country', { header: 'Country' }),
+  cc.accessor('plan', { header: 'Plan' }),
+  cc.accessor('mrr', { header: 'MRR' }),
+])
+/** Per-column classes, shared by header and cells so they line up. */
+const CUST_CLS: Record<string, string> = {
+  name: 'px-4 text-start',
+  email: 'hidden truncate px-2 text-start @md:table-cell',
+  country: 'hidden px-2 text-start @lg:table-cell',
+  plan: 'px-2 text-start',
+  mrr: 'px-4 text-end tabular-nums',
+}
+const CUST_CELL: Record<string, (c: Customer, q: string) => ReactNode> = {
+  name: (c, q) => (
+    <>
+      <span className="block truncate font-medium">
+        <Hl text={c.name} q={q} />
+      </span>
+      <span className="block truncate text-xs text-ink-3 @md:hidden">
+        <Hl text={c.company} q={q} />
+      </span>
+    </>
+  ),
+  email: (c, q) => <Hl text={c.email} q={q} />,
+  country: (c, q) => <Hl text={c.country} q={q} />,
+  plan: (c) => <Badge tone={c.plan === 'Enterprise' ? 'strong' : 'neutral'}>{c.plan}</Badge>,
+  mrr: (c) => `$${c.mrr.toLocaleString('en-US')}`,
+}
+
 /** Variation: Inline field. A search box in the table toolbar filters the rows as you type. */
 export function InlineField() {
   const [q, setQ] = useState('')
-  const rows = CUSTOMERS.filter((c) => matches(q, c.name, c.company, c.email, c.country))
+  const table = useTable({ features: custFeatures, columns: CUST_COLUMNS, data: CUSTOMERS, getRowId: (c) => c.email, globalFilterFn: custSearch, state: { globalFilter: q } })
+  const rows = table.getRowModel().rows
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
       <div className="flex shrink-0 items-baseline gap-2 px-4 pb-2 pt-4">
@@ -190,35 +230,24 @@ export function InlineField() {
       <div data-part="Results table" className="min-h-0 flex-1 overflow-auto">
         <table className="w-full border-collapse text-sm">
           <thead className="sticky top-0 bg-surface text-xs text-ink-3">
-            <tr className="border-b border-line text-start">
-              <th className="h-8 px-4 text-start font-medium">Customer</th>
-              <th className="hidden px-2 text-start font-medium @md:table-cell">Email</th>
-              <th className="hidden px-2 text-start font-medium @lg:table-cell">Country</th>
-              <th className="px-2 text-start font-medium">Plan</th>
-              <th className="px-4 text-end font-medium">MRR</th>
-            </tr>
+            {table.getHeaderGroups().map((hg) => (
+              <tr key={hg.id} className="border-b border-line">
+                {hg.headers.map((h) => (
+                  <th key={h.id} scope="col" className={cx('h-8 align-middle font-medium', CUST_CLS[h.column.id].replace('truncate ', ''))}>
+                    <table.FlexRender header={h} />
+                  </th>
+                ))}
+              </tr>
+            ))}
           </thead>
           <tbody>
-            {rows.map((c) => (
-              <tr key={c.email} className="border-b border-line hover:bg-muted">
-                <td className="h-9 px-4">
-                  <span className="block truncate font-medium">
-                    <Hl text={c.name} q={q} />
-                  </span>
-                  <span className="block truncate text-xs text-ink-3 @md:hidden">
-                    <Hl text={c.company} q={q} />
-                  </span>
-                </td>
-                <td className="hidden truncate px-2 text-ink-2 @md:table-cell">
-                  <Hl text={c.email} q={q} />
-                </td>
-                <td className="hidden px-2 text-ink-2 @lg:table-cell">
-                  <Hl text={c.country} q={q} />
-                </td>
-                <td className="px-2">
-                  <Badge tone={c.plan === 'Enterprise' ? 'strong' : 'neutral'}>{c.plan}</Badge>
-                </td>
-                <td className="px-4 text-end tabular-nums">${c.mrr.toLocaleString('en-US')}</td>
+            {rows.map((row) => (
+              <tr key={row.id} className="border-b border-line hover:bg-muted">
+                {row.getAllCells().map((cell) => (
+                  <td key={cell.id} className={cx('h-9 align-middle', CUST_CLS[cell.column.id], cell.column.id === 'email' || cell.column.id === 'country' ? 'text-ink-2' : '')}>
+                    {CUST_CELL[cell.column.id](row.original, q)}
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>

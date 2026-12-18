@@ -9,6 +9,7 @@
  */
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
+import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
 import { Checkbox, CheckboxGroup, CheckboxIndicator } from '@ui-sdk/react/checkbox'
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible'
 import { Input } from '@ui-sdk/react/input'
@@ -167,30 +168,40 @@ function Result({ h, q, mode, icon }: { h: Hit; q: string; mode: Mode; icon?: Ic
   )
 }
 
+/** Record rows: TanStack builds one column per HitType column, reading the hit's cells. */
+const recordFeatures = tableFeatures({})
+const rc = createColumnHelper<typeof recordFeatures, Hit>()
+const recordColumns = (names: string[]) => rc.columns(names.map((name, i) => rc.accessor((h) => h.cells?.[i] ?? '', { id: `c${i}`, header: name })))
+
 function RecordTable({ t, hits, q, mode }: { t: HitType; hits: Hit[]; q: string; mode: Mode }) {
+  const sig = t.columns!.join('|')
+  const columns = useMemo(() => recordColumns(sig.split('|')), [sig])
+  const table = useTable({ features: recordFeatures, columns, data: hits, getRowId: (h) => h.id })
   return (
     <div className="overflow-x-auto rounded-(--radius-sm) border border-(--line)">
       <table className="w-full min-w-lg text-sm">
         <thead className="bg-(--muted) text-start text-xs text-(--ink-2)">
-          <tr>
-            {t.columns!.map((c) => (
-              <th key={c} scope="col" className="h-9 px-3 text-start font-semibold">
-                {c}
-              </th>
-            ))}
-          </tr>
+          {table.getHeaderGroups().map((hg) => (
+            <tr key={hg.id}>
+              {hg.headers.map((h) => (
+                <th key={h.id} scope="col" className="h-9 px-3 text-start align-middle font-semibold">
+                  <table.FlexRender header={h} />
+                </th>
+              ))}
+            </tr>
+          ))}
         </thead>
         <tbody>
-          {hits.map((h) => (
-            <tr key={h.id} data-part="Result item" className="h-10 border-t border-(--line)">
-              {(h.cells ?? []).map((c, i) => (
-                <td key={i} className="px-3">
+          {table.getRowModel().rows.map((row) => (
+            <tr key={row.id} data-part="Result item" className="h-10 border-t border-(--line)">
+              {row.getAllCells().map((cell, i) => (
+                <td key={cell.id} className="px-3 align-middle">
                   {i === 0 ? (
                     <a href="#" onClick={(e) => e.preventDefault()} className={cx('font-medium text-(--sr-link) hover:underline', mode === 'compact' && 'inline-flex min-h-11 items-center')}>
-                      <Hl text={c} q={q} />
+                      <Hl text={String(cell.getValue())} q={q} />
                     </a>
                   ) : (
-                    <Hl text={c} q={q} />
+                    <Hl text={String(cell.getValue())} q={q} />
                   )}
                 </td>
               ))}

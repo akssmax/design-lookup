@@ -3,7 +3,9 @@
  * catastrophic delete, and an inline bubble for row actions. Dialogs are the shared <Modal confirm>
  * (components/Dialog.tsx): role="alertdialog", focus on Cancel, rendered inside the frame.
  */
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useExampleTable } from './components/useExampleTable'
+import type { Row } from './data-table/rows'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { Button } from '@ui-sdk/react/button'
 import { DialogTrigger } from '@ui-sdk/react/dialog'
@@ -149,31 +151,37 @@ export function LinearDeleteUndo({ state }: ExampleProps) {
 
 /* ── shared page bits ─────────────────────────────────────────────────── */
 
+type Cells = string[]
+const hideMid = (i: number) => (i === 1 || i === 2) && '@max-md:hidden'
+
 /** A plain table whose last cell holds each row's destructive trigger. */
-function RowsTable({ head, rows, action, className }: { head: string[]; rows: string[][]; action: (row: string[]) => ReactNode; className?: string }) {
+function RowsTable({ head, rows, action, className }: { head: string[]; rows: Cells[]; action: (row: Cells) => ReactNode; className?: string }) {
+  const data = useMemo<Row[]>(() => rows.map((r) => ({ id: r[0], ...Object.fromEntries(r.map((c, i) => [`c${i}`, c])) })), [rows])
+  const t = useExampleTable(data)
+  const byId = new Map(rows.map((r) => [r[0], r]))
   return (
     <table className={cx('w-full text-sm', className)}>
       <thead>
         <tr className="border-b border-line text-start text-xs text-ink-2">
           {head.map((h, i) => (
-            <th key={h} className={cx('h-9 px-4 text-start font-medium', (i === 1 || i === 2) && '@max-md:hidden')}>
+            <th key={h} scope="col" className={cx('h-9 px-4 text-start align-middle font-medium', hideMid(i))}>
               {h}
             </th>
           ))}
-          <th className="w-24 px-4">
+          <th scope="col" className="w-24 px-4">
             <span className="sr-only">Actions</span>
           </th>
         </tr>
       </thead>
       <tbody>
-        {rows.map((r) => (
-          <tr key={r[0]} className="h-11 border-b border-line text-ink-2">
-            {r.map((c, i) => (
-              <td key={i} className={cx('px-4', i === 0 && 'text-ink', (i === 1 || i === 2) && '@max-md:hidden')}>
-                {c}
+        {t.paged.map((r) => (
+          <tr key={r.id} className="h-11 border-b border-line text-ink-2">
+            {head.map((h, i) => (
+              <td key={h} className={cx('px-4 align-middle', i === 0 && 'text-ink', hideMid(i))}>
+                {r[`c${i}`]}
               </td>
             ))}
-            <td className="relative px-4 text-end">{action(r)}</td>
+            <td className="relative px-4 text-end align-middle">{action(byId.get(r.id) ?? [])}</td>
           </tr>
         ))}
       </tbody>

@@ -1,10 +1,13 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useTable } from '@tanstack/react-table'
+import type { RowSelectionState, SortingState } from '@tanstack/react-table'
 import { Button } from '@ui-sdk/react/button'
 import { Input } from '@ui-sdk/react/input'
 import { Menu, MenuCheckboxItem, MenuContent, MenuGroupLabel, MenuItem, MenuItemIndicator, MenuRadioGroup, MenuRadioItem, MenuTrigger } from '@ui-sdk/react/menu'
 import { Ava, Btn, I, IconBtn, btn, prevent } from '../_kit'
 import type { IconName } from '../_kit'
 import { CuCard, CuFrame, CuRail, CuTopBar } from '../components/clickup'
+import { CuBulkBar, CuCheck, CuSortButton, ariaSort, cuColumns, cuFeatures, setIds } from '../components/cuTable'
 
 type Kind = 'Docs' | 'Forms' | 'Whiteboards'
 type Row = {
@@ -23,6 +26,13 @@ type Hub = {
 }
 
 const ME = 'Maya Chen'
+const RC = cuColumns<Row>()
+const COLUMNS = RC.columns([
+  RC.accessor('name', { header: 'Name', sortFn: 'alphanumeric', filterFn: 'includesString' }),
+  RC.accessor('location', { header: 'Location', sortFn: 'text' }),
+  RC.accessor('ts', { header: 'Date updated', sortFn: 'basic' }),
+  RC.accessor('by', { header: 'Created by', sortFn: 'text', filterFn: 'equals' }),
+])
 // Forms live under More in the rail
 const railFor = (k: Kind) => (k === 'Forms' ? 'More' : k)
 
@@ -196,8 +206,27 @@ export function ClickupResourceHub({ state = 'Docs' }: { state?: string }) {
   const [q, setQ] = useState('')
   const [prompt, setPrompt] = useState('')
   const [mine, setMine] = useState(false)
-  const [sort, setSort] = useState('updated')
-  const rows = hub.rows.filter((r) => r.name.toLowerCase().includes(q.trim().toLowerCase()) && (!mine || r.by === ME)).sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : b.ts - a.ts))
+  const [sorting, setSorting] = useState<SortingState>([{ id: 'ts', desc: true }])
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+  const [removed, setRemoved] = useState<string[]>([])
+  const data = useMemo(() => hub.rows.filter((r) => !removed.includes(r.name)), [hub, removed])
+  const columnFilters = [...(q.trim() ? [{ id: 'name', value: q.trim() }] : []), ...(mine ? [{ id: 'by', value: ME }] : [])]
+  const table = useTable({
+    features: cuFeatures,
+    columns: COLUMNS,
+    data,
+    getRowId: (r) => r.name,
+    state: { sorting, columnFilters, rowSelection },
+    onSortingChange: setSorting,
+    onRowSelectionChange: setRowSelection,
+  })
+  const rows = table.getRowModel().rows
+  const sort = sorting[0]?.id === 'name' ? 'name' : 'updated'
+  const setSort = (v: string) => setSorting(v === 'name' ? [{ id: 'name', desc: false }] : [{ id: 'ts', desc: true }])
+  const picked = data.filter((r) => rowSelection[r.name]).map((r) => r.name)
+  const ids = rows.map((r) => r.id)
+  const n = ids.filter((id) => rowSelection[id]).length
+  const col = (id: string) => table.getColumn(id)!
 
   const [rail, setRail] = useState(railFor(kind))
   return (
@@ -222,7 +251,7 @@ export function ClickupResourceHub({ state = 'Docs' }: { state?: string }) {
                 </Button>
                 <span aria-hidden="true" className="w-px self-stretch bg-(--accent-ink) opacity-30" />
                 <Menu>
-                  <MenuTrigger aria-label={`More ways to create a ${hub.one}`} className={btn('primary', 'sm', 'rounded-s-none w-7 min-w-0 px-0')}>
+                  <MenuTrigger aria-label={`More ways to create a ${hub.one}`} className={btn('primary', 'sm', 'size-7 min-w-0 rounded-s-none px-0')}>
                     <I name="chevronDown" size={14} />
                   </MenuTrigger>
                   <MenuContent align="end" className="min-w-48">
@@ -242,7 +271,10 @@ export function ClickupResourceHub({ state = 'Docs' }: { state?: string }) {
 
             <div className="min-h-0 flex-1 overflow-auto">
               <section aria-label={`Create a ${hub.one}`} className="flex flex-col gap-3 px-4 pt-4">
-                <div data-part="AI create composer" className="flex items-center gap-2 rounded-(--radius) border border-line-strong bg-surface py-1 ps-3 pe-1 shadow-(--cu-e1) focus-within:border-accent">
+                <div
+                  data-part="AI create composer"
+                  className="flex items-center gap-2 rounded-(--radius) border border-line-strong bg-surface py-1 ps-3 pe-1 shadow-(--cu-e1) focus-within:border-accent"
+                >
                   <I name="sparkle" className="text-accent" />
                   <Input
                     aria-label={`Describe the ${hub.one} to create`}
@@ -256,7 +288,11 @@ export function ClickupResourceHub({ state = 'Docs' }: { state?: string }) {
                 <ul data-part="Template cards" aria-label="Templates" className="grid grid-cols-2 gap-2 @2xl:grid-cols-4">
                   {hub.templates.map((t) => (
                     <li key={t}>
-                      <a href="#" onClick={prevent} className="flex flex-col gap-2 rounded-(--radius) border border-line p-2 hover:border-line-strong hover:bg-muted focus-visible:outline-2 focus-visible:outline-accent">
+                      <a
+                        href="#"
+                        onClick={prevent}
+                        className="flex flex-col gap-2 rounded-(--radius) border border-line p-2 hover:border-line-strong hover:bg-muted focus-visible:outline-2 focus-visible:outline-accent"
+                      >
                         <Thumb kind={hub.thumb} />
                         <span className="truncate text-xs font-medium">{t}</span>
                       </a>
@@ -310,20 +346,35 @@ export function ClickupResourceHub({ state = 'Docs' }: { state?: string }) {
                   </Menu>
                   <label className="flex h-7 w-28 items-center gap-1 rounded-(--radius-sm) border border-line px-2 focus-within:border-accent @md:w-44">
                     <I name="search" size={14} className="text-ink-3" />
-                    <Input aria-label={`Search ${kind}`} placeholder="Search" value={q} onValueChange={setQ} className="h-6 min-w-0 flex-1 border-0 bg-transparent px-0 text-xs shadow-none outline-none" />
+                    <Input
+                      aria-label={`Search ${kind}`}
+                      placeholder="Search"
+                      value={q}
+                      onValueChange={setQ}
+                      className="h-6 min-w-0 flex-1 border-0 bg-transparent px-0 text-xs shadow-none outline-none"
+                    />
                   </label>
                 </div>
                 <table className="w-full table-fixed text-sm">
                   <thead>
                     <tr className="h-8 border-b border-line text-start text-xs text-ink-3">
-                      <th scope="col" className="text-start font-medium">
-                        Name
+                      <th scope="col" className="w-8 p-0">
+                        <span className="grid place-items-center">
+                          <CuCheck
+                            label={`Select all ${kind.toLowerCase()}`}
+                            checked={n === 0 ? false : n === ids.length ? true : 'indeterminate'}
+                            onChange={(on) => table.setRowSelection((x) => setIds(x, ids, on))}
+                          />
+                        </span>
                       </th>
-                      <th scope="col" className="hidden w-44 text-start font-medium @lg:table-cell">
-                        Location
+                      <th scope="col" aria-sort={ariaSort(col('name'))} className="text-start font-medium">
+                        <CuSortButton column={col('name')}>Name</CuSortButton>
                       </th>
-                      <th scope="col" className="hidden w-28 text-start font-medium @md:table-cell">
-                        Date updated
+                      <th scope="col" aria-sort={ariaSort(col('location'))} className="hidden w-44 text-start font-medium @lg:table-cell">
+                        <CuSortButton column={col('location')}>Location</CuSortButton>
+                      </th>
+                      <th scope="col" aria-sort={ariaSort(col('ts'))} className="hidden w-28 text-start font-medium @md:table-cell">
+                        <CuSortButton column={col('ts')}>Date updated</CuSortButton>
                       </th>
                       <th scope="col" className="w-10 text-start font-medium @xl:w-36">
                         <span className="sr-only @xl:not-sr-only">Created by</span>
@@ -331,28 +382,41 @@ export function ClickupResourceHub({ state = 'Docs' }: { state?: string }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map((r) => (
-                      <tr key={r.name} className="h-9 border-b border-line hover:bg-muted">
-                        <td className="truncate pe-2">
-                          <a href="#" onClick={prevent} className="inline-flex max-w-full items-center gap-2 hover:underline">
-                            <I name={hub.icon} size={14} className="text-ink-3" />
-                            <span className="truncate">{r.name}</span>
-                          </a>
-                        </td>
-                        <td className="hidden truncate pe-2 text-xs text-ink-2 @lg:table-cell">{r.location}</td>
-                        <td className="hidden text-xs text-ink-2 tabular-nums @md:table-cell">{r.updated}</td>
-                        <td>
-                          <span className="flex items-center gap-2">
-                            <Ava name={r.by} size="xs" />
-                            <span className="hidden truncate text-xs text-ink-2 @xl:inline">{r.by}</span>
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
+                    {rows.map((row) => {
+                      const r = row.original
+                      return (
+                        <tr key={r.name} data-selected={row.getIsSelected() ? '' : undefined} className="group/r h-9 border-b border-line hover:bg-muted data-selected:bg-accent-soft">
+                          <td className="p-0">
+                            <span className="grid place-items-center">
+                              <CuCheck
+                                label={`Select ${r.name}`}
+                                checked={row.getIsSelected()}
+                                onChange={(on) => row.toggleSelected(on)}
+                                className={picked.length ? undefined : 'opacity-0 group-hover/r:opacity-100 focus-visible:opacity-100'}
+                              />
+                            </span>
+                          </td>
+                          <td className="truncate pe-2">
+                            <a href="#" onClick={prevent} className="inline-flex max-w-full items-center gap-2 hover:underline">
+                              <I name={hub.icon} size={14} className="text-ink-3" />
+                              <span className="truncate">{r.name}</span>
+                            </a>
+                          </td>
+                          <td className="hidden truncate pe-2 text-xs text-ink-2 @lg:table-cell">{r.location}</td>
+                          <td className="hidden text-xs text-ink-2 tabular-nums @md:table-cell">{r.updated}</td>
+                          <td>
+                            <span className="flex items-center gap-2">
+                              <Ava name={r.by} size="xs" />
+                              <span className="hidden truncate text-xs text-ink-2 @xl:inline">{r.by}</span>
+                            </span>
+                          </td>
+                        </tr>
+                      )
+                    })}
                     {rows.length === 0 && (
                       <tr>
-                        <td colSpan={4} className="py-6 text-center text-xs text-ink-3">
-                          No {kind.toLowerCase()} match “{q}”.
+                        <td colSpan={5} className="py-6 text-center text-xs text-ink-3">
+                          No {kind.toLowerCase()} match{q.trim() ? ` “${q.trim()}”` : ' these filters'}.
                         </td>
                       </tr>
                     )}
@@ -360,6 +424,19 @@ export function ClickupResourceHub({ state = 'Docs' }: { state?: string }) {
                 </table>
               </section>
             </div>
+            <CuBulkBar count={picked.length} noun={hub.one.toLowerCase()} onClear={() => table.resetRowSelection()}>
+              <Btn
+                size="sm"
+                variant="ghost"
+                icon="trash"
+                onClick={() => {
+                  setRemoved((r) => [...r, ...picked])
+                  table.resetRowSelection()
+                }}
+              >
+                Delete
+              </Btn>
+            </CuBulkBar>
           </CuCard>
         </div>
       </div>

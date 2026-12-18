@@ -55,6 +55,21 @@ const all = (t: Task, join: Join, items: Item[]): boolean => {
   return join === "and" ? res.every(Boolean) : res.some(Boolean);
 };
 
+/** The AI prompt, done locally: every field value named in the request becomes a rule ("open urgent bugs for Jonas"). */
+const fromPrompt = (text: string): Item[] => {
+  const q = text.toLowerCase();
+  const out: Item[] = [];
+  if (/\b(open|not done|unfinished)\b/.test(q)) out.push(rule("status", "is not", "DONE"));
+  (Object.keys(FIELDS) as Field[]).forEach((f) => {
+    if (f === "archived") return;
+    FIELDS[f].values.forEach((v) => {
+      const words = f === "assignee" ? [v.toLowerCase(), v.split(" ")[0].toLowerCase()] : [v.toLowerCase(), `${v.toLowerCase()}s`];
+      if (words.some((w) => new RegExp(`\\b${w}\\b`).test(q)) && !(f === "status" && out.length)) out.push(rule(f, FIELDS[f].ops[0], v));
+    });
+  });
+  return out;
+};
+
 /* Two rules state: Status is not Done AND (Tags has Bug OR Priority is Urgent) */
 const START = (): Item[] => [rule("status", "is not", "DONE"), { id: nid(), join: "or", rules: [rule("tags", "has", "Bug"), rule("priority", "is", "Urgent")] }];
 
@@ -132,6 +147,17 @@ export function ClickupFilterBuilder({ state = "Two rules" }: P) {
   const [rail, setRail] = useState("Home");
   const [open, setOpen] = useState(true);
   const [root, setRoot] = useState<Root>(() => ({ join: "and", items: state === "Empty" ? [] : START() }));
+  const [saved, setSaved] = useState(SAVED);
+  const [prompt, setPrompt] = useState("");
+  const [heard, setHeard] = useState("");
+  const ask = () => {
+    const items = fromPrompt(prompt);
+    setHeard(items.length ? "" : "No fields found in that. Try a status, tag, priority or name.");
+    if (items.length) {
+      setRoot({ join: "and", items });
+      setPrompt("");
+    }
+  };
   const shown = TASKS.filter((t) => all(t, root.join, root.items));
   const tasks: CuTask[] = shown.map((t) => ({ id: t.name, name: t.name, status: t.status, assignee: t.assignee, due: t.dueLabel === "—" ? undefined : t.dueLabel, priority: t.priority as CuTask["priority"] }));
   const count = root.items.reduce((n, x) => n + (isGroup(x) ? x.rules.length : 1), 0);
@@ -147,7 +173,14 @@ export function ClickupFilterBuilder({ state = "Two rules" }: P) {
           <CuLocationHeader crumbs={["Northwind", "Product"]} title="Sprint 14" meta={`${shown.length} of ${TASKS.length} tasks${count ? ` · ${count} filter${count > 1 ? "s" : ""}` : ""}`} />
           <Tabs defaultValue="list" className="flex min-h-0 flex-1 flex-col">
             <CuViewsBar views={VIEWS} shown={2} />
-            <Popover open={open} onOpenChange={setOpen}>
+            <Popover
+              open={open}
+              onOpenChange={(next, details) => {
+                // Picking from a rule's select moves focus out for a moment; an outside press or Escape still closes.
+                if (!next && details.reason === "focus-out") return details.cancel();
+                setOpen(next);
+              }}
+            >
               <div className="relative">
                 <CuViewToolbar
                   filterTrigger={
@@ -171,21 +204,41 @@ export function ClickupFilterBuilder({ state = "Two rules" }: P) {
                         <I name="chevronDown" size={14} />
                       </MenuTrigger>
                       <MenuContent align="end" className="min-w-44 text-sm">
-                        {SAVED.map((s) => (
+                        {saved.map((s) => (
                           <MenuItem key={s.name} onSelect={() => setRoot({ join: "and", items: s.items() })}>
                             {s.name}
                           </MenuItem>
                         ))}
                         <MenuSeparator />
-                        <MenuItem disabled={!count}>Save current filters…</MenuItem>
+                        <MenuItem
+                          disabled={!count}
+                          onSelect={() => {
+                            const items = root.items;
+                            setSaved((v) => [...v, { name: `My filters ${v.length - SAVED.length + 1}`, items: () => items }]);
+                          }}
+                        >
+                          Save current filters
+                        </MenuItem>
                       </MenuContent>
                     </Menu>
                   </div>
 
                   <InputGroup data-part="AI filter prompt" className="h-8 gap-2 bg-paper px-2">
                     <I name="sparkle" size={14} className="text-accent" />
-                    <Input aria-label="Ask AI to build filters" placeholder="Ask AI to build filters…" className="h-7 text-sm" />
+                    <Input
+                      aria-label="Ask AI to build filters"
+                      placeholder="Ask AI to build filters, e.g. urgent bugs for Jonas"
+                      value={prompt}
+                      onChange={(e) => setPrompt(e.currentTarget.value)}
+                      onKeyDown={(e) => e.key === "Enter" && prompt.trim() && ask()}
+                      className="h-7 text-sm"
+                    />
                   </InputGroup>
+                  {heard && (
+                    <p role="status" className="-mt-1 text-xs text-ink-3">
+                      {heard}
+                    </p>
+                  )}
 
                   {root.items.length === 0 ? (
                     <p className="flex items-center gap-2 rounded-(--radius-sm) border border-dashed border-line-strong px-3 py-4 text-sm text-ink-3">

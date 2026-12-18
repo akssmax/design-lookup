@@ -13,6 +13,9 @@ import { Menu, MenuContent, MenuItem, MenuItemIcon, MenuTrigger } from '@ui-sdk/
 import { Ava, Badge, Btn, I, INLINE, ISSUES, IconBtn, PriorityIcon, STATUS, btn, cx, prevent } from './_kit'
 import type { IconName, Tone } from './_kit'
 import { NavHeading, NavLink, OrgMark } from './_shell'
+import { useExampleTable } from './components/useExampleTable'
+import { SortHeader } from './components/SortHeader'
+import type { Row } from './data-table/rows'
 
 /* ── shared bits ──────────────────────────────────────────────────────── */
 
@@ -643,12 +646,15 @@ const CONTACTS = [
   { name: 'Sofia Rossi', title: 'COO', company: 'Rossi Imports', email: 'sofia@rossi.it', phone: '+39 02 5550 4471', stage: 'Lead', owner: 'Tomás Ortega' },
   { name: 'Kenji Mori', title: 'IT manager', company: 'Mori Systems', email: 'kenji@morisys.jp', phone: '+81 3 5550 7781', stage: 'Customer', owner: 'Sam Okafor' },
 ] as const
+const CONTACT_ROWS: Row[] = CONTACTS.map((c) => ({ id: c.name, ...c }))
+const CONTACT_COLS = [{ key: 'name' }, { key: 'company' }, { key: 'stage' }]
 
 /** Pattern as seen in HubSpot: Preview on a table row opens key properties, quick actions and activity. */
 export function HubspotRecordPreview() {
   const [open, setOpen] = useState(true)
   const [name, setName] = useState<string>(CONTACTS[0].name)
-  const c = CONTACTS.find((x) => x.name === name) ?? CONTACTS[0]
+  const t = useExampleTable(CONTACT_ROWS, { columns: CONTACT_COLS })
+  const c = (t.data.find((x) => x.id === name) ?? t.data[0]) as unknown as (typeof CONTACTS)[number]
   const quick: [IconName, string][] = [
     ['edit', 'Note'],
     ['mail', 'Email'],
@@ -660,34 +666,44 @@ export function HubspotRecordPreview() {
     <div className="relative flex h-full min-h-0 bg-surface">
       <Dialog open={open} onOpenChange={setOpen} modal={false}>
         <div className="flex min-w-0 flex-1 flex-col">
-          <PageBar title="Contacts" count="2,418 records">
-            <Btn size="sm" variant="primary">Create contact</Btn>
+          <PageBar title="Contacts" count={`${t.data.length} records`}>
+            <Btn
+              size="sm"
+              variant="primary"
+              onClick={() => {
+                const n = `New contact ${t.data.length - CONTACTS.length + 1}`
+                t.add({ id: n, name: n, title: 'Unknown title', company: 'Unassigned', email: 'new@contact.test', phone: '—', stage: 'Lead', owner: 'Sam Okafor' })
+                setName(n)
+                setOpen(true)
+              }}
+            >
+              Create contact
+            </Btn>
           </PageBar>
-          <table className="w-full table-fixed text-sm">
-            <thead className="border-b border-line text-left text-xs text-ink-3">
-              <tr className="h-8">
-                <th className="px-4 font-medium">Name</th>
-                <th className="hidden px-2 font-medium @lg:table-cell">Company</th>
-                <th className="hidden w-28 px-2 font-medium @md:table-cell">Stage</th>
-              </tr>
-            </thead>
-          </table>
           <div className="min-h-0 flex-1 overflow-auto">
             <table className="w-full table-fixed text-sm">
+              <thead className="sticky top-0 z-10 border-b border-line bg-surface text-left text-xs text-ink-3">
+                <tr className="h-8">
+                  <SortHeader t={t} k="name" label="Name" className="px-4 font-medium" />
+                  <SortHeader t={t} k="company" label="Company" className="hidden px-2 font-medium @lg:table-cell" />
+                  <SortHeader t={t} k="stage" label="Stage" className="hidden w-28 px-2 font-medium @md:table-cell" />
+                </tr>
+              </thead>
               <tbody className="divide-y divide-line">
-                {CONTACTS.map((r) => {
-                  const active = open && r.name === name
+                {t.shown.map((r) => {
+                  const rn = String(r.name)
+                  const active = open && rn === name
                   return (
-                    <tr key={r.name} data-active={active ? '' : undefined} className="group h-10 hover:bg-muted data-active:bg-muted">
+                    <tr key={r.id} data-active={active ? '' : undefined} className="group h-10 hover:bg-muted data-active:bg-muted">
                       <td className="relative px-4">
                         <span className="flex min-w-0 items-center gap-2">
-                          <Ava name={r.name} size="xs" />
-                          <span className="min-w-0 flex-1 truncate font-medium">{r.name}</span>
+                          <Ava name={rn} size="xs" />
+                          <span className="min-w-0 flex-1 truncate font-medium">{rn}</span>
                           <Btn
                             size="sm"
-                            aria-label={`Preview ${r.name}`}
+                            aria-label={`Preview ${rn}`}
                             onClick={() => {
-                              setName(r.name)
+                              setName(rn)
                               setOpen(true)
                             }}
                             className="absolute end-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 group-data-active:opacity-100 focus-visible:opacity-100"

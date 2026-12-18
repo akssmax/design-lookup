@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from '@ui-sdk/react/progress'
 import { Switch, SwitchThumb } from '@ui-sdk/react/switch'
+import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
 import { Ava, Badge, Btn, Card, I, IconBtn, PEOPLE, Spark, cx } from './_kit'
 import type { IconName } from './_kit'
 import { NavLink, OrgMark } from './_shell'
@@ -118,23 +119,51 @@ export function ContentShapedSkeleton() {
   )
 }
 
-const ROWS = [
-  ['INV-2041', 'Globex', '$4,800.00', 'Overdue', 'Dec 2'],
-  ['INV-2040', 'Initech', '$1,250.00', 'Paid', 'Dec 5'],
-  ['INV-2039', 'Acme Labs', '$12,400.00', 'Open', 'Dec 20'],
-  ['INV-2038', 'Globex', '$980.00', 'Paid', 'Nov 28'],
-  ['INV-2037', 'Umbrella Co', '$3,150.00', 'Overdue', 'Nov 30'],
-  ['INV-2036', 'Hooli', '$7,600.00', 'Open', 'Dec 22'],
-  ['INV-2035', 'Initech', '$2,040.00', 'Paid', 'Nov 21'],
-  ['INV-2034', 'Acme Labs', '$5,500.00', 'Open', 'Dec 29'],
-  ['INV-2033', 'Stark Freight', '$860.00', 'Paid', 'Nov 18'],
+type InvRow = { id: string; customer: string; amount: string; status: string; due: string }
+
+const ROWS: InvRow[] = [
+  { id: 'INV-2041', customer: 'Globex', amount: '$4,800.00', status: 'Overdue', due: 'Dec 2' },
+  { id: 'INV-2040', customer: 'Initech', amount: '$1,250.00', status: 'Paid', due: 'Dec 5' },
+  { id: 'INV-2039', customer: 'Acme Labs', amount: '$12,400.00', status: 'Open', due: 'Dec 20' },
+  { id: 'INV-2038', customer: 'Globex', amount: '$980.00', status: 'Paid', due: 'Nov 28' },
+  { id: 'INV-2037', customer: 'Umbrella Co', amount: '$3,150.00', status: 'Overdue', due: 'Nov 30' },
+  { id: 'INV-2036', customer: 'Hooli', amount: '$7,600.00', status: 'Open', due: 'Dec 22' },
+  { id: 'INV-2035', customer: 'Initech', amount: '$2,040.00', status: 'Paid', due: 'Nov 21' },
+  { id: 'INV-2034', customer: 'Acme Labs', amount: '$5,500.00', status: 'Open', due: 'Dec 29' },
+  { id: 'INV-2033', customer: 'Stark Freight', amount: '$860.00', status: 'Paid', due: 'Nov 18' },
 ]
 const STATUS_ICON: Record<string, IconName> = { Paid: 'checkCircle', Overdue: 'alert', Open: 'circle' }
+
+const skFeatures = tableFeatures({})
+const sk = createColumnHelper<typeof skFeatures, InvRow>()
+const SK_COLUMNS = sk.columns([
+  sk.accessor('id', { header: 'Invoice', cell: (c) => c.getValue() }),
+  sk.accessor('customer', { header: 'Customer', cell: (c) => c.getValue() }),
+  sk.accessor('amount', { header: 'Amount', cell: (c) => c.getValue() }),
+  sk.accessor('status', {
+    header: 'Status',
+    cell: (c) => (
+      <span className={cx('inline-flex items-center gap-1 text-xs', c.getValue() === 'Overdue' && 'font-semibold')}>
+        <I name={STATUS_ICON[c.getValue()]} size={12} /> {c.getValue()}
+      </span>
+    ),
+  }),
+  sk.accessor('due', { header: 'Due', cell: (c) => c.getValue() }),
+])
+/** One class set per column, shared by header and body cells so they line up. */
+const SK_CELL: Record<string, string> = {
+  id: 'w-24 px-4 text-start',
+  customer: 'truncate px-2 text-start',
+  amount: 'hidden w-28 px-2 text-end tabular-nums @sm:table-cell',
+  status: 'w-24 px-2 text-start',
+  due: 'hidden w-20 px-4 text-end @md:table-cell',
+}
+const SK_BONE: Record<string, string> = { id: 'w-16', customer: 'w-24', amount: 'ms-auto w-20', status: 'w-14', due: 'ms-auto w-10' }
 
 /** Variation: Table skeleton. Toolbar and headers are real; only the cells wait. */
 export function TableSkeleton() {
   const { loading, replay } = useLoad()
-  const widths = ['w-16', 'w-24', 'w-20', 'w-14', 'w-10']
+  const table = useTable({ features: skFeatures, columns: SK_COLUMNS, data: ROWS, getRowId: (r) => r.id })
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
       <ShimmerStyle />
@@ -148,36 +177,35 @@ export function TableSkeleton() {
       <div className="min-h-0 flex-1 overflow-auto" aria-busy={loading}>
         <table className="w-full table-fixed text-sm">
           <thead data-part="Real chrome" className="sticky top-0 bg-surface text-xs text-ink-3">
-            <tr className="h-8 border-b border-line">
-              <th className="w-24 px-4 text-start font-medium">Invoice</th>
-              <th className="px-2 text-start font-medium">Customer</th>
-              <th className="hidden w-28 px-2 text-end font-medium @sm:table-cell">Amount</th>
-              <th className="w-24 px-2 text-start font-medium">Status</th>
-              <th className="hidden w-20 px-4 text-end font-medium @md:table-cell">Due</th>
-            </tr>
+            {table.getHeaderGroups().map((g) => (
+              <tr key={g.id} className="h-8 border-b border-line">
+                {g.headers.map((h) => (
+                  <th key={h.id} scope="col" className={cx('align-middle font-medium', SK_CELL[h.column.id])}>
+                    <table.FlexRender header={h} />
+                  </th>
+                ))}
+              </tr>
+            ))}
           </thead>
           <tbody>
-            {ROWS.map((r, i) => (
-              <tr key={r[0]} className="h-9 border-b border-line">
-                {loading ? (
-                  widths.map((w, c) => (
-                    <td key={c} className={cx(c === 0 ? 'px-4' : c === 4 ? 'hidden px-4 @md:table-cell' : 'px-2', c === 2 && 'hidden @sm:table-cell')}>
-                      <Bone className={cx('h-2.5', c === 2 || c === 4 ? 'ms-auto' : '', i % 3 === 1 && c === 1 ? 'w-16' : w, 'max-w-full')} />
+            {table.getRowModel().rows.map((row, i) => (
+              <tr key={row.id} className="h-9 border-b border-line">
+                {row.getAllCells().map((cell) => {
+                  const id = cell.column.id
+                  return loading ? (
+                    <td key={cell.id} className={cx('align-middle', SK_CELL[id])}>
+                      <Bone className={cx('h-2.5 max-w-full', i % 3 === 1 && id === 'customer' ? 'w-16' : SK_BONE[id])} />
                     </td>
-                  ))
-                ) : (
-                  <>
-                    <td /* design-lint-ignore identifier set in mono, like code */ data-part="Loaded content" className="px-4 font-mono text-xs text-ink-2">{r[0]}</td>
-                    <td className="truncate px-2">{r[1]}</td>
-                    <td className="hidden px-2 text-end tabular-nums @sm:table-cell">{r[2]}</td>
-                    <td className="px-2">
-                      <span className={cx('inline-flex items-center gap-1 text-xs', r[3] === 'Overdue' && 'font-semibold')}>
-                        <I name={STATUS_ICON[r[3]]} size={12} /> {r[3]}
-                      </span>
+                  ) : (
+                    <td
+                      key={cell.id}
+                      data-part={id === 'id' ? 'Loaded content' : undefined}
+                      className={cx('align-middle', SK_CELL[id], id === 'id' && 'font-mono text-xs text-ink-2', id === 'due' && 'text-xs text-ink-3')} // design-lint-ignore identifier set in mono, like code
+                    >
+                      <table.FlexRender cell={cell} />
                     </td>
-                    <td className="hidden px-4 text-end text-xs text-ink-3 @md:table-cell">{r[4]}</td>
-                  </>
-                )}
+                  )
+                })}
               </tr>
             ))}
           </tbody>

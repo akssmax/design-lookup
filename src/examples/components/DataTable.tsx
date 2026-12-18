@@ -6,11 +6,12 @@
  * arrow keys between cells, Enter to edit. Skins set the --dt-* tokens; the layout follows its own width.
  */
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import type { ComponentProps, CSSProperties, KeyboardEvent, ReactNode } from 'react'
+import type { ComponentProps, CSSProperties, KeyboardEvent, PointerEvent, ReactNode } from 'react'
 import { byCell, createGridFocus, definePrimitive, selects } from '@ui-sdk/core'
 import type { GridCell } from '@ui-sdk/core'
 import { createParts } from '@ui-sdk/react/primitive'
 import { Checkbox, CheckboxGroup, CheckboxIndicator } from '@ui-sdk/react/checkbox'
+import { Button } from '@ui-sdk/react/button'
 import { Input } from '@ui-sdk/react/input'
 import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuItemIndicator, MenuTrigger } from '@ui-sdk/react/menu'
 import { Pagination, PaginationEllipsis, PaginationItem, PaginationLink, PaginationList, PaginationNext, PaginationPrevious } from '@ui-sdk/react/pagination'
@@ -18,10 +19,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Toolbar, ToolbarButton } from '@ui-sdk/react/toolbar'
 import { Btn, I, Tip, cx, prevent } from '../_kit'
 import type { IconName } from '../_kit'
+import { downloadCsv, useExampleTable } from './useExampleTable'
+import type { Sort, Table } from './useExampleTable'
 import type { Row } from '../data-table/rows'
 import '../skins/_base.css'
 
-export type { Row }
+export type { Row, Sort }
 export type Mode = 'wide' | 'medium' | 'compact'
 
 export type Col = {
@@ -43,14 +46,28 @@ export type Col = {
   icon?: IconName
   /** values for a header filter menu */
   filters?: string[]
-  cell?: (row: Row) => ReactNode
+  /** custom cell; the second argument acts on the table (update, remove, notify, edit) */
+  cell?: (row: Row, t: TableApi) => ReactNode
   /** the row's name: the link in linked tables, and the label for its checkbox */
   primary?: boolean
   /** summary bar value for the shown rows */
   total?: (rows: Row[]) => string
 }
 
-export type Action = { label: string; icon?: IconName; primary?: boolean; iconOnly?: boolean; menu?: string[] }
+/**
+ * A toolbar action. Clicks and menu items go to DataTable's `onAction`. Built in: `kind: 'columns'` is a show/hide
+ * columns menu, `'export'` downloads the shown rows as CSV, `'refresh'` puts the original rows back.
+ */
+export type Action = { label: string; icon?: IconName; primary?: boolean; iconOnly?: boolean; menu?: string[]; kind?: 'columns' | 'export' | 'refresh' }
+
+/** The table's state and actions, handed to `onAction`, custom cells, and `top` or `lead` when they are functions. */
+export type TableApi = Table & {
+  /** shows a short message in the corner; `undo` adds an Undo button for the last removal */
+  notify: (text: string, undo?: boolean) => void
+  /** opens the inline editor on one cell (needs `editor`) */
+  edit: (rowId: string, key: string) => void
+}
+type Slot = ReactNode | ((t: TableApi) => ReactNode)
 
 export type DataTableProps = {
   /** omit when nested in another skinned example */
@@ -64,13 +81,30 @@ export type DataTableProps = {
   title?: string
   description?: string
   /** rendered above the toolbar: status tabs, chips, a view bar */
-  top?: ReactNode
+  top?: Slot
   /** start of the toolbar, before search */
-  lead?: ReactNode
+  lead?: Slot
   search?: string
   actions?: Action[]
-  /** actions shown in place of the toolbar while rows are selected */
+  /** actions shown in place of the toolbar while rows are selected; Delete, Archive and Remove take the rows out, with undo */
   batch?: string[]
+  /**
+   * Runs toolbar actions, their menu items, batch actions (ids = the selection) and row menu items (ids = that row).
+   * Return text to show it as a message. Delete, Archive and Remove are built in and never reach it.
+   */
+  onAction?: (action: string, ids: string[], t: TableApi) => string | void
+  /** what one row is called in messages, e.g. ['server', 'servers'] */
+  noun?: [string, string]
+  /** sorted like this at first */
+  initialSort?: Sort
+  /** a filter kept outside the table (tabs, chips, a list view), so edits and removals survive it; keep it stable */
+  where?: (row: Row) => boolean
+  /** filters kept outside the table (chips, tabs): counted in the filter summary and cleared by Clear all */
+  outerFilters?: { count: number; clear: () => void }
+  /** column widths can be dragged, or changed with the arrow keys on the handle */
+  resize?: boolean
+  /** a colour stripe at the start of each row (with `numbers`) */
+  rowTone?: (row: Row) => 'neutral' | 'success' | 'warning' | 'critical' | 'info' | undefined
   select?: boolean
   expand?: (row: Row) => ReactNode
   pageSize?: number
@@ -182,60 +216,102 @@ function Box({ label, value, parent }: { label: string; value?: string; parent?:
   )
 }
 
-const num = (v: string | number) => (typeof v === 'number' ? v : Number(String(v).replace(/[$,%\s]|days|GB|vCPU/g, '')))
-function compare(a: string | number, b: string | number) {
-  const x = num(a)
-  const y = num(b)
-  return Number.isFinite(x) && Number.isFinite(y) ? x - y : String(a).localeCompare(String(b))
+/** Drag, or focus and press the arrow keys, to change a column's width. */
+/** CSS width ("7.5rem", "120px") as px, for the engine's starting column size. */
+const px = (w?: string) => (!w ? undefined : w.endsWith('rem') ? parseFloat(w) * 16 : w.endsWith('px') ? parseFloat(w) : undefined)
+
+/** Drag (TanStack's resize handler, mouse and touch), or focus and press the arrow keys, to change a column's width. */
+function ResizeHandle({ label, onDrag, onResize }: { label: string; onDrag?: (e: unknown) => void; onResize: (px: number) => void }) {
+  const width = (el: HTMLElement) => (el.closest('th') as HTMLElement).getBoundingClientRect().width
+  return (
+    <span
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={`Resize ${label}`}
+      tabIndex={0}
+      data-part="Column resize handle"
+      onClick={(e) => e.stopPropagation()}
+      onMouseDown={(e) => {
+        e.stopPropagation()
+        onDrag?.(e)
+      }}
+      onTouchStart={(e) => {
+        e.stopPropagation()
+        onDrag?.(e)
+      }}
+      onKeyDown={(e) => {
+        const step = e.key === 'ArrowRight' ? 16 : e.key === 'ArrowLeft' ? -16 : 0
+        if (!step) return
+        e.preventDefault()
+        e.stopPropagation()
+        onResize(width(e.currentTarget) + step * (getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1))
+      }}
+      className="absolute inset-y-0 end-0 z-10 w-2 cursor-col-resize touch-none after:absolute after:inset-y-2 after:end-0 after:w-0.5 after:rounded-full hover:after:bg-(--accent) focus-visible:after:bg-(--accent) focus-visible:outline-none"
+    />
+  )
 }
 
 /* ── Table ───────────────────────────────────────────────────────────── */
 
 export function DataTable(p: DataTableProps) {
-  const { columns, state, pageSize: initialSize = 10, pager, groupBy } = p
+  const { state, pageSize: initialSize = 10, pager, groupBy } = p
   const [ref, mode] = useWidth()
-  const primary = columns.find((c) => c.primary) ?? columns[0]
 
-  const [data, setData] = useState(p.rows)
-  useEffect(() => setData(p.rows), [p.rows])
-  const [query, setQuery] = useState('')
-  const [sort, setSort] = useState<{ key: string; dir: 'ascending' | 'descending' } | null>(null)
-  const [colFilters, setColFilters] = useState<Record<string, string[]>>({})
-  const [page, setPage] = useState(1)
-  const [size, setSize] = useState(initialSize)
-  const [selected, setSelected] = useState<string[]>([])
-  const [open, setOpen] = useState<string[]>([])
+  // TanStack Table (through useExampleTable) owns sorting, filters, search, paging, selection, visibility, sizing and expanding.
+  const searchKeys = useMemo(() => p.columns.map((c) => c.key), [p.columns])
+  const engineCols = useMemo(() => p.columns.map((c) => ({ key: c.key, width: px(c.width) })), [p.columns])
+  const t0 = useExampleTable(p.rows, { columns: engineCols, searchKeys, sort: p.initialSort, pageSize: pager ? initialSize : undefined, groupBy, where: p.where })
+  const { query, sort, shown, paged, selected, setSelected, page, size, hidden: hiddenCols, widths } = t0
+  // Hidden columns drop out; resized columns take their new width.
+  const columns = useMemo(
+    () => p.columns.filter((c) => !hiddenCols.includes(c.key)).map((c) => (widths[c.key] ? { ...c, width: `${widths[c.key]}px` } : c)),
+    [p.columns, hiddenCols, widths],
+  )
+  const primary = columns.find((c) => c.primary) ?? columns[0]
   const [edits, setEdits] = useState<Record<string, string>>({})
   const [editing, setEditing] = useState<string | null>(null)
   const [folded, setFolded] = useState<string[]>([])
+  const [notice, setNotice] = useState<{ text: string; undo?: boolean } | null>(null)
 
-  const shown = useMemo(() => {
-    let r = data
-    const q = query.trim().toLowerCase()
-    if (q)
-      r = r.filter((row) =>
-        columns.some((c) =>
-          String(row[c.key] ?? '')
-            .toLowerCase()
-            .includes(q),
-        ),
-      )
-    for (const [k, vals] of Object.entries(colFilters)) if (vals.length) r = r.filter((row) => vals.includes(String(row[k])))
-    if (sort) r = [...r].sort((a, b) => compare(a[sort.key], b[sort.key]) * (sort.dir === 'ascending' ? 1 : -1))
-    if (groupBy) {
-      const order = [...new Set(r.map((row) => String(row[groupBy])))]
-      r = [...r].sort((a, b) => order.indexOf(String(a[groupBy])) - order.indexOf(String(b[groupBy])))
+  const t: TableApi = {
+    ...t0,
+    notify: (text, undo) => setNotice({ text, undo }),
+    edit: (rowId, key) => setEditing(`${rowId}:${key}`),
+  }
+  const [one, many] = p.noun ?? ['row', 'rows']
+  const count = (n: number) => `${n} ${n === 1 ? one : many}`
+
+  const filterCount = Object.values(t.filters).reduce((n, v) => n + v.length, 0) + (p.outerFilters?.count ?? 0)
+  const clearAll = () => {
+    t.clearAll()
+    p.outerFilters?.clear()
+  }
+
+  /** Batch actions, toolbar actions and row menu items all land here. */
+  const run = (label: string, ids: string[], kind?: Action['kind']) => {
+    const verb = /^(Delete|Archive|Remove)\b/i.exec(label)?.[1]
+    if (verb && ids.length) {
+      const n = t.remove(ids)
+      return setNotice({ text: `${count(n)} ${verb.toLowerCase().replace(/e?$/, 'ed')}`, undo: true })
     }
-    return r
-  }, [data, query, colFilters, sort, groupBy, columns])
-
-  const paged = pager ? shown.slice((page - 1) * size, page * size) : shown
-  useEffect(() => setPage(1), [query, colFilters, size, p.rows])
+    if (kind === 'export' || /^Export\b/.test(label)) {
+      const list = ids.length ? shown.filter((r) => ids.includes(r.id)) : shown
+      downloadCsv(`${p.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`, list, columns.filter((c) => list[0] && c.key in list[0]))
+      return setNotice({ text: `Exported ${count(list.length)} as CSV` })
+    }
+    if (kind === 'refresh') {
+      t.reset()
+      setEdits({})
+      return setNotice({ text: 'Up to date' })
+    }
+    const text = p.onAction?.(label, ids, t)
+    if (text) setNotice({ text })
+  }
 
   // The `state` prop picks what the example shows first.
   useEffect(() => {
     setSelected(state === 'Selected' ? paged.slice(0, 2).map((r) => r.id) : [])
-    setOpen(state === 'Expanded' && paged[0] ? [paged[0].id] : [])
+    t0.setOpen(state === 'Expanded' && paged[0] ? [paged[0].id] : [])
     const ec = columns.find((c) => c.edit)
     setEdits(state === 'Editing' && ec && paged[0] ? { [`${paged[0].id}:${ec.key}`]: ec.key === 'stage' ? 'Negotiation' : String(paged[0][ec.key]) } : {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -276,11 +352,14 @@ export function DataTable(p: DataTableProps) {
     return { style: c?.width ? { width: c.width, minWidth: c.width } : undefined, part: frozen && c ? 'Scrolling columns' : undefined }
   }
 
+  const wasActive = useRef(false)
   const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
   // After an edit, focus goes back to the cell (grid style) or to its pencil, which exists again only after the re-render.
   const refocus = (cell?: HTMLElement | null) => requestAnimationFrame(() => (p.grid ? cell : cell?.querySelector<HTMLElement>('[data-dt-pencil]'))?.focus())
   const commit = (id: string, v: string, cell?: HTMLElement | null) => {
-    setEdits((e) => ({ ...e, [id]: v }))
+    const [rowId, key] = id.split(':')
+    if (p.grid) t.updateData(rowId, key, v)
+    else setEdits((e) => ({ ...e, [id]: v }))
     setEditing(null)
     refocus(cell)
   }
@@ -302,7 +381,7 @@ export function DataTable(p: DataTableProps) {
           }}
         />
       )
-    const shownValue = c.cell ? c.cell({ ...row, [c.key]: value(row, c.key) }) : value(row, c.key)
+    const shownValue = c.cell ? c.cell({ ...row, [c.key]: value(row, c.key) }, t) : value(row, c.key)
     if (c.primary && p.rowLink)
       return (
         <a href="#" onClick={prevent} data-part="Row click target" data-dt-target="" className="font-semibold text-(--dt-link) hover:underline focus-visible:underline">
@@ -324,6 +403,17 @@ export function DataTable(p: DataTableProps) {
       )
     return <span className="block truncate">{shownValue}</span>
   }
+
+  const emptyNote = (
+    <span className="flex flex-col items-center gap-3">
+      {p.empty ?? 'No results. Try other filters or a different search.'}
+      {(filterCount > 0 || query.trim()) && state !== 'Empty' && (
+        <Btn size="sm" onClick={clearAll}>
+          {filterCount ? 'Clear filters' : 'Clear search'}
+        </Btn>
+      )}
+    </span>
+  )
 
   /* Header */
   const header = (
@@ -357,11 +447,12 @@ export function DataTable(p: DataTableProps) {
               style={s.style}
               className={cx(
                 'top-0 border-b border-(--dt-line) bg-(--dt-head-bg) px-(--dt-pad) text-start text-(length:--dt-head-font) font-(--dt-head-weight) whitespace-nowrap text-(--dt-head-ink)',
-                s.style?.position ? 'z-20' : 'z-10',
+                s.style?.position ? 'z-20' : 'relative z-10',
                 p.lines === 'all' && 'border-e',
                 c.align === 'end' && 'text-end',
               )}
             >
+              {p.resize && <ResizeHandle label={c.label} onDrag={t.resizeHandler(c.key)} onResize={(n) => t.setWidth(c.key, n)} />}
               <span className={cx('flex items-center gap-1', c.align === 'end' && 'justify-end')}>
                 {c.icon && <I name={c.icon} size={14} className="text-(--ink-3)" />}
                 {c.sort ? (
@@ -369,7 +460,7 @@ export function DataTable(p: DataTableProps) {
                     type="button"
                     data-nav-plain=""
                     data-dt-target=""
-                    onClick={() => setSort(dir === 'ascending' ? { key: c.key, dir: 'descending' } : dir === 'descending' ? null : { key: c.key, dir: 'ascending' })}
+                    onClick={() => t.toggleSort(c.key)}
                     className="group/sort -mx-1 inline-flex! h-7! items-center gap-1 rounded-(--radius-sm) px-1! font-[inherit]! hover:bg-(--dt-hover)"
                   >
                     {c.label}
@@ -385,8 +476,8 @@ export function DataTable(p: DataTableProps) {
                 {c.filters && p.colFilter && (
                   <p.colFilter
                     column={c}
-                    chosen={colFilters[c.key] ?? []}
-                    onToggle={(v, checked) => setColFilters((f) => ({ ...f, [c.key]: checked ? [...(f[c.key] ?? []), v] : (f[c.key] ?? []).filter((x) => x !== v) }))}
+                    chosen={t.filters[c.key] ?? []}
+                    onToggle={(v, checked) => t.toggleFilter(c.key, v, checked)}
                   />
                 )}
               </span>
@@ -407,7 +498,7 @@ export function DataTable(p: DataTableProps) {
   let gridRow = -1
   const bodyRow = (row: Row, index: number) => {
     const sel = selected.includes(row.id)
-    const isOpen = open.includes(row.id)
+    const isOpen = t.isOpen(row.id)
     gridRow += 1
     const r = gridRow
     const at = (col: number) => (p.grid ? { row: r, col } : undefined)
@@ -453,6 +544,11 @@ export function DataTable(p: DataTableProps) {
                   {sel && <I name="check" size={10} strokeWidth={3} />}
                 </span>
                 {index + 1}
+                {p.rowTone?.(row) && (
+                  <span data-tone={p.rowTone(row)} aria-hidden="true" className="ms-auto h-5 w-1 shrink-0 overflow-hidden rounded-full">
+                    <span className="block size-full bg-current" />
+                  </span>
+                )}
               </span>
             </Cell>
           )}
@@ -465,7 +561,7 @@ export function DataTable(p: DataTableProps) {
                 aria-expanded={isOpen}
                 aria-controls={`${row.id}-more`}
                 aria-label={`Details for ${name}`}
-                onClick={() => setOpen((o) => toggle(o, row.id))}
+                onClick={() => t.toggleOpen(row.id)}
                 className="grid size-7! place-items-center rounded-(--radius-sm) hover:bg-(--dt-hover)"
               >
                 <I name={isOpen ? 'chevronDown' : 'chevronRight'} size={16} />
@@ -491,6 +587,8 @@ export function DataTable(p: DataTableProps) {
                 data-edited={edited || undefined}
                 style={s.style}
                 onDoubleClick={p.grid && p.editor && c.edit ? () => setEditing(id) : undefined}
+                onPointerDownCapture={p.grid && c.edit ? (e: PointerEvent) => (wasActive.current = (e.currentTarget as HTMLElement).hasAttribute('data-active')) : undefined}
+                onClick={p.grid && p.editor && c.edit ? () => wasActive.current && editing !== id && setEditing(id) : undefined}
                 onKeyDown={
                   p.grid && p.editor && c.edit
                     ? (e: KeyboardEvent) => {
@@ -516,7 +614,7 @@ export function DataTable(p: DataTableProps) {
           })}
           {p.rowMenu && (
             <td data-part="Row overflow menu" className="border-b border-(--dt-line) bg-(--dt-cell) pe-2 text-end">
-              <Menu>
+              <Menu onAction={(m: string) => run(m, [row.id])}>
                 <MenuTrigger
                   data-nav-plain=""
                   data-dt-target=""
@@ -566,7 +664,7 @@ export function DataTable(p: DataTableProps) {
     <tbody>
       <tr>
         <td colSpan={colCount} className="h-40 border-b border-(--dt-line) text-center text-(length:--dt-font) text-(--ink-3)">
-          {p.empty ?? 'No results. Try other filters or a different search.'}
+          {emptyNote}
         </td>
       </tr>
     </tbody>
@@ -613,7 +711,7 @@ export function DataTable(p: DataTableProps) {
             style={stick(c.key, c).style}
             className={cx('sticky bottom-0 border-t border-(--dt-line) bg-(--dt-head-bg) px-(--dt-pad)', stick(c.key, c).style?.position ? 'z-20' : 'z-10', c.align === 'end' && 'text-end')}
           >
-            {i === 0 ? `${rows.length} records` : c.total?.(rows)}
+            {i === 0 ? `${rows.length} records${selected.length ? ` · ${selected.length} selected` : ''}` : c.total?.(rows)}
           </td>
         ))}
       </tr>
@@ -643,20 +741,81 @@ export function DataTable(p: DataTableProps) {
     </table>
   )
 
+  const slot = (x: Slot) => (typeof x === 'function' ? x(t) : x)
+  const leadNode = slot(p.lead)
   const Bar = p.toolbar
-  const toolbar = Bar && (p.search || p.actions || p.lead || p.batch) && (
+  const toolbar = Bar && (p.search || p.actions || leadNode || (p.batch && selected.length > 0)) && (
     <Bar
       label={p.label}
       search={p.search}
       actions={p.actions}
-      lead={p.lead}
+      lead={leadNode}
       batch={p.batch}
       selected={selected.length}
       onClearSelection={() => setSelected([])}
       query={query}
-      onQuery={setQuery}
+      onQuery={t.setQuery}
       mode={mode}
+      onAction={(label, kind) => run(label, [], kind)}
+      onBatch={(label) => run(label, selected)}
+      columnsMenu={{ columns: p.columns, hidden: hiddenCols, onToggle: (key, on) => t.setColumnVisible(key, on) }}
     />
+  )
+
+  // Header filter values (and outside filters) chosen: a summary with one-click removal and Clear all.
+  const chips = Object.entries(t.filters).flatMap(([key, vals]) => vals.map((v) => ({ key, v, label: p.columns.find((c) => c.key === key)?.label ?? key })))
+  const filterBar = chips.length + (p.outerFilters?.count ?? 0) > 0 && state !== 'Empty' && (
+    <div data-part="Active filters" className="flex min-h-10 shrink-0 flex-wrap items-center gap-2 border-b border-(--dt-line) bg-(--dt-toolbar-bg) px-(--dt-pad) py-1.5 text-xs text-(--ink-2)">
+      <span className="font-medium text-(--ink)">
+        {filterCount} filter{filterCount > 1 ? 's' : ''}
+      </span>
+      {chips.map((f) => (
+        <Button
+          key={f.key + f.v}
+          data-nav-plain=""
+          aria-label={`Remove filter ${f.label}: ${f.v}`}
+          onClick={() => t.toggleFilter(f.key, f.v, false)}
+          className="inline-flex! h-6! items-center gap-1 rounded-full border-0! bg-(--muted) px-2! text-xs text-(--ink) hover:bg-(--dt-hover)"
+        >
+          <span className="text-(--ink-3)">{f.label}:</span> {f.v}
+          <I name="x" size={12} />
+        </Button>
+      ))}
+      <Button data-nav-plain="" onClick={clearAll} className="ms-auto inline-flex! h-6! items-center rounded-(--radius-sm) border-0! bg-transparent px-1.5! text-xs font-medium text-(--dt-link) hover:underline">
+        Clear all
+      </Button>
+    </div>
+  )
+
+  // Messages after an action, with Undo after a removal. They go away on their own.
+  useEffect(() => {
+    if (!notice) return
+    const id = setTimeout(() => setNotice(null), 8000)
+    return () => clearTimeout(id)
+  }, [notice])
+  const toast = notice && (
+    <div
+      role="status"
+      data-part="Undo toast"
+      className="absolute start-3 end-3 bottom-3 z-30 ms-auto flex w-fit max-w-full items-center gap-3 rounded-(--radius) bg-(--ink) py-1.5 ps-3 pe-1.5 text-sm text-(--paper) shadow-lg"
+    >
+      <span className="truncate">{notice.text}</span>
+      {notice.undo && t.canUndo && (
+        <Button
+          data-nav-plain=""
+          onClick={() => {
+            t.undo()
+            setNotice(null)
+          }}
+          className="inline-flex! h-7! shrink-0 items-center rounded-(--radius-sm) border-0! bg-transparent px-2! font-semibold text-(--paper) underline hover:no-underline"
+        >
+          Undo
+        </Button>
+      )}
+      <Button data-nav-plain="" aria-label="Dismiss" onClick={() => setNotice(null)} className="grid size-7! shrink-0 place-items-center rounded-(--radius-sm) border-0! bg-transparent text-(--paper) opacity-80 hover:opacity-100">
+        <I name="x" size={14} />
+      </Button>
+    </div>
   )
 
   const saveBar = p.editor && editCount > 0 && (
@@ -667,7 +826,7 @@ export function DataTable(p: DataTableProps) {
         setEditing(null)
       }}
       onSave={() => {
-        setData((d) =>
+        t.setData((d) =>
           d.map((row) => ({
             ...row,
             ...Object.fromEntries(
@@ -684,11 +843,11 @@ export function DataTable(p: DataTableProps) {
 
   const total = state === 'Empty' ? 0 : shown.length
   const Pager = pager
-  const footer = Pager && !loading && <Pager label={p.label} total={total} page={page} size={size} sizes={p.sizes} mode={mode} onPage={setPage} onSize={setSize} />
+  const footer = Pager && !loading && <Pager label={p.label} total={total} page={page} size={size} sizes={p.sizes} mode={mode} onPage={t.setPage} onSize={t.setSize} />
 
   const inner = (
     <>
-      {p.top}
+      {slot(p.top)}
       {p.title && (
         <header data-part="Table title" className="shrink-0 bg-(--dt-toolbar-bg) px-(--dt-pad) pt-4 pb-3">
           <h2 className="text-xl text-(--ink)">{p.title}</h2>
@@ -696,8 +855,14 @@ export function DataTable(p: DataTableProps) {
         </header>
       )}
       {toolbar}
-      <div role="region" aria-label={p.label} tabIndex={0} className="relative min-h-0 flex-1 overflow-auto bg-(--dt-bg) outline-offset-[-2px]">
-        {stacked && p.stack ? <p.stack label={p.label} rows={rows} columns={columns} primary={primary} select={p.select} selected={selected} content={content} /> : table}
+      {filterBar}
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <div role="region" aria-label={p.label} tabIndex={0} className="relative min-h-0 flex-1 overflow-auto bg-(--dt-bg) outline-offset-[-2px]">
+          {stacked && p.stack && rows.length === 0 && !loading ? (
+            <p className="grid h-40 place-items-center text-center text-(length:--dt-font) text-(--ink-3)">{emptyNote}</p>
+          ) : stacked && p.stack ? <p.stack label={p.label} rows={rows} columns={columns} primary={primary} select={p.select} selected={selected} content={content} /> : table}
+        </div>
+        {toast}
       </div>
       {saveBar}
       {footer}
@@ -872,9 +1037,14 @@ export function PagerSimple(p: PagerProps) {
 
 /** Optional part: numbered pages with a rows-per-page picker. Pass it as DataTable's `pager`. */
 export function PagerNumbered(p: PagerProps) {
+  const [from, to] = span(p)
   return (
     <PagerFrame {...p}>
-      {p.mode !== 'compact' && <span className="me-auto">Total {p.total} items</span>}
+      {p.mode !== 'compact' && (
+        <span aria-live="polite" className="me-auto">
+          {from}–{to} of {p.total} items
+        </span>
+      )}
       <PaginationList className="flex items-center gap-1">
         {({ items }) => (
           <>
@@ -914,11 +1084,17 @@ export type ToolbarProps = {
   query: string
   onQuery: (q: string) => void
   mode: Mode
+  /** an action, or one of its menu items, was chosen */
+  onAction?: (label: string, kind?: Action['kind']) => void
+  /** a batch action was chosen */
+  onBatch?: (label: string) => void
+  /** for an action with kind 'columns' */
+  columnsMenu?: { columns: Col[]; hidden: string[]; onToggle: (key: string, on: boolean) => void }
 }
 export type ToolbarPart = (p: ToolbarProps) => ReactNode
 
 /** Optional part: search, actions and leading controls, swapped for the batch bar while rows are selected. Pass it as DataTable's `toolbar`. */
-export function DataTableToolbar({ label, search, actions, lead, batch, selected, onClearSelection, query, onQuery, mode }: ToolbarProps) {
+export function DataTableToolbar({ label, search, actions, lead, batch, selected, onClearSelection, query, onQuery, mode, onAction, onBatch, columnsMenu }: ToolbarProps) {
   const batchOn = batch && selected > 0
   return batchOn ? (
     <div data-part="Table toolbar" data-dt-batch="" className="flex h-(--dt-toolbar) shrink-0 items-center gap-2 bg-(--dt-batch) ps-(--dt-pad) text-(--dt-batch-ink)">
@@ -927,7 +1103,7 @@ export function DataTableToolbar({ label, search, actions, lead, batch, selected
       </span>
       <Toolbar aria-label="Batch actions" className="flex h-full items-center">
         {batch!.map((b) => (
-          <ToolbarButton key={b} data-nav-plain="" className="h-full! px-4! text-sm hover:bg-(--dt-batch-hover)">
+          <ToolbarButton key={b} data-nav-plain="" onClick={() => onBatch?.(b)} className="h-full! px-4! text-sm hover:bg-(--dt-batch-hover)">
             {b}
           </ToolbarButton>
         ))}
@@ -956,8 +1132,31 @@ export function DataTableToolbar({ label, search, actions, lead, batch, selected
       {actions && (
         <Toolbar aria-label={`${label} actions`} className={cx('flex items-center gap-1', !search && 'ms-auto')}>
           {actions.map((a) =>
-            a.menu ? (
-              <Menu key={a.label}>
+            a.kind === 'columns' && columnsMenu ? (
+              <Menu key={a.label} onCheckedChange={(on, d) => columnsMenu.onToggle(String(d.value), on)}>
+                <Tip label={a.label}>
+                  <ToolbarButton
+                    render={<MenuTrigger />}
+                    aria-label={a.label}
+                    data-nav-plain=""
+                    className="grid size-(--dt-control)! place-items-center rounded-(--radius-sm) text-(--ink-2) hover:bg-(--dt-hover) hover:text-(--ink)"
+                  >
+                    <I name={a.icon ?? 'table'} size={16} />
+                  </ToolbarButton>
+                </Tip>
+                <MenuContent className="min-w-48">
+                  {columnsMenu.columns.map((c) => (
+                    <MenuCheckboxItem key={c.key} value={c.key} checked={!columnsMenu.hidden.includes(c.key)} disabled={c.primary}>
+                      <MenuItemIndicator keepMounted>
+                        <I name="check" size={14} />
+                      </MenuItemIndicator>
+                      {c.label}
+                    </MenuCheckboxItem>
+                  ))}
+                </MenuContent>
+              </Menu>
+            ) : a.menu ? (
+              <Menu key={a.label} onAction={(m: string) => onAction?.(m)}>
                 <ToolbarButton
                   render={<MenuTrigger />}
                   className={cx('inline-flex h-(--dt-control) items-center gap-1.5 rounded-(--radius-sm) px-2.5 text-sm', a.primary && 'border-(--accent) bg-(--accent) text-(--accent-ink)')}
@@ -979,6 +1178,7 @@ export function DataTableToolbar({ label, search, actions, lead, batch, selected
                 <ToolbarButton
                   aria-label={a.label}
                   data-nav-plain=""
+                  onClick={() => onAction?.(a.label, a.kind)}
                   className="grid size-(--dt-control)! place-items-center rounded-(--radius-sm) text-(--ink-2) hover:bg-(--dt-hover) hover:text-(--ink)"
                 >
                   <I name={a.icon ?? 'more'} size={16} />
@@ -987,6 +1187,7 @@ export function DataTableToolbar({ label, search, actions, lead, batch, selected
             ) : (
               <ToolbarButton
                 key={a.label}
+                onClick={() => onAction?.(a.label, a.kind)}
                 className={cx(
                   'inline-flex h-(--dt-control) min-w-(--dt-control) items-center justify-center gap-1.5 rounded-(--radius-sm) text-sm font-medium',
                   mode === 'compact' && a.icon ? 'px-0' : 'px-3',
@@ -1097,3 +1298,10 @@ export function DataTableColumnFilter({ column: c, chosen, onToggle }: ColFilter
     </Menu>
   )
 }
+
+/** The shared renderer under its engine-facing name: `<TableView>` is DataTable (ui-sdk markup, TanStack state). */
+export const TableView = DataTable
+export { useExampleTable } from './useExampleTable'
+export type { Table as ExampleTable } from './useExampleTable'
+
+export { SortHeader } from './SortHeader'

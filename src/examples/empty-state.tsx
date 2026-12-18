@@ -2,9 +2,13 @@ import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Input } from '@ui-sdk/react/input'
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs'
-import { Ava, Badge, Btn, I, IconBtn, cx, prevent } from './_kit'
+import { Menu, MenuCheckboxItem, MenuContent, MenuItemIndicator, MenuTrigger } from '@ui-sdk/react/menu'
+import { Ava, Badge, Btn, I, IconBtn, btn, cx, prevent } from './_kit'
 import type { IconName } from './_kit'
 import { NavLink, OrgMark } from './_shell'
+import { useExampleTable } from './components/useExampleTable'
+import type { Row } from './data-table/rows'
+import { SortHeader } from './components/SortHeader'
 import './skins/shopify.css'
 
 /* ── shared bits ──────────────────────────────────────────────────────── */
@@ -172,7 +176,7 @@ export function FirstRun() {
   )
 }
 
-const INVOICES = [
+const INVOICES: Row[] = [
   { id: 'INV-2041', customer: 'Globex', amount: '$4,800.00', status: 'Overdue', due: 'Dec 2' },
   { id: 'INV-2040', customer: 'Initech', amount: '$1,250.00', status: 'Paid', due: 'Dec 5' },
   { id: 'INV-2039', customer: 'Acme Labs', amount: '$12,400.00', status: 'Open', due: 'Dec 20' },
@@ -183,50 +187,45 @@ const INVOICES = [
   { id: 'INV-2034', customer: 'Acme Labs', amount: '$5,500.00', status: 'Open', due: 'Dec 29' },
 ]
 
-type Filter = { key: 'status' | 'customer'; label: string; value: string }
+const INVOICE_COLS = ['id', 'customer', 'amount', 'status', 'due'].map((key) => ({ key }))
+const INVOICE_SEARCH = ['id', 'customer']
+const INVOICE_LABEL: Record<string, string> = { status: 'Status', customer: 'Customer' }
+const START = { status: ['Overdue'], customer: ['Globex'] }
 
-function FilterChip({ f, onRemove }: { f: Filter; onRemove: () => void }) {
+function FilterChip({ label, value, onRemove }: { label: string; value: string; onRemove: () => void }) {
   return (
-    <span className="inline-flex h-7 items-center gap-1 rounded-full border border-line-strong bg-surface ps-2.5 pe-0.5 text-xs">
-      <span className="text-ink-3">{f.label}:</span>
-      <span className="font-medium">{f.value}</span>
-      <IconBtn size="sm" icon="x" label={`Remove ${f.label} filter`} className="size-6 rounded-full" onClick={onRemove} />
+    <span className="inline-flex h-7 max-w-full items-center gap-1 rounded-full border border-line-strong bg-surface ps-2.5 pe-0.5 text-xs">
+      <span className="shrink-0 text-ink-3">{label}:</span>
+      <span title={value} className="min-w-0 truncate font-medium">
+        {value}
+      </span>
+      <IconBtn size="sm" icon="x" label={`Remove ${label} filter`} className="size-6 shrink-0 rounded-full" onClick={onRemove} />
     </span>
   )
 }
 
 /** Variation: No results. The table chrome stays; the empty body says what to change. */
 export function NoResults() {
-  const [query, setQuery] = useState('retainer')
-  const [filters, setFilters] = useState<Filter[]>([
-    { key: 'status', label: 'Status', value: 'Overdue' },
-    { key: 'customer', label: 'Customer', value: 'Globex' },
-  ])
-  const q = query.trim().toLowerCase()
-  const rows = INVOICES.filter(
-    (r) =>
-      (!q || `${r.id} ${r.customer}`.toLowerCase().includes(q)) &&
-      filters.every((f) => (f.key === 'status' ? r.status === f.value : r.customer === f.value)),
-  )
-  const clearAll = () => {
-    setQuery('')
-    setFilters([])
-  }
+  const t = useExampleTable(INVOICES, { columns: INVOICE_COLS, searchKeys: INVOICE_SEARCH, filter: START, query: 'retainer' })
+  const chips = Object.entries(t.filters).flatMap(([key, vals]) => vals.map((value) => ({ key, label: INVOICE_LABEL[key] ?? key, value })))
+  const q = t.query.trim()
   return (
     <AppFrame
       header={
         <div className="flex flex-col gap-2 px-4 py-2.5">
           <div className="flex items-center gap-2">
             <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">Invoices</h2>
-            <span className="text-xs text-ink-3">{rows.length} of {INVOICES.length}</span>
+            <span aria-live="polite" className="text-xs text-ink-3">
+              {t.shown.length} of {t.data.length}
+            </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative w-full @sm:w-56">
               <I name="search" size={14} className="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-ink-3" />
-              <Input aria-label="Search invoices" value={query} onValueChange={setQuery} placeholder="Search invoices" className="h-7 ps-8 text-sm" />
+              <Input aria-label="Search invoices" value={t.query} onValueChange={t.setQuery} placeholder="Search invoices" className="h-7 ps-8 text-sm" />
             </div>
-            {filters.map((f) => (
-              <FilterChip key={f.key} f={f} onRemove={() => setFilters((fs) => fs.filter((x) => x.key !== f.key))} />
+            {chips.map((f) => (
+              <FilterChip key={f.key + f.value} label={f.label} value={f.value} onRemove={() => t.toggleFilter(f.key, f.value, false)} />
             ))}
           </div>
         </div>
@@ -235,15 +234,15 @@ export function NoResults() {
       <table className="w-full table-fixed text-sm">
         <thead className="text-xs text-ink-3">
           <tr className="h-8 border-b border-line text-start">
-            <th className="w-24 px-4 text-start font-medium">Invoice</th>
-            <th className="px-2 text-start font-medium">Customer</th>
-            <th className="hidden w-24 px-2 text-end font-medium @sm:table-cell">Amount</th>
-            <th className="w-20 px-2 text-start font-medium">Status</th>
-            <th className="hidden w-16 px-4 text-end font-medium @md:table-cell">Due</th>
+            <SortHeader t={t} k="id" label="Invoice" className="w-24 px-4 font-medium" />
+            <SortHeader t={t} k="customer" label="Customer" className="px-2 font-medium" />
+            <SortHeader t={t} k="amount" label="Amount" align="end" className="hidden w-24 px-2 font-medium @sm:table-cell" />
+            <SortHeader t={t} k="status" label="Status" className="w-20 px-2 font-medium" />
+            <SortHeader t={t} k="due" label="Due" align="end" className="hidden w-16 px-4 font-medium @md:table-cell" />
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
+          {t.shown.map((r) => (
             <tr key={r.id} className="h-9 border-b border-line">
               <td className="px-4 text-xs tabular-nums text-ink-2">{r.id}</td>
               <td className="truncate px-2">{r.customer}</td>
@@ -257,22 +256,22 @@ export function NoResults() {
               <td className="hidden px-4 text-end text-xs text-ink-3 @md:table-cell">{r.due}</td>
             </tr>
           ))}
-          {!rows.length && (
+          {!t.shown.length && (
             <tr>
               <td colSpan={5}>
                 <Centered className="py-6">
                   <Illus icon="search" size="sm" />
                   <Headline>No invoices match</Headline>
                   <Explain>
-                    Nothing fits {q && <>“{query.trim()}” with </>}
-                    {filters.map((f) => `${f.label}: ${f.value}`).join(' and ') || 'this search'}. Remove a filter or search for something else.
+                    Nothing fits {q && <>“{q}” with </>}
+                    {chips.map((f) => `${f.label}: ${f.value}`).join(' and ') || 'this search'}. Remove a filter or search for something else.
                   </Explain>
                   <div className="mt-4 flex flex-wrap justify-center gap-2">
-                    <Btn variant="solid" data-part="Primary action" onClick={clearAll}>
+                    <Btn variant="solid" data-part="Primary action" onClick={t.clearAll}>
                       Clear search and filters
                     </Btn>
                     {q && (
-                      <Btn variant="ghost" data-part="Secondary action" onClick={() => setQuery('')}>
+                      <Btn variant="ghost" data-part="Secondary action" onClick={() => t.setQuery('')}>
                         Clear search only
                       </Btn>
                     )}
@@ -552,8 +551,12 @@ const ORDERS = [
 export function FioriIllustratedNoResults() {
   const [supplier, setSupplier] = useState('Nordvik')
   const [status, setStatus] = useState('Blocked')
+  const [fields, setFields] = useState(['Supplier', 'Status'])
+  const has = (f: string) => fields.includes(f)
   const rows = ORDERS.filter(
-    (o) => o.supplier.toLowerCase().includes(supplier.trim().toLowerCase()) && o.status.toLowerCase().includes(status.trim().toLowerCase()),
+    (o) =>
+      (!has('Supplier') || o.supplier.toLowerCase().includes(supplier.trim().toLowerCase())) &&
+      (!has('Status') || o.status.toLowerCase().includes(status.trim().toLowerCase())),
   )
   return (
     <AppFrame
@@ -561,18 +564,32 @@ export function FioriIllustratedNoResults() {
         <div className="flex flex-col gap-2 bg-paper px-4 py-3">
           <h2 className="text-base font-semibold">Manage purchase orders</h2>
           <div className="grid grid-cols-2 gap-2 @md:grid-cols-3 @md:items-end">
-            <label className="flex flex-col gap-1 text-xs text-ink-2">
-              Supplier
-              <Input value={supplier} onValueChange={setSupplier} className="h-7 text-sm" />
-            </label>
-            <label className="flex flex-col gap-1 text-xs text-ink-2">
-              Status
-              <Input value={status} onValueChange={setStatus} className="h-7 text-sm" />
-            </label>
+            {has('Supplier') && (
+              <label className="flex flex-col gap-1 text-xs text-ink-2">
+                Supplier
+                <Input value={supplier} onValueChange={setSupplier} className="h-7 text-sm" />
+              </label>
+            )}
+            {has('Status') && (
+              <label className="flex flex-col gap-1 text-xs text-ink-2">
+                Status
+                <Input value={status} onValueChange={setStatus} className="h-7 text-sm" />
+              </label>
+            )}
             <div className="col-span-2 flex gap-2 @md:col-span-1">
-              <Btn size="sm" variant="ghost">
-                Adapt filters
-              </Btn>
+              <Menu onCheckedChange={(on, d) => setFields((f) => (on ? [...f, String(d.value)] : f.filter((x) => x !== d.value)))}>
+                <MenuTrigger className={btn('ghost', 'sm')}>Adapt filters{fields.length < 2 && ` (${fields.length})`}</MenuTrigger>
+                <MenuContent className="min-w-44">
+                  {['Supplier', 'Status'].map((f) => (
+                    <MenuCheckboxItem key={f} value={f} checked={has(f)}>
+                      <MenuItemIndicator keepMounted>
+                        <I name="check" size={14} />
+                      </MenuItemIndicator>
+                      {f}
+                    </MenuCheckboxItem>
+                  ))}
+                </MenuContent>
+              </Menu>
             </div>
           </div>
         </div>
