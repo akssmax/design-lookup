@@ -1,12 +1,27 @@
 import type { Pattern } from '#/lib/types'
 import { examplesForPattern } from '#/examples/registry'
 import { STYLE_ROLES } from '#/lib/agent-spec'
+import SOURCE_PATHS from 'virtual:example-sources'
 
-// Lazy: each file's text loads only when an agent asks for code, so the Worker's start-up cost stays flat.
-const sources = import.meta.glob<string>(['/src/examples/**/*.{ts,tsx,css}', '!/src/examples/**/*.meta.ts', '!/src/examples/_preview/**'], {
-  query: '?raw',
-  import: 'default',
-})
+// Lazy: each file's text loads only when an agent asks for code. In dev it comes from the files; in a build the text
+// is a static asset (/example-src/<path>.txt, emitted by vite.config.ts) read through the ASSETS binding, so the
+// sources stay out of the Worker bundle and its size limit.
+const devSources = import.meta.env.DEV
+  ? import.meta.glob<string>(['/src/examples/**/*.{ts,tsx,css}', '!/src/examples/**/*.meta.ts', '!/src/examples/_preview/**'], {
+      query: '?raw',
+      import: 'default',
+    })
+  : {}
+
+async function fromAssets(path: string): Promise<string> {
+  const { env } = await import('cloudflare:workers')
+  const assets = (env as unknown as { ASSETS: { fetch: (url: string) => Promise<Response> } }).ASSETS
+  const res = await assets.fetch(`https://assets.local/example-src/${path.slice('/src/examples/'.length)}.txt`)
+  if (!res.ok) throw new Error(`example source missing: ${path}`)
+  return res.text()
+}
+
+const sources: Record<string, () => Promise<string>> = Object.fromEntries(SOURCE_PATHS.map((p) => [p, devSources[p] ?? (() => fromAssets(p))]))
 
 const DEPENDENCIES = ['react@19', 'react-dom@19', '@ui-sdk/react', '@ui-sdk/core', '@hugeicons/react', '@hugeicons/core-free-icons', 'tailwindcss@4']
 const NOTE =
@@ -224,9 +239,23 @@ interface CodeHint {
 }
 // `code` is Role 7's optional override on ExampleDef; read loosely so this works before and after the field exists.
 type MetaDef = { id: string; component: string; title: string; code?: CodeHint }
-const metas = import.meta.glob<{ default: { slug: string; examples: MetaDef[] } }>('/src/examples/*.meta.ts', { eager: true })
+const metas = import.meta.glob<{ default: { slug: string; load: () => Promise<unknown>; examples: MetaDef[] } }>('/src/examples/*.meta.ts', { eager: true })
 const defs = new Map<string, MetaDef>()
-for (const m of Object.values(metas)) for (const e of m.default.examples) defs.set(`${m.default.slug}/${e.id}`, e)
+const loaders = new Map<string, () => Promise<unknown>>()
+for (const m of Object.values(metas))
+  for (const e of m.default.examples) {
+    defs.set(`${m.default.slug}/${e.id}`, e)
+    loaders.set(`${m.default.slug}/${e.id}`, m.default.load)
+  }
+
+/**
+ * The file an example lives in, e.g. "list-view/clickup-list.tsx". On the server each meta `load()` is a stub that
+ * returns `{ __source: './list-view/clickup-list' }` (vite.config.ts, clientOnlyExamples), so this needs no example code.
+ */
+async function entryOf(key: string): Promise<string | undefined> {
+  const m = (await loaders.get(key)?.()) as { __source?: string } | undefined
+  return m?.__source ? withExt(m.__source.replace(/^\.\//, '')) : undefined
+}
 
 async function read(path: string): Promise<string | undefined> {
   const load = sources[`/src/examples/${path}`]
@@ -372,10 +401,19 @@ interface Built {
   extra: string[]
 }
 
-async function buildExample(slug: string, src: string, key: string, withSkin: boolean): Promise<Built | undefined> {
+/** Follows `export { Name } from './file'` re-exports (a barrel such as data-table.tsx) to the file that defines `name`. */
+async function definedIn(entry: string, name: string, depth = 0): Promise<{ entry: string; src: string } | undefined> {
+  const src = await read(entry)
+  if (!src) return undefined
+  const esc = name.replace(/[$]/g, '\\$&')
+  const re = new RegExp(`^export\\s*\\{[^}]*\\b(?:(\\w+)\\s+as\\s+)?${esc}\\b[^}]*\\}\\s*from\\s*['"]([^'"]+)['"]`, 'm')
+  const m = depth < 4 ? src.match(re) : null
+  return m ? definedIn(withExt(resolve(entry, m[2])), m[1] ?? name, depth + 1) : { entry, src }
+}
+
+async function buildExample(entry: string, src: string, key: string, withSkin: boolean): Promise<Built | undefined> {
   const def = defs.get(key)
   if (!def || def.code?.omit) return undefined
-  const entry = `${slug}.tsx`
   const s = await shake(entry, src, new Set([def.component]))
   if (!s.text.includes(def.component)) return undefined
   const found = def.code?.skin ?? s.text.match(/\b(?:data-)?skin="([a-z-]+)"/)?.[1]
@@ -447,9 +485,16 @@ export async function patternCode(pattern: Pattern, exampleId?: string, opts: { 
   const all = examplesForPattern(pattern.slug)
   const chosen = exampleId ? all.filter((e) => e.id === exampleId || e.key === exampleId) : all
   if (!chosen.length) return undefined
-  const src = await read(`${pattern.slug}.tsx`)
-  if (!src) return undefined
-  const built = (await Promise.all(chosen.map((e) => buildExample(pattern.slug, src, e.key, withSkin)))).filter((b): b is Built => !!b)
+  // each example is built from its own file: the pattern's root file or a subfolder one such as list-view/clickup-list.tsx
+  const built = (
+    await Promise.all(
+      chosen.map(async (e) => {
+        const def = defs.get(e.key)
+        const found = def && (await definedIn((await entryOf(e.key)) ?? `${pattern.slug}.tsx`, def.component))
+        return found ? buildExample(found.entry, found.src, e.key, withSkin) : undefined
+      }),
+    )
+  ).filter((b): b is Built => !!b)
   if (!built.length) return undefined
   const needs = new Map<string, Set<string>>()
   const css = new Set<string>()

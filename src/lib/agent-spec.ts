@@ -1,6 +1,6 @@
 import type { Blueprint, DesignRule, Pattern, PatternVariant, WireNode } from '#/lib/types'
 import { CATEGORY_LABELS, RULE_CATEGORY_LABELS } from '#/lib/types'
-import { getPattern, getRule, sourcesById } from '#/data'
+import { getPattern, getRule, sourcesById } from '#/data/live'
 
 const SITE = ''
 const bullets = (items: string[]) => items.map((i) => `- ${i}`).join('\n')

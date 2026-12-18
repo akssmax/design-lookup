@@ -4,7 +4,7 @@ import { useTable } from '@tanstack/react-table'
 import type { ExpandedState, RowSelectionState, SortingState, Updater } from '@tanstack/react-table'
 import { Button } from '@ui-sdk/react/button'
 import { Input } from '@ui-sdk/react/input'
-import { Menu, MenuCheckboxItem, MenuContent, MenuGroupLabel, MenuItem, MenuItemIndicator, MenuSeparator, MenuTrigger } from '@ui-sdk/react/menu'
+import { Menu, MenuCheckboxItem, MenuContent, MenuGroup, MenuGroupLabel, MenuItem, MenuItemIndicator, MenuSeparator, MenuTrigger } from '@ui-sdk/react/menu'
 import { Ava, Btn, I, IconBtn, Tip, btn, cx, prevent } from '../_kit'
 import { CuBulkBar, CuCheck, CuSortButton, PRIORITY_ORDER, ariaSort, cuColumns, cuFeatures, dueKey, openGroups, setIds } from '../components/cuTable'
 import { Tabs } from '@ui-sdk/react/tabs'
@@ -75,21 +75,23 @@ export function CuToolbar({
               {on.length > 0 && <span className="tabular-nums">{on.length}</span>}
             </MenuTrigger>
             <MenuContent align="end" className="min-w-44">
-              <MenuGroupLabel>Status</MenuGroupLabel>
-              {STATUSES.map((st) => (
-                <MenuCheckboxItem
-                  key={st.name}
-                  value={st.name}
-                  checked={on.includes(st.name)}
-                  closeOnSelect={false}
-                  onCheckedChange={(c) => onStatuses(c ? [...on, st.name] : on.filter((x) => x !== st.name))}
-                >
-                  <MenuItemIndicator keepMounted>
-                    <I name="check" size={14} />
-                  </MenuItemIndicator>
-                  {st.name}
-                </MenuCheckboxItem>
-              ))}
+              <MenuGroup>
+                <MenuGroupLabel>Status</MenuGroupLabel>
+                {STATUSES.map((st) => (
+                  <MenuCheckboxItem
+                    key={st.name}
+                    value={st.name}
+                    checked={on.includes(st.name)}
+                    closeOnSelect={false}
+                    onCheckedChange={(c) => onStatuses(c ? [...on, st.name] : on.filter((x) => x !== st.name))}
+                  >
+                    <MenuItemIndicator keepMounted>
+                      <I name="check" size={14} />
+                    </MenuItemIndicator>
+                    {st.name}
+                  </MenuCheckboxItem>
+                ))}
+              </MenuGroup>
               {on.length > 0 && (
                 <>
                   <MenuSeparator />

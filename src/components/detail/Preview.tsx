@@ -3,6 +3,7 @@ import type { WireNode } from '#/lib/types'
 import { Wireframe } from '#/components/wireframe/Wireframe'
 import { SegmentedControl } from '#/components/ui/SegmentedControl'
 import { getLiveExample, type LiveExampleEntry } from '#/examples'
+import { useHydrated } from '#/examples/hydrated'
 import { PREVIEW_OPTIONS, usePreviewMode, type PreviewMode } from './preview-mode'
 
 interface Box {
@@ -138,14 +139,21 @@ function LiveFrame({
   wire?: boolean
 }) {
   const Example = entry.Component as unknown as ComponentType<{ state?: string }>
+  // example code is browser-only: the server and the hydration pass show the same plain loading surface
+  const hydrated = useHydrated()
+  const loading = <div className="dl-pv-loading" aria-busy="true" aria-label="Loading example" />
   return (
     <div data-live-example={entry.key} data-frame={frame} data-state={state} data-skin={wire ? 'wire' : undefined} className={`@container relative isolate overflow-hidden bg-surface font-sans text-sm text-ink ${FRAME_CLASS[frame]}`}>
-      <Boundary fallback={fallback}>
-        {/* while the example loads show a plain surface: the WireNode sketch is a different screen and would flash */}
-        <Suspense fallback={<div className="dl-pv-loading" aria-busy="true" aria-label="Loading example" />}>
-          <Example state={state} />
-        </Suspense>
-      </Boundary>
+      {hydrated ? (
+        <Boundary fallback={fallback}>
+          {/* while the example loads show a plain surface: the WireNode sketch is a different screen and would flash */}
+          <Suspense fallback={loading}>
+            <Example state={state} />
+          </Suspense>
+        </Boundary>
+      ) : (
+        loading
+      )}
     </div>
   )
 }

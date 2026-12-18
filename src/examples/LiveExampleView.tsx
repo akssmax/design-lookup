@@ -2,6 +2,7 @@ import { Component, Suspense } from 'react'
 import type { ComponentType } from 'react'
 import type { ReactNode } from 'react'
 import { getLiveExample } from './registry'
+import { useHydrated } from './hydrated'
 import type { LiveExample } from '#/lib/types'
 
 class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
@@ -42,6 +43,7 @@ interface Props {
  * dialogs and drawers in shell examples render `inline`, so they stay inside this frame.
  */
 export function LiveExampleView({ exampleKey, fallback = null, frame, highlight, bordered = true, state, className = '' }: Props) {
+  const hydrated = useHydrated()
   const entry = getLiveExample(exampleKey)
   if (!entry) return <>{fallback}</>
   const f = frame ?? entry.frame
@@ -58,11 +60,16 @@ export function LiveExampleView({ exampleKey, fallback = null, frame, highlight,
       className={`@container relative isolate overflow-hidden bg-surface font-sans text-sm text-ink ${bordered ? 'rounded-(--radius) border border-line' : ''} ${FRAME[f]} ${className}`}
     >
       {css && <style>{css}</style>}
-      <Boundary fallback={fallback}>
-        <Suspense fallback={fallback}>
-          <Example state={state} />
-        </Suspense>
-      </Boundary>
+      {/* example code is browser-only: the server and the hydration pass show the fallback in the same sized frame */}
+      {hydrated ? (
+        <Boundary fallback={fallback}>
+          <Suspense fallback={fallback}>
+            <Example state={state} />
+          </Suspense>
+        </Boundary>
+      ) : (
+        fallback
+      )}
     </div>
   )
 }

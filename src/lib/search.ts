@@ -1,5 +1,5 @@
 import type { Blueprint, DesignRule, Pattern, PatternVariant, RuleHit, SearchHit, SearchOptions, SearchResults, Source } from '#/lib/types'
-import { blueprints, patterns, rules, sources, sourcesById } from '#/data'
+import { blueprints, patterns, rules, sources, sourcesById } from '#/data/live'
 import { SOURCE_ALIASES, matchedName, normalize } from './match-name'
 
 export { SOURCE_ALIASES, matchedName, normalize }

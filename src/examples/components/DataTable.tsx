@@ -97,6 +97,12 @@ export type DataTableProps = {
   noun?: [string, string]
   /** sorted like this at first */
   initialSort?: Sort
+  /** an extra narrow header cell after the last column, e.g. Airtable's "+" that adds a field */
+  headEnd?: ReactNode
+  /** a last row inside the scroll, after the records, e.g. an "Add record" row */
+  tail?: ReactNode
+  /** how sortable headers show their state: one arrow (default), or two stacked carets, both always visible */
+  sortIcon?: 'arrow' | 'carets'
   /** a filter kept outside the table (tabs, chips, a list view), so edits and removals survive it; keep it stable */
   where?: (row: Row) => boolean
   /** filters kept outside the table (chips, tabs): counted in the filter summary and cleared by Clear all */
@@ -208,11 +214,17 @@ export function Tag({ tone = 'neutral', dot, children }: { tone?: 'neutral' | 's
 
 function Box({ label, value, parent }: { label: string; value?: string; parent?: boolean }) {
   return (
-    <Checkbox value={value} parent={parent} aria-label={label} data-dt-check="">
-      <CheckboxIndicator>
-        <I name="check" size={12} strokeWidth={2.5} />
-      </CheckboxIndicator>
-    </Checkbox>
+    // A flex wrapper centres the box on the row instead of on the text baseline.
+    <span className="flex items-center">
+      <Checkbox value={value} parent={parent} aria-label={label} data-dt-check="" className="group/box">
+        <CheckboxIndicator>
+          {/* Some rows on the page chosen: a dash, not a tick. design-lint-ignore aria state selector, not a size */}
+          <I name="check" size={12} strokeWidth={2.5} className="group-aria-[checked=mixed]/box:hidden" />
+          {/* design-lint-ignore aria state selector */}
+          <I name="minus" size={12} strokeWidth={2.5} className="hidden group-aria-[checked=mixed]/box:block" />
+        </CheckboxIndicator>
+      </Checkbox>
+    </span>
   )
 }
 
@@ -352,6 +364,22 @@ export function DataTable(p: DataTableProps) {
     return { style: c?.width ? { width: c.width, minWidth: c.width } : undefined, part: frozen && c ? 'Scrolling columns' : undefined }
   }
 
+  // Which ends of the scroll the table is at, for the fixed columns' shadows.
+  const frozenAny = frozen || cols.some((c) => c.freeze === 'end')
+  const edgeRef = useRef<HTMLDivElement>(null)
+  const edges = (el: HTMLElement) => {
+    el.toggleAttribute('data-at-start', el.scrollLeft <= 1)
+    el.toggleAttribute('data-at-end', el.scrollLeft + el.clientWidth >= el.scrollWidth - 1)
+  }
+  useEffect(() => {
+    const el = edgeRef.current
+    if (!el) return
+    edges(el)
+    const ro = new ResizeObserver(() => edges(el))
+    ro.observe(el)
+    return () => ro.disconnect()
+  })
+
   const wasActive = useRef(false)
   const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
   // After an edit, focus goes back to the cell (grid style) or to its pencil, which exists again only after the re-render.
@@ -464,11 +492,18 @@ export function DataTable(p: DataTableProps) {
                     className="group/sort -mx-1 inline-flex! h-7! items-center gap-1 rounded-(--radius-sm) px-1! font-[inherit]! hover:bg-(--dt-hover)"
                   >
                     {c.label}
-                    <I
-                      name={dir === 'descending' ? 'arrowDown' : 'arrowUp'}
-                      size={14}
-                      className={cx(dir ? 'text-(--ink)' : 'text-(--ink-3) opacity-0 group-hover/sort:opacity-100 group-focus-visible/sort:opacity-100')}
-                    />
+                    {p.sortIcon === 'carets' ? (
+                      <span aria-hidden="true" className="flex flex-col text-(--ink-3)">
+                        <I name="chevronUp" size={10} strokeWidth={2.5} className={cx('-mb-0.5', dir === 'ascending' && 'text-(--accent)')} />
+                        <I name="chevronDown" size={10} strokeWidth={2.5} className={cx('-mt-0.5', dir === 'descending' && 'text-(--accent)')} />
+                      </span>
+                    ) : (
+                      <I
+                        name={dir === 'descending' ? 'arrowDown' : 'arrowUp'}
+                        size={14}
+                        className={cx(dir ? 'text-(--ink)' : 'text-(--ink-3) opacity-0 group-hover/sort:opacity-100 group-focus-visible/sort:opacity-100')}
+                      />
+                    )}
                   </button>
                 ) : (
                   c.label
@@ -489,12 +524,24 @@ export function DataTable(p: DataTableProps) {
             <span className="sr-only">Actions</span>
           </th>
         )}
+        {p.headEnd && (
+          <th scope="col" data-part="Header end" className="w-10 border-b border-(--dt-line) bg-(--dt-head-bg) p-0">
+            {p.headEnd}
+          </th>
+        )}
       </tr>
     </thead>
   )
 
   /* Body rows */
-  const colCount = cols.length + lead.length + (p.rowMenu ? 1 : 0)
+  const tailRow = p.tail && (
+    <tr data-part="Table tail" className="h-(--dt-row)">
+      <td colSpan={cols.length + lead.length + (p.rowMenu ? 1 : 0) + (p.headEnd ? 1 : 0)} className="border-b border-(--dt-line) bg-(--dt-cell) px-1">
+        {p.tail}
+      </td>
+    </tr>
+  )
+  const colCount = cols.length + lead.length + (p.rowMenu ? 1 : 0) + (p.headEnd ? 1 : 0)
   let gridRow = -1
   const bodyRow = (row: Row, index: number) => {
     const sel = selected.includes(row.id)
@@ -533,7 +580,7 @@ export function DataTable(p: DataTableProps) {
                   setSelected((s) => toggle(s, row.id))
                 }
               }}
-              className="z-10 cursor-pointer border-b border-(--dt-line) bg-(--dt-cell) px-3 text-xs text-(--ink-3) tabular-nums"
+              className="z-10 cursor-pointer border-b border-(--dt-line) bg-(--dt-cell) px-2 text-xs whitespace-nowrap text-(--ink-3) tabular-nums"
             >
               <span className="flex items-center gap-2">
                 <span
@@ -633,6 +680,7 @@ export function DataTable(p: DataTableProps) {
               </Menu>
             </td>
           )}
+          {p.headEnd && <td aria-hidden="true" className="border-b border-(--dt-line) bg-(--dt-cell)" />}
         </tr>
         {p.expand && isOpen && (
           <tr id={`${row.id}-more`} data-part="Expanded row">
@@ -694,11 +742,15 @@ export function DataTable(p: DataTableProps) {
             </th>
           </tr>
           {!isFolded && members.map((r) => bodyRow(r, rows.indexOf(r)))}
+          {g === groups[groups.length - 1] && tailRow}
         </tbody>
       )
     })
   ) : (
-    <tbody>{rows.map((r, i) => bodyRow(r, i))}</tbody>
+    <tbody>
+      {rows.map((r, i) => bodyRow(r, i))}
+      {tailRow}
+    </tbody>
   )
 
   const foot = p.summary && !loading && (
@@ -714,6 +766,7 @@ export function DataTable(p: DataTableProps) {
             {i === 0 ? `${rows.length} records${selected.length ? ` · ${selected.length} selected` : ''}` : c.total?.(rows)}
           </td>
         ))}
+        {p.headEnd && <td className="sticky bottom-0 z-10 border-t border-(--dt-line) bg-(--dt-head-bg)" />}
       </tr>
     </tfoot>
   )
@@ -759,6 +812,7 @@ export function DataTable(p: DataTableProps) {
       onAction={(label, kind) => run(label, [], kind)}
       onBatch={(label) => run(label, selected)}
       columnsMenu={{ columns: p.columns, hidden: hiddenCols, onToggle: (key, on) => t.setColumnVisible(key, on) }}
+      table={t}
     />
   )
 
@@ -857,7 +911,20 @@ export function DataTable(p: DataTableProps) {
       {toolbar}
       {filterBar}
       <div className="relative flex min-h-0 flex-1 flex-col">
-        <div role="region" aria-label={p.label} tabIndex={0} className="relative min-h-0 flex-1 overflow-auto bg-(--dt-bg) outline-offset-[-2px]">
+        <div
+          role="region"
+          aria-label={p.label}
+          tabIndex={0}
+          ref={edgeRef}
+          onScroll={(e) => edges(e.currentTarget)}
+          className={cx(
+            'relative min-h-0 flex-1 overflow-auto bg-(--dt-bg) outline-offset-[-2px]',
+            // Fixed columns: a classic scrollbar shows there is more, and an edge's shadow shows only while content is hidden behind it.
+            frozenAny &&
+              // design-lint-ignore scroll-state selectors and the 1px divider that replaces the shadow
+              '[&::-webkit-scrollbar]:h-2.5 [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-(--line-strong) [&[data-at-start]_[data-dt-edge=start]]:shadow-[inset_-1px_0_var(--dt-line)]! [&[data-at-end]_[data-dt-edge=end]]:shadow-[inset_1px_0_var(--dt-line)]!',
+          )}
+        >
           {stacked && p.stack && rows.length === 0 && !loading ? (
             <p className="grid h-40 place-items-center text-center text-(length:--dt-font) text-(--ink-3)">{emptyNote}</p>
           ) : stacked && p.stack ? <p.stack label={p.label} rows={rows} columns={columns} primary={primary} select={p.select} selected={selected} content={content} /> : table}
@@ -1002,8 +1069,10 @@ export function PagerRange(p: PagerProps) {
         {() => (
           <>
             {p.mode !== 'compact' && (
-              <li className="px-2">
-                {p.page} of {Math.max(1, Math.ceil(p.total / p.size))} pages
+              <li className="flex items-center gap-2 px-2">
+                {/* Jump straight to a page, as Carbon's pager does. */}
+                <PageSize sizes={Array.from({ length: Math.max(1, Math.ceil(p.total / p.size)) }, (_, i) => i + 1)} size={p.page} onSize={p.onPage} label="Page" format={String} />
+                of {Math.max(1, Math.ceil(p.total / p.size))} pages
               </li>
             )}
             <Step kind="prev" />
@@ -1090,6 +1159,8 @@ export type ToolbarProps = {
   onBatch?: (label: string) => void
   /** for an action with kind 'columns' */
   columnsMenu?: { columns: Col[]; hidden: string[]; onToggle: (key: string, on: boolean) => void }
+  /** the table's state, for a custom toolbar (e.g. a filter panel that sets column filters) */
+  table?: TableApi
 }
 export type ToolbarPart = (p: ToolbarProps) => ReactNode
 

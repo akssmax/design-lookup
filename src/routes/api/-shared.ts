@@ -1,6 +1,6 @@
 import type { Blueprint, Category, DesignRule, Pattern, PatternLevel, PatternVariant, SourceKind, WireNode } from '#/lib/types'
 import { CATEGORY_LABELS, RULE_CATEGORY_LABELS } from '#/lib/types'
-import { blueprints, getBlueprint, getPattern, getRule, patterns, rules, sources, sourcesById } from '#/data'
+import { blueprints, getBlueprint, getPattern, getRule, patterns, rules, sources, sourcesById } from '#/data/live'
 import { patternToMarkdown, ruleToMarkdown } from '#/lib/agent-spec'
 import { searchBlueprints, searchPatterns, searchRules } from '#/lib/search'
 

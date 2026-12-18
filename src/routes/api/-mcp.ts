@@ -2,7 +2,7 @@ import { codeExamples, codeMarkdown, liveExamplesMarkdown, patternCode, type Pat
 import { variantExampleKey } from '#/examples/registry'
 import type { DesignRule, Pattern, PatternVariant } from '#/lib/types'
 import { CATEGORY_LABELS } from '#/lib/types'
-import { sourcesById } from '#/data'
+import { sourcesById } from '#/data/live'
 import { searchPatterns } from '#/lib/search'
 import {
   LEVELS,
