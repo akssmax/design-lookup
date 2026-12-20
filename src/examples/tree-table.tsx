@@ -760,7 +760,7 @@ const REQ_COLUMNS = rh.columns([
     header: 'Request',
     cell: ({ row }) => (
       <span className="flex min-w-0 items-baseline gap-2">
-        <span /* design-lint-ignore identifier set in mono, like code */ className="hidden font-mono text-xs text-ink-3 @sm:inline">{row.original.id}</span>
+        <span /* design-lint-ignore identifier set in mono, like code */ className="hidden shrink-0 whitespace-nowrap font-mono text-xs text-ink-3 @sm:inline">{row.original.id}</span>
         <span className="truncate">{row.original.title}</span>
       </span>
     ),
@@ -781,7 +781,7 @@ const REQ_CELL: Record<string, string> = {
   expand: 'w-9 ps-3',
   select: 'w-9 px-1',
   title: 'px-2 text-left',
-  cc: 'hidden w-44 truncate px-2 text-left @xl:table-cell',
+  cc: 'hidden w-40 truncate px-2 text-left @3xl:table-cell',
   requester: 'hidden w-36 truncate px-2 text-left @lg:table-cell',
   status: 'hidden w-32 px-2 text-left @md:table-cell',
   amount: 'w-28 ps-2 pe-3 text-right tabular-nums',

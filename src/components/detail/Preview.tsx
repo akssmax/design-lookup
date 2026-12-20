@@ -1,4 +1,4 @@
-import { Component, Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
+import { Component, Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import type { WireNode } from '#/lib/types'
 import { Wireframe } from '#/components/wireframe/Wireframe'
 import { SegmentedControl } from '#/components/ui/SegmentedControl'
@@ -258,7 +258,7 @@ function Scaled({
     return (
       <div ref={outer} className="dl-pv-scale-slot">
         <div className="dl-pv-scale" data-crop="" style={{ width: w ? canvas * sc : undefined, height: w ? ch * sc : undefined, aspectRatio: w ? undefined : '16 / 10' }}>
-          <div ref={native} className="dl-pv-native" style={{ width: canvas, height: ch, transform: `scale(${sc || 0.0001})`, visibility: sc ? undefined : 'hidden' }}>
+          <div ref={native} className="dl-pv-native" style={{ width: canvas, height: ch, transform: `scale(${sc || 0.0001})`, visibility: sc ? undefined : 'hidden', '--pv-scale': sc || 0.0001 } as CSSProperties}>
             {children}
           </div>
         </div>
@@ -271,7 +271,7 @@ function Scaled({
         <div
           ref={native}
           className="dl-pv-native"
-          style={{ width: layoutW, height: nativeH, transform: `scale(${scale || 0.0001})`, visibility: scale ? undefined : 'hidden' }}
+          style={{ width: layoutW, height: nativeH, transform: `scale(${scale || 0.0001})`, visibility: scale ? undefined : 'hidden', '--pv-scale': scale || 0.0001 } as CSSProperties}
         >
           {children}
         </div>

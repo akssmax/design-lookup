@@ -1114,7 +1114,7 @@ export function FiltersSheet(p: FiltersProps) {
                 data-part="Apply button"
                 data-nav-plain=""
                 onClick={() => setApplied(draft)}
-                className="ms-auto inline-flex! h-11! items-center rounded-(--ft-chip-radius) bg-(--accent) px-6! text-sm font-medium text-(--accent-ink) hover:brightness-95"
+                className="ms-auto inline-flex! h-11! items-center whitespace-nowrap rounded-(--ft-chip-radius) bg-(--accent) px-6! text-sm font-medium text-(--accent-ink) hover:brightness-95"
               >
                 Show {draftShown} {draftShown === 1 ? noun[0] : noun[1]}
               </DialogClose>

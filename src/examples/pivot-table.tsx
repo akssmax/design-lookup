@@ -535,7 +535,7 @@ export function BreakdownTable() {
                       key={h.id}
                       scope="col"
                       aria-sort={h.column.getCanSort() ? ariaSort(sorted) : undefined}
-                      className={cx('h-9 border-b border-line align-middle text-xs font-medium text-ink-3', label ? 'px-3 text-left' : 'text-right tabular-nums', h.column.getCanSort() ? 'px-1.5' : !label && 'px-3', BD_HIDE[h.column.id])}
+                      className={cx('h-9 whitespace-nowrap border-b border-line align-middle text-xs font-medium text-ink-3', label ? 'px-3 text-left' : 'text-right tabular-nums', h.column.getCanSort() ? 'px-1.5' : !label && 'px-3', BD_HIDE[h.column.id])}
                     >
                       {h.column.getCanSort() ? (
                         <Button
@@ -752,7 +752,7 @@ export function GroupedAnalyticalTable() {
                   h.column.id === 'account' ? (
                     <th key={h.id} scope="col" className="border-b border-line px-3 text-left align-middle font-medium">{groupBy.length ? groupBy.map((g) => LABEL[g]).join(' › ') + ' › ' : ''}G/L account</th>
                   ) : (
-                    <th key={h.id} scope="col" className={cx('border-b border-line font-medium', num, GL_HIDE[h.column.id]?.replace('text-ink-2', ''))}>
+                    <th key={h.id} scope="col" className={cx('whitespace-nowrap border-b border-line font-medium', num, GL_HIDE[h.column.id]?.replace('text-ink-2', ''))}>
                       <table.FlexRender header={h} />
                     </th>
                   ),

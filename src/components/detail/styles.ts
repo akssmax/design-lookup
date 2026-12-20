@@ -152,6 +152,26 @@ export const DETAIL_CSS = `
 .dl-pv-native{position:absolute;left:0;top:0;transform-origin:0 0}
 .dl-pv-native>[data-live-example]{height:100%;border:0;border-radius:0}
 .dl-pv-native>.wf-frame{border:0;border-radius:0}
+/* open popups sit in the top layer, outside the frame's scale: scale them to match, from the corner that touches the trigger */
+.dl-pv-native [popover]:popover-open{scale:var(--pv-scale,1);transform-origin:left top;position-try-fallbacks:none!important}
+.dl-pv-native [popover]:popover-open[data-side=bottom][data-align=start]{transform-origin:left top}
+.dl-pv-native [popover]:popover-open[data-side=bottom][data-align=center]{transform-origin:center top}
+.dl-pv-native [popover]:popover-open[data-side=bottom][data-align=end]{transform-origin:right top}
+.dl-pv-native [popover]:popover-open[data-side=top][data-align=start]{transform-origin:left bottom}
+.dl-pv-native [popover]:popover-open[data-side=top][data-align=center]{transform-origin:center bottom}
+.dl-pv-native [popover]:popover-open[data-side=top][data-align=end]{transform-origin:right bottom}
+.dl-pv-native [popover]:popover-open[data-side=right][data-align=start]{transform-origin:left top}
+.dl-pv-native [popover]:popover-open[data-side=right][data-align=center]{transform-origin:left center}
+.dl-pv-native [popover]:popover-open[data-side=right][data-align=end]{transform-origin:left bottom}
+.dl-pv-native [popover]:popover-open[data-side=inline-end][data-align=start]{transform-origin:left top}
+.dl-pv-native [popover]:popover-open[data-side=inline-end][data-align=center]{transform-origin:left center}
+.dl-pv-native [popover]:popover-open[data-side=inline-end][data-align=end]{transform-origin:left bottom}
+.dl-pv-native [popover]:popover-open[data-side=left][data-align=start]{transform-origin:right top}
+.dl-pv-native [popover]:popover-open[data-side=left][data-align=center]{transform-origin:right center}
+.dl-pv-native [popover]:popover-open[data-side=left][data-align=end]{transform-origin:right bottom}
+.dl-pv-native [popover]:popover-open[data-side=inline-start][data-align=start]{transform-origin:right top}
+.dl-pv-native [popover]:popover-open[data-side=inline-start][data-align=center]{transform-origin:right center}
+.dl-pv-native [popover]:popover-open[data-side=inline-start][data-align=end]{transform-origin:right bottom}
 [data-live-example]:has([data-skin]){background:transparent}
 .dl-variants{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:1rem}
 .dl-variants>[data-frame=desktop]{grid-column:1/-1}

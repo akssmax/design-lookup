@@ -409,7 +409,7 @@ export function VercelAnalyticsKpis() {
           <TabsList aria-label="Metrics" className="flex min-w-0 flex-1 border-b-0">
             {VERCEL.map((m) => (
               <TabsTab key={m.value} value={m.value} className="-mb-px h-auto min-w-0 flex-1 flex-col items-start gap-0.5 border-b-2 px-4 py-3 text-start @sm:flex-none @sm:pe-8">
-                <span data-part="Metric label" className="text-xs font-medium uppercase text-ink-3">
+                <span data-part="Metric label" className="whitespace-nowrap text-xs font-medium uppercase text-ink-3">
                   {m.label}
                 </span>
                 <span className="flex flex-wrap items-baseline gap-2">

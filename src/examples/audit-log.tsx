@@ -611,7 +611,7 @@ export function StripeWorkbenchEvents() {
   const re = new RegExp('^' + type.trim().replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*'))
   const list = WB.filter((e) => (!type.trim() || re.test(e.type)) && (status === 'Any status' || e.status === status))
   const ev = WB.find((e) => e.id === sel) ?? WB[0]
-  const tab = 'h-9 min-h-0 px-2.5 text-sm'
+  const tab = 'h-9 min-h-0 whitespace-nowrap px-2.5 text-sm'
   return (
     <Tabs defaultValue="events" className="flex h-full min-h-0 flex-col bg-surface">
       <TabsList data-part="Workbench tabs" aria-label="Workbench" className="shrink-0 overflow-x-auto bg-paper px-2">
@@ -719,7 +719,7 @@ export function JiraWorkItemHistory() {
   const [newest, setNewest] = useState(true)
   const sorted = [...JIRA].sort((a, b) => (newest ? b.order - a.order : a.order - b.order))
   const show = (k: string) => sorted.filter((e) => k === 'all' || e.kind === k)
-  const tabCls = 'h-8 min-h-0 px-2 text-sm'
+  const tabCls = 'h-8 min-h-0 whitespace-nowrap px-2 text-sm'
   const entry = (e: JiraEntry, i: number) => (
     <li key={i} data-part="Event row" className="flex gap-2.5 py-2.5">
       <Ava name={e.who} size="sm" />

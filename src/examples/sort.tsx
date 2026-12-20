@@ -397,7 +397,7 @@ function InvoiceTable({ mode, initial, carbon }: { mode: Mode; initial: InvRule[
                       key={h.id}
                       scope="col"
                       aria-sort={dir ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                      className={cx('px-2 align-middle font-medium', i === 0 && 'ps-3', c.right ? 'pe-3 text-right tabular-nums' : 'text-left', c.cls)}
+                      className={cx('whitespace-nowrap px-2 align-middle font-medium', i === 0 && 'ps-3', c.right ? 'pe-3 text-right tabular-nums' : 'text-left', c.cls)}
                     >
                       {mode === 'multi' ? (
                         <Tip label={hint}>
@@ -727,7 +727,7 @@ function DealsTable({ sorting, onSortingChange, dense }: { sorting: SortingState
                   key={h.id}
                   scope="col"
                   aria-sort={sorted && h.column.getSortIndex() === 0 ? (sorted === 'asc' ? 'ascending' : 'descending') : undefined}
-                  className={cx('align-middle font-medium', DEAL_CELL[h.column.id], h.column.id === 'row' && 'text-ink-3', dense && 'border-e border-line last:border-e-0')}
+                  className={cx('whitespace-nowrap align-middle font-medium', DEAL_CELL[h.column.id], h.column.id === 'row' && 'text-ink-3', dense && 'border-e border-line last:border-e-0')}
                 >
                   <table.FlexRender header={h} />
                 </th>
@@ -1047,7 +1047,7 @@ export function ShopifyAdminSortPopover() {
               {table.getHeaderGroups().map((g) => (
                 <tr key={g.id} className="h-9 bg-paper">
                   {g.headers.map((h) => (
-                    <th key={h.id} scope="col" aria-sort={h.column.getIsSorted() ? (h.column.getIsSorted() === 'asc' ? 'ascending' : 'descending') : undefined} className={cx('align-middle font-medium', PROD_CELL[h.column.id])}>
+                    <th key={h.id} scope="col" aria-sort={h.column.getIsSorted() ? (h.column.getIsSorted() === 'asc' ? 'ascending' : 'descending') : undefined} className={cx('whitespace-nowrap align-middle font-medium', PROD_CELL[h.column.id])}>
                       <table.FlexRender header={h} />
                     </th>
                   ))}

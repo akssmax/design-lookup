@@ -310,7 +310,7 @@ export function SalesforceActivityTimeline() {
     setSubject('')
   }
   const allOpen = acts.every((a) => open.includes(a.id))
-  const tabCls = 'h-8 min-h-0 px-2.5 text-sm'
+  const tabCls = 'h-8 min-h-0 whitespace-nowrap px-2.5 text-sm'
   return (
     <div className="flex w-full max-w-xl flex-col gap-3 rounded-(--radius) border border-line p-3">
       <Tabs value={tab} onValueChange={(v) => v && setTab(String(v))} data-part="Composer actions">
@@ -359,7 +359,7 @@ export function HubspotRecordTimeline() {
   const [user, setUser] = useState('All users')
   const shown = acts.filter((a) => (tab === 'All' ? types.includes(a.kind) : a.kind === tab) && (user === 'All users' || a.who === user))
   const allOpen = shown.length > 0 && shown.every((a) => open.includes(a.id))
-  const tabCls = 'h-8 min-h-0 px-2.5 text-sm'
+  const tabCls = 'h-8 min-h-0 whitespace-nowrap px-2.5 text-sm'
   return (
     <Tabs value={tab} onValueChange={(v) => v && setTab(String(v))} className="flex w-full max-w-xl flex-col gap-3">
       <TabsList aria-label="Activity type" className="overflow-x-auto">
@@ -419,7 +419,7 @@ const PR_THREAD: Post[] = [
 
 export function GithubPrConversation() {
   const [posts, setPosts] = useState(PR_THREAD)
-  const tabCls = 'h-9 min-h-0 px-2.5 text-sm'
+  const tabCls = 'h-9 min-h-0 whitespace-nowrap px-2.5 text-sm'
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
       <header className="shrink-0 px-4 pt-3">

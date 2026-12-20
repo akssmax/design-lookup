@@ -423,7 +423,7 @@ export function ShareDialog() {
                   <I name={reachIcon[reach]} size={14} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <Pick label="Who can open the link" items={['Restricted', 'Anyone at Northwind', 'Anyone with the link']} value={reach} onValueChange={setReach} className="-ms-2 w-auto border-transparent font-medium" />
+                  <Pick label="Who can open the link" items={['Restricted', 'Anyone at Northwind', 'Anyone with the link']} value={reach} onValueChange={setReach} className="-ms-2 w-auto whitespace-nowrap border-transparent font-medium" />
                   <DialogDescription className="text-xs text-ink-3">
                     {reach === 'Restricted' ? 'Only people added above can open it.' : reach === 'Anyone at Northwind' ? 'People signed in to Northwind can find and open it.' : 'Anyone on the internet with the link.'}
                   </DialogDescription>

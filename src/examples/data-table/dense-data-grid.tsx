@@ -49,7 +49,7 @@ const inventoryCols: Col[] = [
   { key: 'reorder', label: 'Reorder at', width: '8rem', align: 'end', edit: true, sort: true },
   { key: 'cost', label: 'Unit cost', width: '7.5rem', align: 'end', sort: true },
   { key: 'supplier', label: 'Supplier', width: '11rem', filters: SUPPLIERS },
-  { key: 'counted', label: 'Last counted', width: '7.5rem', sort: true },
+  { key: 'counted', label: 'Last counted', width: '8.5rem', sort: true },
   {
     key: 'act',
     label: 'Actions',
