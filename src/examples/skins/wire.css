@@ -101,6 +101,28 @@
   --dt-edited: var(--wire-muted);
   --dt-edge-shadow: none;
 
+  /* tabs and segmented control */
+  --tab-ink: var(--wire-ink-2);
+  --tab-ink-sel: var(--wire-ink);
+  --tab-hover: var(--wire-muted);
+  --tab-line: var(--wire-line);
+  --tab-bar-color: var(--wire-accent);
+  --tab-count-bg: var(--wire-fill);
+  --tab-count-ink: var(--wire-ink);
+  --tab-ws-bg: var(--wire-muted);
+  --tab-ws-sel: var(--wire-surface);
+  --tab-ws-bar-color: var(--wire-accent);
+  --seg-bg: var(--wire-muted);
+  --seg-line: var(--wire-line);
+  --seg-ink: var(--wire-ink-2);
+  --seg-ink-sel: var(--wire-ink);
+  --seg-sel-bg: var(--wire-surface);
+  --seg-sel-line: var(--wire-line-strong);
+  --seg-sel-shadow: none;
+  --seg-out-line: var(--wire-line-strong);
+  --seg-out-sel: var(--wire-sel);
+  --seg-out-sel-ink: var(--wire-ink);
+
   /* filters */
   --ft-page: var(--wire-paper);
   --ft-bar-bg: var(--wire-surface);

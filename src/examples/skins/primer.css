@@ -56,4 +56,25 @@
   --sr-link: light-dark(#0969da, #4493f8);
   --sr-tab-sel: light-dark(#818b981f, #656c7633);
   --sr-mark: light-dark(#fff8c5, #bb800926);
+
+  /* UnderlineNav: 48px bar, 32px items with a 6px hover background, 2px coral underline, 600 when current.
+     SegmentedControl: 32px track on controlTrack, the selected button raised on the surface with a border. */
+  --tab-h: 3rem;
+  --tab-pad: 0.5rem;
+  --tab-gap: 0.5rem;
+  --tab-weight: 400;
+  --tab-weight-sel: 600;
+  --tab-ink: var(--ink);
+  --tab-hover: light-dark(#818b981a, #656c7633);
+  --tab-bar-color: light-dark(#fd8c73, #f78166);
+  --tab-bar-radius: 6px;
+  --tab-count-bg: light-dark(#818b981f, #656c7633);
+  --tab-count-ink: var(--ink);
+  --seg-h: 2rem;
+  --seg-bg: light-dark(#e6eaef, #212830);
+  --seg-line: transparent;
+  --seg-radius: 6px;
+  --seg-item-radius: 6px;
+  --seg-ink: var(--ink);
+  --seg-sel-line: light-dark(#818b98, #656c76);
 }

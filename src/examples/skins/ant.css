@@ -43,4 +43,19 @@
   --tone-critical-ink: light-dark(#a8071a, #f37370);
   --tone-info-bg: light-dark(#e6f4ff, #111a2c);
   --tone-info-ink: light-dark(#0958d9, #65a9f3);
+
+  /* Segmented: 2px track padding, 28px items (middle size), radius 6 / 4, the selected item white with a small shadow. */
+  --seg-h: 1.75rem;
+  --seg-pad: 0.6875rem;
+  --seg-bg: light-dark(#f5f5f5, #000000);
+  --seg-line: transparent;
+  --seg-radius: 6px;
+  --seg-item-radius: 4px;
+  --seg-weight: 400;
+  --seg-weight-sel: 400;
+  --seg-ink: light-dark(#595959, #adadad);
+  --seg-ink-sel: var(--ink);
+  --seg-sel-bg: light-dark(#ffffff, #1f1f1f);
+  --seg-sel-line: transparent;
+  --seg-sel-shadow: 0 1px 2px rgb(0 0 0 / 0.03), 0 1px 6px -1px rgb(0 0 0 / 0.02), 0 2px 4px rgb(0 0 0 / 0.02);
 }

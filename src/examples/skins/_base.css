@@ -397,3 +397,51 @@
     width: auto;
   }
 }
+
+/* ── Tabs and SegmentedControl tokens (components/TabBar.tsx, Segmented.tsx): every skin can override these. ── */
+:where([data-skin], [data-live-example]) {
+  /* tab bar */
+  --tab-h: 2.5rem;
+  --tab-pad: 0.625rem;
+  --tab-gap: 0.25rem;
+  --tab-font: 0.875rem;
+  --tab-weight: 500;
+  --tab-weight-sel: 500;
+  --tab-ink: var(--ink-2);
+  --tab-ink-sel: var(--ink);
+  --tab-hover: transparent;
+  --tab-radius: var(--radius-sm);
+  --tab-line: var(--line);
+  --tab-bar: 2px;
+  --tab-bar-color: var(--ink);
+  --tab-bar-radius: 0px;
+  --tab-bar-inset: 0px;
+  --tab-count-bg: var(--muted);
+  --tab-count-ink: var(--ink-2);
+  /* workspace (closable record) tabs */
+  --tab-ws-h: 2.25rem;
+  --tab-ws-bg: var(--muted);
+  --tab-ws-sel: var(--surface);
+  --tab-ws-bar: 2px;
+  --tab-ws-bar-color: var(--accent);
+  /* segmented control */
+  --seg-h: 2rem;
+  --seg-pad: 0.75rem;
+  --seg-inset: 2px;
+  --seg-font: 0.875rem;
+  --seg-weight: 500;
+  --seg-weight-sel: 600;
+  --seg-bg: var(--muted);
+  --seg-line: var(--line);
+  --seg-radius: var(--radius-sm);
+  --seg-item-radius: calc(var(--radius-sm) - 2px);
+  --seg-ink: var(--ink-2);
+  --seg-ink-sel: var(--ink);
+  --seg-sel-bg: var(--surface);
+  --seg-sel-line: var(--line-strong);
+  --seg-sel-shadow: none;
+  /* outlined (connected buttons) look */
+  --seg-out-line: var(--line-strong);
+  --seg-out-sel: var(--accent-soft);
+  --seg-out-sel-ink: var(--ink);
+}

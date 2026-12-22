@@ -52,4 +52,23 @@
   --ft-sheet-radius: 28px;
   --ft-link: light-dark(#6750a4, #d0bcff);
   --ft-hover: light-dark(#f3edf7, #211f26);
+
+  /* Tabs: primary tabs 48dp (64dp with icon), 3dp indicator with rounded top under the label, primary colour.
+     Segmented buttons: 40dp, outline, full radius, secondary-container fill with a check when selected. */
+  --tab-h: 3rem;
+  --tab-font: 0.875rem;
+  --tab-ink: light-dark(#49454f, #cac4d0);
+  --tab-ink-sel: var(--accent);
+  --tab-bar: 3px;
+  --tab-bar-color: var(--accent);
+  --tab-bar-radius: 3px 3px 0 0;
+  --tab-line: light-dark(#cac4d0, #49454f);
+  --tab-count-bg: light-dark(#b3261e, #f2b8b5);
+  --tab-count-ink: light-dark(#ffffff, #601410);
+  --seg-h: 2.5rem;
+  --seg-radius: 9999px;
+  --seg-font: 0.875rem;
+  --seg-out-line: light-dark(#79747e, #938f99);
+  --seg-out-sel: light-dark(#e8def8, #4a4458);
+  --seg-out-sel-ink: light-dark(#1d192b, #e8def8);
 }

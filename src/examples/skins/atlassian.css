@@ -51,4 +51,13 @@
   --sb-weight: 700;
   --sb-radius: 3px;
   --sb-max: 12.5rem;
+
+  /* Tabs: 14px medium labels in text-subtle, a 2px brand underline and brand text on the selected tab, over a 2px border. */
+  --tab-h: 2.25rem;
+  --tab-pad: 0.5rem;
+  --tab-gap: 0;
+  --tab-ink: var(--ink-2);
+  --tab-ink-sel: var(--accent);
+  --tab-hover: transparent;
+  --tab-bar-color: var(--accent);
 }

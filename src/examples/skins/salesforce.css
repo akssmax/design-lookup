@@ -44,4 +44,16 @@
   --sr-field-radius: 0.25rem;
   --sr-link: light-dark(#0b5cab, #78b0fd);
   --sr-mark: light-dark(#fef1cd, #5c4810);
+
+  /* Console workspace tabs: 40px, grey strip, the selected tab on white with a 3px brand bar on top; subtabs 32px. */
+  --tab-h: 2rem;
+  --tab-pad: 0.75rem;
+  --tab-font: 0.8125rem;
+  --tab-ink-sel: var(--ink);
+  --tab-bar-color: var(--accent);
+  --tab-ws-h: 2.5rem;
+  --tab-ws-bg: light-dark(#f3f3f3, #242424);
+  --tab-ws-sel: var(--surface);
+  --tab-ws-bar: 3px;
+  --tab-ws-bar-color: var(--accent);
 }

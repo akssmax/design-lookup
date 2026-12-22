@@ -1895,6 +1895,14 @@ a.card:hover,
     background: var(--line);
     border-bottom: 1px solid var(--line);
   }
+  .rule-thumb[data-show="do"],
+  .rule-thumb[data-show="avoid"] {
+    grid-template-columns: 1fr;
+  }
+  .rule-thumb[data-show="do"] > [data-kind="bad"],
+  .rule-thumb[data-show="avoid"] > [data-kind="good"] {
+    display: none;
+  }
   .rule-thumb.is-icon {
     display: flex;
     align-items: center;
@@ -2104,4 +2112,55 @@ a.card:hover,
 .thumb-live *::after {
   animation: none !important;
   transition: none !important;
+}
+
+/* Rules index: category chips and the Do/Avoid switch above the grid; a rule opened in place. */
+.rules-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.rule-peek {
+  width: min(32rem, 100vw);
+}
+.rule-peek-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.rule-peek-pair:not([data-show="both"]) {
+  grid-template-columns: 1fr;
+}
+.rule-peek-fig {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  margin: 0;
+  padding: 16px 12px 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.rule-peek-fig > .wf-frame {
+  width: 100%;
+}
+.rule-peek-fig figcaption {
+  position: absolute;
+  left: 12px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.rule-peek-fig[data-kind="bad"] figcaption {
+  color: var(--ink-3);
+}
+.rule-peek-fig[data-kind="bad"] > .wf-frame {
+  opacity: 0.75;
 }

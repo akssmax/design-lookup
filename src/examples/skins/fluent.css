@@ -30,6 +30,22 @@
   --nav-bar-color: light-dark(#0f6cbd, #479ef5);
   --nav-item-radius: 4px;
   --nav-label-font: 0.75rem;
+
+  /* TabList medium: 44px, 10px x 12px padding, 600 when selected, a 3px rounded brand indicator inset from the edge. */
+  --tab-h: 2.75rem;
+  --tab-pad: 0.75rem;
+  --tab-gap: 0.125rem;
+  --tab-weight: 400;
+  --tab-weight-sel: 600;
+  --tab-ink: light-dark(#424242, #d6d6d6);
+  --tab-ink-sel: light-dark(#242424, #ffffff);
+  --tab-hover: transparent;
+  --tab-line: transparent;
+  --tab-bar: 3px;
+  --tab-bar-color: light-dark(#0f6cbd, #479ef5);
+  --tab-bar-radius: 9999px;
+  --tab-bar-inset: 6px;
+  --tab-bar-trim: 0.75rem;
 }
 /* Fluent's selected marker is a 4x20px rounded bar, vertically centred. */
 [data-skin="fluent"] [data-nav-row]::before { inset-block: auto; top: 50%; height: 20px; translate: 0 -50%; border-radius: 2px; }

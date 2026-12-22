@@ -21,4 +21,17 @@
   --nav-main: light-dark(#f2f2f7, #000000);
   --nav-badge: light-dark(#ff3b30, #ff453a);
   --nav-badge-ink: #ffffff;
+
+  /* Segmented control: 32pt, a grey track, the selected segment raised in white with a soft shadow, 13pt semibold. */
+  --seg-h: 2rem;
+  --seg-pad: 0.75rem;
+  --seg-font: 0.8125rem;
+  --seg-bg: light-dark(#7676801f, #7676803d);
+  --seg-line: transparent;
+  --seg-radius: 9px;
+  --seg-item-radius: 7px;
+  --seg-ink: var(--ink);
+  --seg-sel-bg: light-dark(#ffffff, #636366);
+  --seg-sel-line: transparent;
+  --seg-sel-shadow: 0 3px 8px rgb(0 0 0 / 0.12), 0 3px 1px rgb(0 0 0 / 0.04);
 }
