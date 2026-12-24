@@ -166,6 +166,14 @@ pre,
 
 }
 
+/* web.css pulls a dialog description up into the panel's own gap. Inside a header wrapper there is no gap to
+   take back, so the two lines would touch. */
+@layer components {
+  :is([data-slot="dialog-description"], [data-slot="alert-dialog-description"], [data-slot="drawer-description"]) {
+    margin-top: 0;
+  }
+}
+
 /* web.css gives every trigger slot button chrome. A trigger we style ourselves (any class), or one that wraps
    text or an avatar, takes only our look; class-less button triggers keep ui-sdk's. Utilities still win. */
 @layer components {

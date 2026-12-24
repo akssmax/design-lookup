@@ -21,7 +21,7 @@ export function ClickupStatusPicker({ state }: { state?: string }) {
   }
   const done = cur.group === 'Closed'
   return (
-    <div data-skin="clickup" className="relative h-80 w-full max-w-md rounded-(--radius) border border-line bg-surface text-ink shadow-(--cu-e1)">
+    <div data-skin="clickup" className="relative h-96 w-full max-w-md rounded-(--radius) border border-line bg-surface text-ink shadow-(--cu-e1)">
       <div className="flex flex-col gap-3 p-4">
         <p className="text-xs text-ink-2">Marketing · Q1 launch</p>
         <h3 className={cx('text-base font-semibold', done && 'text-ink-2 line-through')}>Draft Q1 launch brief</h3>

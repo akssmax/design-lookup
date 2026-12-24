@@ -155,7 +155,7 @@ function Columns({ data, labels, label, className, fmt }: { data: number[]; labe
       <div aria-hidden="true" className="flex min-h-0 flex-1 items-end gap-1.5 border-b border-line">
         {data.map((d, i) => (
           <div key={labels[i]} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-0.5">
-            {fmt && <span className="truncate text-center text-xs tabular-nums text-ink-3">{fmt(d)}</span>}
+            {fmt && <span className="flex justify-center whitespace-nowrap text-xs tabular-nums text-ink-3">{fmt(d)}</span>}
             <div className="rounded-t-(--radius-sm) bg-ink-2" style={{ height: `${(d / max) * 85}%` }} />
           </div>
         ))}

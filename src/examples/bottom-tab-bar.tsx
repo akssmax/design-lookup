@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Ava, I, IconBtn, cx, prevent } from './_kit'
+import { Ava, I, IconBtn, Photo, cx, prevent } from './_kit'
 import type { IconName } from './_kit'
 import { IssueRows, useActive } from './_shell'
 
@@ -130,7 +130,7 @@ export function TopTabBarTablet() {
     ['users', 'Shared'],
     ['search', 'Search'],
   ]
-  const albums = ['Recents', 'Favourites', 'Kyoto 2026', 'Team offsite', 'Product shots', 'Screenshots', 'Whiteboards', 'Receipts']
+  const albums = ['Recents', 'Favourites', 'Kyoto 2026', 'Team offsite', 'Weekend hikes', 'Lake trip', 'City walks', 'Harbour mornings']
   return (
     <div className="flex h-full min-h-0">
       {sidebar && (
@@ -187,7 +187,7 @@ export function TopTabBarTablet() {
         <div className="grid min-h-0 flex-1 grid-cols-2 content-start gap-3 overflow-auto p-4 @md:grid-cols-4">
           {albums.map((a, i) => (
             <a key={a} href="#" onClick={prevent} className="text-sm text-ink no-underline">
-              <span className={cx('mb-1.5 block aspect-4/3 rounded-(--radius)', i % 2 ? 'bg-muted' : 'bg-line-strong')} />
+              <Photo seed={a} className="mb-1.5 aspect-4/3" />
               <span className="block truncate font-medium">{a}</span>
               <span className="block text-xs text-ink-3">{(i + 2) * 23} items</span>
             </a>
@@ -227,9 +227,9 @@ export function AirbnbGuestTabBar() {
         </div>
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pb-4">
-        {stays.map(([t, p, r], i) => (
+        {stays.map(([t, p, r]) => (
           <a key={t} href="#" onClick={prevent} className="text-sm text-ink no-underline">
-            <span className={cx('mb-2 block aspect-16/10 rounded-(--radius)', i === 1 ? 'bg-muted' : 'bg-line-strong')} />
+            <Photo seed={t} className="mb-2 aspect-16/10" />
             <span className="flex justify-between font-semibold"><span className="truncate">{t}</span><span className="flex items-center gap-1"><I name="star" size={12} />{r}</span></span>
             <span className="text-ink-2">{p}</span>
           </a>

@@ -196,7 +196,7 @@ export function KpiTabsOverAChart() {
               <span data-part="Value" className="text-xl font-semibold tabular-nums text-ink">
                 {m.shown}
               </span>
-              <Delta v={m.d} goodUp={m.value !== 'churn'} />
+              <Delta v={m.d} goodUp={m.value !== 'churn'} className="self-start" />
             </TabsTab>
           ))}
         </TabsList>

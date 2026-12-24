@@ -467,15 +467,18 @@ export function ShadcnBreadcrumbHeader() {
         </header>
         <div className="min-h-0 flex-1 overflow-auto p-4">
           <div className="mb-4 grid grid-cols-3 gap-3">
-            {['Server', 'Client', 'Streaming'].map((x) => (
-              <div key={x} className="flex aspect-video items-end rounded-(--radius) bg-muted p-3 text-sm text-ink-2">
-                {x}
+            {[
+              ['Server', 'Load data before the page is sent.'],
+              ['Client', 'Refresh data after the page loads.'],
+              ['Streaming', 'Send slow parts as they are ready.'],
+            ].map(([x, about]) => (
+              <div key={x} className="flex flex-col gap-1 rounded-(--radius) border border-line p-3">
+                <span className="text-sm font-semibold text-ink">{x}</span>
+                <span className="text-xs text-ink-2">{about}</span>
               </div>
             ))}
           </div>
-          <div className="flex h-40 items-start rounded-(--radius) bg-muted p-3 text-sm text-ink-2">
-            Fetch on the server where you can, and cache the result close to the component that reads it.
-          </div>
+          <p className="text-sm text-ink-2">Fetch on the server where you can, and cache the result close to the component that reads it.</p>
         </div>
       </main>
     </div>

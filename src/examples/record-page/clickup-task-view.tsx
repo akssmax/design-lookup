@@ -15,7 +15,7 @@ export const TASK_TITLE = 'Draft Q1 launch brief'
 export const TASK_FIELDS: Property[] = [
   { label: 'Status', icon: 'circleHalf', value: <CuStatusPill status="IN PROGRESS" /> },
   { label: 'Assignees', icon: 'users', value: <AvaStack names={['Maya Chen', 'Tomás Ortega']} size="xs" /> },
-  { label: 'Dates', icon: 'calendar', value: <span className="text-sm">Dec 15 → Dec 19</span> },
+  { label: 'Dates', icon: 'calendar', value: <span className="text-sm whitespace-nowrap">Dec 15 → Dec 19</span> },
   { label: 'Priority', icon: 'flag', value: <CuPriority level="High" /> },
   { label: 'Track time', icon: 'clock', value: <span className="text-sm tabular-nums">2h 40m</span> },
   { label: 'Tags', icon: 'tag', value: <span className="rounded-(--radius-sm) bg-accent-soft px-1.5 text-xs font-medium">launch</span> },

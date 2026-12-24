@@ -24,7 +24,7 @@ import { Input } from '@ui-sdk/react/input'
 import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox'
 import { Button } from '@ui-sdk/react/button'
 import { Calendar, CalendarDay, CalendarGrid, CalendarHeading, CalendarNext, CalendarPrevious, CalendarWeekday, CalendarWeekdays, CalendarWeeks } from '@ui-sdk/react/calendar'
-import { Ava, Badge, Btn, I, ISSUES, IconBtn, Kbd, PEOPLE, PriorityIcon, STATUS, cx, prevent } from './_kit'
+import { Ava, Badge, Btn, I, ISSUES, IconBtn, Kbd, PEOPLE, Photo, PriorityIcon, STATUS, cx, prevent } from './_kit'
 import type { IconName } from './_kit'
 import { IssueRows, OrgMark } from './_shell'
 import { useExampleTable } from './components/useExampleTable'
@@ -621,9 +621,7 @@ function StayCards({ place, when, guests }: { place: Place; when: string; guests
       <div className="grid grid-cols-2 gap-3 @lg:grid-cols-4">
         {names.map((n, i) => (
           <div key={n} className="flex flex-col gap-1">
-            <div className="grid h-20 place-items-center rounded-(--radius) bg-muted text-ink-3">
-              <I name="image" size={20} />
-            </div>
+            <Photo seed={n} className="h-20" />
             <p className="truncate text-sm font-medium">{n}</p>
             <p className="text-xs text-ink-3">
               {place.name} · ★ 4.{9 - i} · <span className="text-ink">€{110 + i * 23}</span> night
@@ -648,9 +646,7 @@ function PopularStays() {
           ['Paris', 'France', '€158'],
         ].map(([n, r, p]) => (
           <div key={n} className="flex flex-col gap-1">
-            <div className="grid h-20 place-items-center rounded-(--radius) bg-muted text-ink-3">
-              <I name="image" size={20} />
-            </div>
+            <Photo seed={n} className="h-20" />
             <p className="truncate text-sm font-medium">{n}</p>
             <p className="text-xs text-ink-3">
               {r} · from <span className="text-ink">{p}</span> night

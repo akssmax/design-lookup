@@ -11,7 +11,7 @@
   --ink-3: light-dark(#525252, #c6c6c6);
   --line: light-dark(#e0e0e0, #525252);
   --line-strong: light-dark(#8d8d8d, #6f6f6f);
-  --accent: light-dark(#0f62fe, #4589ff);
+  --accent: #0f62fe; /* white label text needs the deeper blue in both themes */
   --accent-ink: #ffffff;
   --accent-soft: light-dark(#d0e2ff, #001d6c);
   --radius: 0px;

@@ -68,7 +68,7 @@ export function ClickupMoreMenu() {
             aria-label="More apps"
             style={{ bottom }}
             // design-lint-ignore narrows to the frame beside the 56px rail
-            className="absolute start-14 top-auto z-30 ms-1 flex w-[min(16rem,calc(100%-4rem))] max-w-none flex-col gap-2 rounded-(--radius) border border-line bg-surface p-2 shadow-(--shadow-pop)"
+            className="absolute start-16 top-auto z-30 ms-1 flex w-[min(16rem,calc(100%-4rem))] max-w-none flex-col gap-2 rounded-(--radius) border border-line bg-surface p-2 shadow-(--shadow-pop)"
           >
             <PopoverTitle className="px-1 pt-1 text-xs font-semibold text-ink-3">More apps</PopoverTitle>
             <div data-part="App tile grid" className="grid grid-cols-3 gap-1">

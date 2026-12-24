@@ -382,7 +382,7 @@ export function HubspotRecordTimeline() {
           </MenuContent>
         </Menu>
         <Select value={user} onValueChange={(v) => setUser(String(v))}>
-          <SelectTrigger aria-label="User" className={btn('outline', 'sm', 'font-normal w-max')}>
+          <SelectTrigger aria-label="User" className={btn('outline', 'sm', 'justify-between font-normal w-max')}>
             <SelectValue /> <I name="chevronDown" size={12} />
           </SelectTrigger>
           <SelectContent className="min-w-40 text-sm">

@@ -9,6 +9,11 @@ import type { IconSvgElement } from '@hugeicons/react'
 import './skins/_base.css'
 import {
   Add01Icon,
+  Bookshelf01Icon,
+  Chair01Icon,
+  CurtainsIcon,
+  DiningTableIcon,
+  LampFloorIcon,
   Alert02Icon,
   Archive01Icon,
   ArrowDown01Icon,
@@ -172,6 +177,11 @@ const P = {
   x: Cancel01Icon,
   plus: Add01Icon,
   minus: MinusSignIcon,
+  lamp: LampFloorIcon,
+  chair: Chair01Icon,
+  diningTable: DiningTableIcon,
+  shelf: Bookshelf01Icon,
+  textile: CurtainsIcon,
   check: Tick02Icon,
   chevronDown: ArrowDown01Icon,
   chevronUp: ArrowUp01Icon,
@@ -350,7 +360,7 @@ const BTN_VARIANT: Record<BtnVariant, string> = {
 }
 
 /** Class string for any ui-sdk part rendered as a button (DialogClose, MenuTrigger…). */
-export const btn = (variant: BtnVariant = 'outline', size: 'sm' | 'md' = 'md', extra = '') => cx(shown(BTN_BASE, extra), BTN_SIZE[size], BTN_VARIANT[variant], extra)
+export const btn = (variant: BtnVariant = 'outline', size: 'sm' | 'md' = 'md', extra = '') => cx(shown(/(^|\s)justify-/.test(extra) ? BTN_BASE.replace('justify-center ', '') : BTN_BASE, extra), BTN_SIZE[size], BTN_VARIANT[variant], extra)
 
 type BtnProps = Omit<ComponentProps<typeof Button>, 'children'> & { children?: ReactNode; variant?: BtnVariant; size?: 'sm' | 'md'; icon?: IconName }
 
@@ -441,13 +451,19 @@ const BADGE_TONE: Record<Tone, string> = {
 export function Badge({ tone = 'neutral', icon, className, children, ...rest }: ComponentProps<'span'> & { tone?: Tone; icon?: IconName }) {
   return (
     <span
-      className={cx(shown('inline-flex h-5 w-fit max-w-full shrink-0 items-center gap-1 self-center justify-self-start whitespace-nowrap rounded-full border px-2 text-xs leading-none font-medium', className), BADGE_TONE[tone], className)}
+      className={cx(shown('inline-flex h-5 w-fit max-w-full shrink-0 items-center gap-1 justify-self-start whitespace-nowrap rounded-full border px-2 text-xs leading-none font-medium', className), !/(^|\s)self-/.test(className ?? '') && 'self-center', BADGE_TONE[tone], className)}
       {...rest}
     >
       {icon && <I name={icon} size={12} />}
       {children}
     </span>
   )
+}
+
+/** A stand-in photo: a small landscape drawn in CSS. The same seed always gives the same scene. */
+export function Photo({ seed, className, ...rest }: ComponentProps<'span'> & { seed: string }) {
+  const n = [...seed].reduce((a, c) => a + c.charCodeAt(0), 0) % 6
+  return <span aria-hidden="true" data-photo={n} className={cx('block overflow-hidden rounded-(--radius)', className)} {...rest} />
 }
 
 /** Status dot. `accent` = needs attention, `strong` = done/active, `hollow` = not started. */

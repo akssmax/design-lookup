@@ -864,7 +864,7 @@ export function FioriGantt() {
             <TimeScale r={r} unit={zoom} />
           </div>
           <GanttRows r={r} rows={rows} deps={[['OP-10', 'OP-20'], ['OP-20', 'OP-30'], ['OP-30', 'OP-40'], ['OP-50', 'OP-60'], ['OP-60', 'OP-70']]} unit={zoom} baseline={ORDER_BASE} />
-          <div className="relative mt-auto h-8 shrink-0 border-t border-line" role="img" aria-label="Crew utilization by day: over capacity Dec 17 and 18">
+          <div className="relative mt-auto h-12 shrink-0 border-t border-line" role="img" aria-label="Crew utilization by day: over capacity Dec 17 and 18">
             {UTIL.map((u, i) => {
               const d = addDays('2026-12-14', i)
               const s = span(r, d, d)

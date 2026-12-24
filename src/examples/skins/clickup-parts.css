@@ -21,7 +21,7 @@
 /* light wash behind a board column or group, ~8% of the status colour */
 [data-skin="clickup"] .cu-wash { background: color-mix(in oklab, var(--cu-c) 8%, var(--surface)); }
 /* tinted label chip: soft fill, coloured text */
-[data-skin="clickup"] .cu-chip { background: color-mix(in oklab, var(--cu-c) 14%, var(--surface)); color: color-mix(in oklab, var(--cu-c) 80%, var(--ink)); }
+[data-skin="clickup"] .cu-chip { background: color-mix(in oklab, var(--cu-c) 14%, var(--surface)); color: light-dark(color-mix(in oklab, var(--cu-c) 80%, var(--ink)), color-mix(in oklab, var(--cu-c) 45%, var(--ink))); }
 [data-skin="clickup"] .cu-ink { color: var(--cu-c); }
 [data-skin="clickup"] .cu-ring { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--cu-c) 45%, transparent); }
 /* overdue dates: danger text */

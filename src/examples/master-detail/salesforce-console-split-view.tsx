@@ -369,7 +369,7 @@ export function SalesforceConsoleSplitView() {
                     key={c.no}
                     value={c.no}
                     data-part={c.no === active ? 'Selected row' : undefined}
-                    className="flex flex-col items-stretch gap-0.5 rounded-(--radius-sm) px-2 py-2 data-highlighted:bg-muted data-selected:bg-accent-soft"
+                    className="flex h-auto shrink-0 flex-col items-stretch gap-0.5 rounded-(--radius-sm) px-2 py-2 data-highlighted:bg-muted data-selected:bg-accent-soft"
                   >
                     <span className="flex items-center gap-2">
                       <span className="text-xs tabular-nums text-ink-3">{c.no}</span>

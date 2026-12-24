@@ -9,6 +9,7 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs'
 import { Ava, Badge, Btn, I, INLINE, ISSUES, IconBtn, Kbd, PEOPLE, PriorityIcon, STATUS, cx, prevent } from './_kit'
 import type { IconName } from './_kit'
 import { IssueRows, NavHeading, NavLink, OrgMark, useActive } from './_shell'
+import './skins/carbon.css'
 
 /* ── shared bits ──────────────────────────────────────────────────────── */
 
@@ -1092,21 +1093,21 @@ const VM_ICON: Record<string, IconName> = { Running: 'checkCircle', Stopped: 'st
 export function CarbonUiShell() {
   const [nav, setNav] = useState(false)
   const [active, setActive] = useActive('Virtual servers')
-  const darkBtn = 'size-12! shrink-0 rounded-none! border-0! bg-transparent! text-paper! hover:bg-ink-2!'
+  const darkBtn = 'size-12! shrink-0 rounded-none! border-0! bg-transparent! text-(--nav-header-ink)! hover:bg-(--nav-header-hover)!'
   return (
     <Dialog modal="trap-focus">
       <div className="flex h-full min-h-0 flex-col bg-surface">
         <a href="#main" onClick={prevent} className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:bg-surface focus:p-2 focus:text-sm">
           Skip to main content
         </a>
-        <header data-part="Global header" className="flex h-12 shrink-0 items-center bg-ink text-paper">
+        <header data-skin="carbon" data-part="Global header" className="flex h-12 shrink-0 items-center bg-(--nav-bar-bg) text-(--nav-header-ink)">
           <IconBtn label={nav ? 'Close menu' : 'Open menu'} icon={nav ? 'x' : 'menu'} aria-expanded={nav} onClick={() => setNav(!nav)} className={cx(darkBtn, '@lg:hidden')} />
-          <a href="#" onClick={prevent} className="flex h-12 min-w-0 items-center truncate px-4 text-sm text-paper no-underline">
+          <a href="#" onClick={prevent} className="flex h-12 min-w-0 items-center truncate px-4 text-sm text-(--nav-header-ink) no-underline">
             Northwind&nbsp;<span className="font-semibold">Cloud</span>
           </a>
-          <nav aria-label="Cloud" className="hidden h-12 items-stretch border-s border-ink-2 @xl:flex">
+          <nav aria-label="Cloud" className="hidden h-12 items-stretch border-s border-(--nav-header-hover) @xl:flex">
             {['Catalog', 'Docs', 'Support'].map((l) => (
-              <a key={l} href="#" onClick={prevent} className="flex items-center px-4 text-sm text-paper no-underline hover:bg-ink-2">
+              <a key={l} href="#" onClick={prevent} className="flex items-center px-4 text-sm text-(--nav-header-ink) no-underline hover:bg-(--nav-header-hover)">
                 {l}
               </a>
             ))}

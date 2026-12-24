@@ -598,7 +598,7 @@ export function FiltersPanel(p: FiltersProps) {
         <div className="flex shrink-0 border-t border-(--line)">
           {act(
             inDrawer,
-            { 'data-nav-plain': '', onClick: () => setDraft(applied), className: 'h-12! flex-1 bg-(--ft-secondary) px-4! text-start text-sm text-(--ft-secondary-ink) hover:brightness-95' },
+            { 'data-nav-plain': '', onClick: () => setDraft(applied), className: 'h-12! flex-1 whitespace-nowrap bg-(--ft-secondary) px-4! text-start text-sm text-(--ft-secondary-ink) hover:brightness-95' },
             'Reset',
           )}
           {act(
@@ -607,7 +607,7 @@ export function FiltersPanel(p: FiltersProps) {
               'data-part': 'Apply button',
               'data-nav-plain': '',
               onClick: () => setApplied(draft),
-              className: 'h-12! flex-1 bg-(--accent) px-4! text-start text-sm text-(--accent-ink) hover:brightness-95',
+              className: 'h-12! flex-auto whitespace-nowrap bg-(--accent) px-4! text-start text-sm text-(--accent-ink) hover:brightness-95',
             },
             `Show ${draftShown} ${draftShown === 1 ? noun[0] : noun[1]}`,
           )}
@@ -628,11 +628,11 @@ export function FiltersPanel(p: FiltersProps) {
         if (mode === 'compact') setMain(true)
         else setPanel((v) => !v)
       }}
-      className="relative grid size-(--ft-control)! shrink-0 place-items-center rounded-(--radius-sm) border-0! bg-transparent p-0! text-(--ink-2) hover:bg-(--ft-hover)"
+      className="relative grid size-(--ft-control)! shrink-0 place-content-center place-items-center rounded-(--radius-sm) border-0! bg-transparent p-0! text-(--ink-2) hover:bg-(--ft-hover)"
     >
       <I name="filter" size={16} />
       {total > 0 && (
-        <span aria-hidden="true" className="absolute -end-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-(--ft-badge) px-1 text-[0.625rem] font-semibold text-(--ft-badge-ink)">
+        <span aria-hidden="true" className="absolute end-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-(--ft-badge) px-1 text-[0.625rem] font-semibold text-(--ft-badge-ink)">
           {total}
         </span>
       )}

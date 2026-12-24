@@ -19,6 +19,7 @@ import {
   SideNavTrigger,
 } from './components/SideNav'
 import type { NavItem, SideNavContent } from './components/SideNav'
+import { Photo } from './_kit'
 import { BlocksPane, ChatPane, CodePane, DashboardPane, DocPane, Ico, Initials, IssuesPane, MailPane, OrdersPane, PhoneListPane, ProjectsPane, ResourcesPane } from './side-navigation/panes'
 import './skins/shadcn.css'
 import './skins/carbon.css'
@@ -1385,9 +1386,7 @@ export function AppleTabBar() {
                 ['Harbor Lights', 'The Tidewater Band'],
               ].map(([t, by]) => (
                 <li key={t} className="flex flex-col gap-1 text-sm">
-                  <span className="grid aspect-square place-items-center rounded-(--radius) bg-(--muted) text-(--ink-3)">
-                    <Ico name="music" />
-                  </span>
+                  <Photo seed={t} className="aspect-square" />
                   <span className="truncate text-(--ink)">{t}</span>
                   <span className="truncate text-xs text-(--ink-3)">{by}</span>
                 </li>

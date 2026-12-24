@@ -951,7 +951,7 @@ function TopBar({ title, onMenu, showMenu, open }: { title: string; onMenu: () =
 function ShellHeader({ bar, collapsed, onToggle }: { bar: AppBar; collapsed: boolean; onToggle: () => void }) {
   const [switcher, setSwitcher] = useState(false)
   const headerBtn =
-    'grid size-12 place-items-center text-(--nav-header-ink) outline-none hover:bg-(--nav-header-hover) focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--nav-header-ink) data-open:bg-(--nav-header-hover)'
+    'grid size-12 place-content-center place-items-center text-(--nav-header-ink) outline-none hover:bg-(--nav-header-hover) focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--nav-header-ink) data-open:bg-(--nav-header-hover)'
   return (
     <Collapsible open={switcher} onOpenChange={setSwitcher} className="relative z-20 shrink-0">
       <header className="flex h-(--nav-header-h) items-center border-b border-(--nav-header-line) bg-(--nav-bar-bg) text-(--nav-header-ink)">

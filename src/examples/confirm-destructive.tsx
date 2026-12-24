@@ -324,9 +324,9 @@ function RowConfirm({ name, contracts, onConfirm, defaultOpen, ant }: { name: st
         inline
         initialFocus={byUser ? '[data-cancel]' : 'none'}
         data-part-also="Dialog"
-        className="absolute end-2 start-auto top-auto bottom-full z-20 m-0 mb-2 flex w-72 flex-col gap-1 p-3 text-start shadow-(--shadow-pop)"
+        className="absolute end-2 start-auto top-full bottom-auto z-20 m-0 mt-2 flex w-72 flex-col gap-1 p-3 text-start shadow-(--shadow-pop)"
       >
-        <PopoverArrow className="end-6 start-auto" />
+        <PopoverArrow data-side="bottom" className="end-6 start-auto top-auto bottom-full" />
         <div className="flex gap-2">
           <I name={ant ? 'alert' : 'trash'} className={ant ? 'mt-0.5 text-(--tone-warning-ink)' : 'mt-0.5 text-ink-2'} />
           <div>
@@ -355,7 +355,6 @@ function SuppliersPage({ state, ant }: { state?: string; ant?: boolean }) {
     <div className="flex h-full flex-col overflow-hidden bg-surface">
       <div className="flex h-12 shrink-0 items-center border-b border-line px-4 text-sm font-semibold text-ink">Suppliers</div>
       <RowsTable
-        className="mt-24"
         head={['Name', 'Country', 'Category', 'Contracts']}
         rows={rows}
         action={(r) => <RowConfirm name={r[0]} contracts={r[3]} ant={ant} defaultOpen={opened(state) && r === rows[0]} onConfirm={() => setRows((all) => all.filter((x) => x !== r))} />}

@@ -144,7 +144,7 @@
   /* Toolbars in examples are layout only; ui-sdk's boxed toolbar chrome would draw a white card. */
   [data-skin] [data-slot="toolbar"] { background: transparent; border: 0; padding: 0; border-radius: 0; box-shadow: none; }
   /* ui-sdk gives select triggers a 12rem floor; example layouts size them. */
-  [data-skin] [data-slot="select-trigger"] { min-width: 0; }
+  [data-live-example] [data-slot="select-trigger"] { min-width: 0; }
 }
 
 /* ── DataTable and Filters tokens: every skin can override these. ───────── */
@@ -189,6 +189,8 @@
   --tone-info-ink: light-dark(#1e3a8a, #a9c7fb);
   --tone-discovery-bg: light-dark(#f1e8fd, #2e1f47);
   --tone-discovery-ink: light-dark(#5b21b6, #d6c2fb);
+  /* text over a dimmed photo: the scrim is dark in both themes */
+  --on-scrim: #ffffff;
   /* solid fills for bold badges, with the text colour that sits on them */
   --tone-neutral-solid: light-dark(#525252, #a3a3a3);
   --tone-neutral-on: light-dark(#ffffff, #111111);
@@ -246,7 +248,7 @@
   --ft-pill-line: var(--line-strong);
   --ft-option: 2.25rem;
   --ft-hover: var(--muted);
-  --ft-link: var(--accent);
+  --ft-link: color-mix(in oklab, var(--accent) 65%, var(--ink));
   --ft-badge: var(--accent);
   --ft-badge-ink: var(--accent-ink);
   --ft-tabs: 2.75rem;
@@ -445,3 +447,28 @@
   --seg-out-sel: var(--accent-soft);
   --seg-out-sel-ink: var(--ink);
 }
+
+/* ── Stand-in photos (_kit Photo) ─────────────────────────────────────────
+   Small landscapes: a sun, two hills and a sky. Mixed toward the paper in dark theme so they don't glare. */
+[data-photo] {
+  --ph-sky: oklch(0.86 0.06 230);
+  --ph-glow: oklch(0.95 0.04 80);
+  --ph-sun: oklch(0.97 0.05 95);
+  --ph-far: oklch(0.7 0.07 200);
+  --ph-near: oklch(0.48 0.07 190);
+  background:
+    radial-gradient(62% 52% at var(--ph-x, 18%) 104%, var(--ph-near) 98%, transparent 100%),
+    radial-gradient(78% 62% at calc(106% - var(--ph-x, 18%)) 108%, var(--ph-far) 98%, transparent 100%),
+    radial-gradient(circle at calc(94% - var(--ph-x, 18%) * 0.6) var(--ph-y, 34%), var(--ph-sun) 0 9%, transparent 10%),
+    linear-gradient(var(--ph-sky), var(--ph-glow) 75%);
+}
+[data-photo="1"] { --ph-x: 70%; --ph-y: 30%; --ph-sky: oklch(0.8 0.09 40); --ph-glow: oklch(0.93 0.07 75); --ph-far: oklch(0.62 0.09 25); --ph-near: oklch(0.42 0.07 15); }
+[data-photo="2"] { --ph-x: 30%; --ph-y: 26%; --ph-sky: oklch(0.88 0.05 160); --ph-glow: oklch(0.96 0.04 110); --ph-far: oklch(0.72 0.09 150); --ph-near: oklch(0.5 0.08 155); }
+[data-photo="3"] { --ph-x: 60%; --ph-y: 44%; --ph-sky: oklch(0.62 0.08 280); --ph-glow: oklch(0.85 0.08 20); --ph-far: oklch(0.5 0.08 290); --ph-near: oklch(0.34 0.06 285); }
+[data-photo="4"] { --ph-x: 8%; --ph-y: 40%; --ph-sky: oklch(0.9 0.04 90); --ph-glow: oklch(0.95 0.05 70); --ph-far: oklch(0.78 0.08 70); --ph-near: oklch(0.6 0.09 55); }
+[data-photo="5"] { --ph-x: 48%; --ph-y: 24%; --ph-sky: oklch(0.74 0.08 245); --ph-glow: oklch(0.92 0.03 220); --ph-far: oklch(0.6 0.06 235); --ph-near: oklch(0.4 0.06 245); }
+:is([data-theme="dark"], .dark) [data-photo] { filter: brightness(0.82); }
+
+/* An icon button is a grid with its icon in the middle. ui-sdk triggers and the nav reset above start-align their
+   content, which pushes the icon to the left edge. */
+[data-live-example] button.place-items-center { justify-content: center; }

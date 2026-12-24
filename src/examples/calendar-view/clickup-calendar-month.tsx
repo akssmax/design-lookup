@@ -273,7 +273,7 @@ export function ClickupCalendarMonth({
                           ? "bg-accent font-semibold text-(--accent-ink)"
                           : inMonth
                             ? "text-ink-2"
-                            : "text-ink-3 opacity-60",
+                            : "text-ink-3 opacity-85",
                       )}
                     >
                       {d.getDate()}

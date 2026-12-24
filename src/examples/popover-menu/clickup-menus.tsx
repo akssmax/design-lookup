@@ -222,7 +222,7 @@ export function ClickupStatusMenu({ state }: P) {
                     <CommandInput aria-label="Search statuses" placeholder="Search…" className="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-xs text-ink outline-none" />
                   </div>
                   <CommandEmpty className="px-3 py-4 text-xs text-ink-3">No statuses match</CommandEmpty>
-                  <CommandList className="max-h-72 overflow-y-auto p-1">
+                  <CommandList className="max-h-56 overflow-y-auto p-1">
                     {groups.map(([g, items], gi) => (
                       <div key={g}>
                         {gi > 0 && <CommandSeparator className="my-1 h-px bg-line" />}

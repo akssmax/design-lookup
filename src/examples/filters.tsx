@@ -44,7 +44,7 @@ const productCols: Col[] = [
 
 /** Catalogue cards for the side panel: a picture block, name, maker, price and stock. */
 function ProductGrid({ rows }: { rows: Row[] }) {
-  const glyph: Record<string, IconName> = { Lighting: 'sparkle', Seating: 'user', Tables: 'grid', Storage: 'box', Textiles: 'layers' }
+  const glyph: Record<string, IconName> = { Lighting: 'lamp', Seating: 'chair', Tables: 'diningTable', Storage: 'shelf', Textiles: 'textile' }
   return (
     <ul
       data-part="Results grid"
@@ -55,7 +55,7 @@ function ProductGrid({ rows }: { rows: Row[] }) {
         <li key={r.id} className="flex flex-col gap-1.5 rounded-(--radius) border border-(--line) bg-(--surface) p-2 text-sm">
           {/* design-lint-ignore 4:3 product picture ratio */}
           <span aria-hidden="true" className="grid aspect-[4/3] place-items-center rounded-(--radius-sm) bg-(--muted) text-(--ink-3)">
-            <I name={glyph[String(r.category)] ?? 'box'} size={28} strokeWidth={1.25} />
+            <I name={glyph[String(r.category)] ?? 'box'} size={40} strokeWidth={1.25} />
           </span>
           {/* design-lint-ignore 44px touch target below the 640px drawer breakpoint */}
           <a href="#" onClick={(e) => e.preventDefault()} className="font-medium text-(--ink) hover:underline @max-[40rem]:inline-flex @max-[40rem]:min-h-11 @max-[40rem]:items-center">

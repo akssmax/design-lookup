@@ -5,7 +5,7 @@ import { Progress, ProgressIndicator, ProgressTrack } from '@ui-sdk/react/progre
 import { FileInput, FileInputDropzone, FileInputTrigger, formatFileSize } from '@ui-sdk/react/file-input'
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible'
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
-import { Badge, Btn, Card, I, IconBtn, btn, cx } from './_kit'
+import { Badge, Btn, Card, I, IconBtn, Photo, btn, cx } from './_kit'
 import type { IconName } from './_kit'
 
 /* ── simulated uploads ────────────────────────────────────────────────── */
@@ -159,13 +159,9 @@ export function InlineFileList() {
   )
 }
 
-const TONES = ['bg-muted', 'bg-accent-soft', 'bg-line-strong', 'bg-paper']
-
 function Thumb({ u, i, square = true }: { u: Up; i: number; square?: boolean }) {
   return (
-    <div className={cx('relative grid place-items-center overflow-hidden text-ink-3', TONES[i % TONES.length], square ? 'aspect-square' : 'h-full')}>
-      <I name="image" size={28} className={cx(u.status !== 'done' && 'opacity-50')} />
-    </div>
+    <Photo seed={`${u.name}${i}`} className={cx('rounded-none', square ? 'aspect-square' : 'h-full', u.status !== 'done' && 'opacity-60')} />
   )
 }
 
@@ -204,9 +200,10 @@ export function ThumbnailGrid() {
       <ul aria-label="Photos" className="grid min-h-0 flex-1 grid-cols-2 content-start gap-3 overflow-auto p-4 @sm:grid-cols-3 @md:grid-cols-4 @lg:grid-cols-5 @xl:grid-cols-6">
         {up.items.map((u, i) => (
           <li key={u.id} data-part="File row" className="group relative overflow-hidden rounded-(--radius) border border-line">
-            <Thumb u={u} i={i} />
+            <div className="relative">
+              <Thumb u={u} i={i} />
             {u.status !== 'done' && (
-              <div className="absolute inset-0 flex flex-col justify-end gap-1.5 bg-(--scrim) p-2 text-paper">
+              <div className="absolute inset-0 flex flex-col justify-end gap-1.5 bg-(--scrim) p-2 text-(--on-scrim)">
                 <span data-part="File status" className="flex items-center gap-1 text-xs font-semibold">
                   {u.status === 'error' && <I name="alert" size={12} />}
                   {u.status === 'error' ? 'Failed' : u.status === 'queued' ? 'Waiting' : `${u.pct}%`}
@@ -214,6 +211,7 @@ export function ThumbnailGrid() {
                 {u.status === 'uploading' && <Bar u={u} />}
               </div>
             )}
+            </div>
             <div className="absolute end-1 top-1 rounded-(--radius-sm) bg-surface opacity-90">
               <RowAction u={u} up={up} />
             </div>

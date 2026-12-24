@@ -290,7 +290,7 @@ function RailLink({ item, active, onSelect, onPreview }: { item: RailItem; activ
       }}
       onMouseEnter={() => onPreview?.(item.label)}
       onFocus={() => onPreview?.(item.label)}
-      className="group relative flex w-12 flex-col items-center gap-0.5 rounded-(--radius-sm) py-1 text-(--cu-rail-ink) no-underline opacity-80 hover:opacity-100 data-active:opacity-100"
+      className="group relative flex w-full flex-col items-center gap-0.5 rounded-(--radius-sm) py-1 text-(--cu-rail-ink) no-underline opacity-80 hover:opacity-100 data-active:opacity-100"
     >
       <span
         data-part={active ? 'Active indicator' : undefined}
@@ -307,7 +307,8 @@ function RailLink({ item, active, onSelect, onPreview }: { item: RailItem; activ
           </span>
         ) : null}
       </span>
-      <span className="max-w-full truncate text-xs leading-tight font-medium">{item.label}</span>
+      {/* design-lint-ignore 10px: the longest rail label (Whiteboards) has to fit the rail */}
+      <span className="max-w-full truncate text-[0.625rem] leading-tight font-medium">{item.label}</span>
     </a>
   )
 }
@@ -329,7 +330,7 @@ export function CuRail({
   className?: string
 }) {
   return (
-    <nav aria-label="Global" className={cx('flex min-h-0 w-14 shrink-0 flex-col items-center gap-1 bg-(--cu-rail-bg) py-2', className)}>
+    <nav aria-label="Global" className={cx('flex min-h-0 w-16 shrink-0 flex-col items-center gap-1 bg-(--cu-rail-bg) py-2', className)}>
       <IconBtn size="sm" label="Collapse sidebar" icon="sidebar" data-part="Menu button" className="mb-1 shrink-0 text-(--cu-rail-ink) hover:bg-(--cu-rail-ink)/15 hover:text-(--cu-rail-ink)" />
       {/* In a short frame the top items scroll; the bottom actions stay pinned. */}
       <div className="cu-rail-scroll flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto">
@@ -337,7 +338,7 @@ export function CuRail({
           <RailLink key={it.label} item={it} active={active === it.label} onSelect={onSelect} onPreview={onPreview} />
         ))}
       </div>
-      <div data-part="Bottom actions" className="flex shrink-0 flex-col items-center gap-1">
+      <div data-part="Bottom actions" className="flex w-full shrink-0 flex-col items-center gap-1">
         {bottom.map((it) => (
           <RailLink key={it.label} item={it} active={active === it.label} onSelect={onSelect} />
         ))}
@@ -367,7 +368,7 @@ export function CuLocationHeader({
   const [starred, setStarred] = useState(false)
   return (
     <div data-part={part} className={cx('flex min-h-11 shrink-0 items-center gap-2 px-3', className)}>
-      <nav aria-label="Breadcrumbs" data-part="Breadcrumbs" className="hidden min-w-0 items-center gap-1 text-xs text-ink-3 @lg:flex">
+      <nav aria-label="Breadcrumbs" data-part="Breadcrumbs" className="hidden min-w-0 items-center gap-1 overflow-hidden text-xs text-ink-3 @lg:flex">
         {crumbs.map((c) => (
           <span key={c} className="flex items-center gap-1">
             <a href="#" onClick={prevent} className="truncate text-ink-2 no-underline hover:text-ink hover:underline">
@@ -377,7 +378,7 @@ export function CuLocationHeader({
           </span>
         ))}
       </nav>
-      <h2 data-part="Title" className="truncate text-sm font-semibold text-ink">
+      <h2 data-part="Title" className="max-w-full shrink-0 truncate text-sm font-semibold text-ink @max-md:shrink">
         {title}
       </h2>
       {meta && (
@@ -460,7 +461,7 @@ export function CuViewsBar({
             value={v.value}
             data-part={p.pinned}
             className={cx(
-              'group relative h-full shrink-0 items-center gap-1.5 border-0 bg-transparent px-2 text-xs font-medium text-ink-2 hover:text-ink data-selected:text-ink',
+              'group relative h-full min-h-0 shrink-0 items-center gap-1.5 border-0 bg-transparent px-2 text-xs font-medium text-ink-2 hover:text-ink data-selected:text-ink',
               i < PHONE_TABS ? 'flex' : 'hidden @md:flex',
             )}
           >

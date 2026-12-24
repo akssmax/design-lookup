@@ -666,7 +666,7 @@ export function AtlassianProgressTracker() {
                   {sr('done')}
                 </a>
               ) : (
-                <span className={cx('max-w-full truncate text-xs', st === 'current' ? 'font-semibold text-ink' : 'text-ink-3 opacity-70')}>
+                <span className={cx('max-w-full truncate text-xs', st === 'current' ? 'font-semibold text-ink' : 'text-ink-3')}>
                   {s}
                   {sr(st)}
                 </span>

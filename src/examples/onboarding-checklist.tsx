@@ -586,7 +586,7 @@ export function IntercomMessengerTasks() {
             </Tabs>
           </Card>
         </CollapsiblePanel>
-        <CollapsibleTrigger data-part="Launcher button" aria-label={open ? 'Close messenger' : 'Open messenger'} className="grid size-12 min-h-12 place-items-center rounded-full bg-ink p-0 text-paper shadow-(--shadow-pop) after:hidden">
+        <CollapsibleTrigger data-part="Launcher button" aria-label={open ? 'Close messenger' : 'Open messenger'} className="grid size-12 min-h-12 place-content-center rounded-full bg-ink p-0 text-paper shadow-(--shadow-pop) after:hidden">
           <I name={open ? 'chevronDown' : 'message'} size={22} />
         </CollapsibleTrigger>
       </Collapsible>

@@ -36,4 +36,24 @@ function Preview() {
   )
 }
 
-createRoot(document.getElementById('root')!).render(<StrictMode><Preview /></StrictMode>)
+/** ?sheet=0&n=12&w=800: a bare contact sheet, n examples at a time in 3 columns, for reviewing by eye. &only=3,41 picks by number. */
+function Sheet() {
+  document.documentElement.dataset.theme = params.get('theme') ?? 'light'
+  const n = Number(params.get('n') ?? 12)
+  const at = Number(params.get('sheet')) * n
+  const only = params.get('only')?.split(',').map(Number)
+  const width = Number(params.get('w') ?? 800)
+  const entries = Object.values(liveExamples).sort((a, b) => a.pattern.localeCompare(b.pattern) || a.key.localeCompare(b.key)).map((e, i) => ({ ...e, i })).filter((e) => (only ? only.includes(e.i) : e.i >= at && e.i < at + n))
+  return (
+    <div className="flex flex-wrap content-start gap-3 p-3">
+      {entries.map((e) => (
+        <section key={e.key} style={{ width }}>
+          <p className="truncate font-mono text-xl text-ink">{e.i} {e.key}</p>
+          <LiveExampleView exampleKey={e.key} state={params.get('s') ?? undefined} fallback={<p>loading…</p>} />
+        </section>
+      ))}
+    </div>
+  )
+}
+
+createRoot(document.getElementById('root')!).render(<StrictMode>{params.has('sheet') ? <Sheet /> : <Preview />}</StrictMode>)
